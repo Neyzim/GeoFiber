@@ -44,7 +44,7 @@ leaflet.markercluster (CommonJS liberado no `angular.json`), Vitest via `ng test
 | Caminho | O quê |
 |---|---|
 | `src/app/core/api/` | Cliente HTTP por recurso (`resources/*-api.ts`), tipos gerados, tradução de erros (`error-messages.ts`). |
-| `src/app/core/auth/` | `auth-session` (sessão, refresh único, renovação), `auth.interceptor`, `auth-guards` (`authGuard`, `guestGuard`, `safeReturnUrl`), `auth-api`, `jwt`, `roles`. `adminGuard`. Página `/entrar` em `features/auth/`; `/usuarios` em `features/users/` (`users-store`, `users-page`); diálogos de cadastro e troca de senha em `shared/users/`. |
+| `src/app/core/auth/` | `auth-session` (sessão, refresh único, renovação, `/auth/me`, trocar de provedor), `auth.interceptor`, `auth-guards` (`authGuard`, `guestGuard`, `adminGuard`, `tenantGuard`, `platformGuard`, `safeReturnUrl`), `auth-api`, `jwt` (`tid`, `pa`), `roles`. `core/services/app-reload` recarrega o app na troca. `/plataforma` em `features/platform/` (`platform-store`, `platform-page`, `tenant-form-dialog`; equipe `tenant-team-page` + `tenant-members-api`; `people-page`/`people-store` em `/plataforma/pessoas`). A tela de usuários usa `core/api/resources/members-api` (`MembersApi`/`PasswordResetApi`, padrão `UserApi`). Página `/entrar` em `features/auth/`; `/usuarios` em `features/users/` (`users-store`, `users-page`); diálogos de cadastro e troca de senha em `shared/users/`. |
 | `src/app/core/network/` | Regras puras e estado do mapa: `network-catalog` (grupos, funções, situações, estilo das linhas), `map-element`, `network-map-repository` (único ponto que fala com a API para o mapa), `network-map-state` (seleção, busca, filtros), `optical-catalog`, `cable-route`, `box-interior`, `olt-ports`, `customer-rules`, `glossary`, `view-summary`. |
 | `src/app/features/network-map/` | Página do mapa e as fichas laterais: `cable-sheet/`, `box-sheet/` (com `fiber-link-dialog`), `olt-sheet/`, `customer-sheet/`; `sheet-support.ts`. |
 | `src/app/core/import/` | Importação de KMZ/KML: `network-file` (zip e encoding), `kml-reader`, `import-groups`, `import-match` (duplicados), `import-request` (pedido e ligação de pontas), `import-preview`. |
@@ -173,9 +173,20 @@ plano `docs/superpowers/plans/2026-11-23-painel-lateral-celular.md`, RI-43): aba
 ☰ flutuante (a barra de ferramentas desce para `top: 60px`); aberto fica por cima do mapa e tocar fora fecha.
 Não commitado.
 
-**Zoom alto do mapa** (2026-11-24, RI-31): camadas com `maxZoom` 20 e `maxNativeZoom` (ruas 19, satélite 18); o fundo não some nem mostra "Map data not yet available". Não commitado.
+**Zoom alto do mapa** (2026-11-24, RI-31): camadas com `maxZoom` 20 e `maxNativeZoom` (ruas 19, satélite 17); o fundo não some nem mostra "Map data not yet available". Commitado (`bed9af8`).
 
-Testes: 106 arquivos / 619 passando; build ok.
+**Vários provedores** (2026-11-25, design `docs/superpowers/specs/2026-11-24-varios-provedores-design.md`,
+planos `geofiber-backend/docs/superpowers/plans/2026-11-24-varios-provedores.md` e
+`docs/superpowers/plans/2026-11-24-varios-provedores-front.md`, RI-44, GUIA "Provedores"; branch
+`feature/multi-tenant` nos dois repositórios): backend com `tenant`/`tenant_membership`, `@TenantId` +
+Row Level Security, `/auth/me`, `/auth/switch-tenant`, usuários por provedor, `/platform/tenants`.
+Front: sessão com provedor, troca pelo menu da conta, mudar papel, `/plataforma` com a equipe de
+cada provedor e Pessoas (todas as contas: bloquear, trocar senha) — design
+`docs/superpowers/specs/2026-11-25-equipes-e-pessoas-design.md`, plano `docs/superpowers/plans/2026-11-25-equipes-e-pessoas.md`. Não commitado.
+Próximo: demonstração (`2026-11-24-demonstracao.md`: `GET /demo`, sandbox de 24 h, "Experimentar sem
+cadastro"); depois orçamento óptico etapa 1.
+
+Testes: 115 arquivos / 686 passando; build ok.
 
 ### Decisões tomadas sem o dono (revisar se algo incomodar)
 

@@ -2,13 +2,28 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
-import { TokenResponse } from '../api/api-types';
+import { MeResponse, TokenResponse } from '../api/api-types';
+import { AppReload } from '../services/app-reload';
 import { fakeJwt } from '../../../testing/auth-fixtures';
 import { AuthApi } from './auth-api';
 import { AuthSession } from './auth-session';
 
 const T1 = fakeJwt({ sub: 'u1', role: 'MEMBER' });
 const T2 = fakeJwt({ sub: 'u1', role: 'ADMIN' });
+const T_TENANT = fakeJwt({ sub: 'u1', role: 'ADMIN', tid: 't1' });
+const T_OTHER = fakeJwt({ sub: 'u1', role: 'MEMBER', tid: 't2' });
+const T_PLATFORM = fakeJwt({ sub: 'u1', pa: true });
+const ME: MeResponse = {
+  id: 'u1',
+  name: 'Ana Souza',
+  email: 'ana@teste.com',
+  platformAdmin: false,
+  tenant: { id: 't1', name: 'Fibra Norte', kind: 'STANDARD', role: 'ADMIN' },
+  tenants: [
+    { id: 't1', name: 'Fibra Norte', kind: 'STANDARD', role: 'ADMIN' },
+    { id: 't2', name: 'Fibra Sul', kind: 'STANDARD', role: 'MEMBER' },
+  ],
+};
 
 function http(status: number, detail?: string) {
   return new HttpErrorResponse({ status, error: detail ? { status, detail } : null });
@@ -24,12 +39,16 @@ function setup() {
       return subject;
     }),
     logout: vi.fn(() => of(undefined as void)),
+    me: vi.fn(() => of<MeResponse>(ME)),
+    switchTenant: vi.fn(() => of<TokenResponse>({ accessToken: T_OTHER, expiresIn: 900 })),
   };
   const router = { url: '/caixas/b1/fusoes', navigate: vi.fn(() => Promise.resolve(true)) };
+  const reload = { to: vi.fn() };
   TestBed.configureTestingModule({
     providers: [
       { provide: AuthApi, useValue: api },
       { provide: Router, useValue: router },
+      { provide: AppReload, useValue: reload },
     ],
   });
   const answer = (index: number, token: string, expiresIn = 900) => {
@@ -37,7 +56,7 @@ function setup() {
     refreshes[index].complete();
   };
   const fail = (index: number, error: HttpErrorResponse) => refreshes[index].error(error);
-  return { session: TestBed.inject(AuthSession), api, router, answer, fail };
+  return { session: TestBed.inject(AuthSession), api, router, reload, answer, fail };
 }
 
 describe('AuthSession', () => {
@@ -57,6 +76,84 @@ describe('AuthSession', () => {
     expect(session.isAdmin()).toBe(false);
     expect(await session.start()).toBe('signedIn');
     expect(api.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('ao entrar busca quem é: nome, provedor atual e os outros provedores', async () => {
+    const { session, api, answer } = setup();
+    const started = session.start();
+    answer(0, T_TENANT);
+    await started;
+    expect(api.me).toHaveBeenCalledTimes(1);
+    expect(session.userName()).toBe('Ana Souza');
+    expect(session.tenant()?.name).toBe('Fibra Norte');
+    expect(session.tenantId()).toBe('t1');
+    expect(session.otherTenants().map((tenant) => tenant.name)).toEqual(['Fibra Sul']);
+  });
+
+  it('renovar o token não busca quem é de novo', async () => {
+    const { session, api, answer } = setup();
+    const started = session.start();
+    answer(0, T_TENANT);
+    await started;
+    session.refresh().subscribe();
+    answer(1, T_TENANT);
+    expect(api.me).toHaveBeenCalledTimes(1);
+  });
+
+  it('falha em /auth/me não impede de entrar', async () => {
+    const { session, api, answer } = setup();
+    api.me.mockReturnValueOnce(throwError(() => http(500)));
+    const started = session.start();
+    answer(0, T_TENANT);
+    expect(await started).toBe('signedIn');
+    expect(session.userName()).toBeNull();
+    expect(session.otherTenants()).toEqual([]);
+  });
+
+  it('login também busca quem é', () => {
+    const { session, api } = setup();
+    session.login('ana@teste.com', 'senha-da-ana').subscribe();
+    expect(api.me).toHaveBeenCalledTimes(1);
+    expect(session.userName()).toBe('Ana Souza');
+  });
+
+  it('dono da plataforma sem provedor vem do token', async () => {
+    const { session, answer } = setup();
+    const started = session.start();
+    answer(0, T_PLATFORM);
+    await started;
+    expect(session.isPlatformAdmin()).toBe(true);
+    expect(session.tenantId()).toBeNull();
+  });
+
+  it('trocar de provedor pede o novo token e recarrega o app do zero', async () => {
+    const { session, api, reload, answer } = setup();
+    const started = session.start();
+    answer(0, T_TENANT);
+    await started;
+    session.switchTenant('t2').subscribe();
+    expect(api.switchTenant).toHaveBeenCalledWith('t2');
+    expect(session.token()).toBe(T_OTHER);
+    expect(reload.to).toHaveBeenCalledWith('/');
+  });
+
+  it('troca com erro devolve a mensagem e não recarrega', async () => {
+    const { session, api, reload } = setup();
+    api.switchTenant.mockReturnValueOnce(throwError(() => http(404)));
+    let message = '';
+    session.switchTenant('t9').subscribe({ error: (error: { message: string }) => (message = error.message) });
+    expect(message).toContain('não foi encontrado');
+    expect(reload.to).not.toHaveBeenCalled();
+  });
+
+  it('sair esquece quem era', async () => {
+    const { session, answer } = setup();
+    const started = session.start();
+    answer(0, T_TENANT);
+    await started;
+    session.logout();
+    expect(session.userName()).toBeNull();
+    expect(session.tenant()).toBeNull();
   });
 
   it('start com 401 fica fora, sem navegar', async () => {

@@ -24,6 +24,24 @@ export const guestGuard: CanActivateFn = async () => {
   return (await session.start()) === 'signedIn' ? router.createUrlTree(['/']) : true;
 };
 
+/** Tela de provedores (`/plataforma`): só o dono da plataforma. Vem depois do `authGuard`. */
+export const platformGuard: CanActivateFn = async () => {
+  const session = inject(AuthSession);
+  const router = inject(Router);
+  return (await session.start()) === 'signedIn' && session.isPlatformAdmin() ? true : router.createUrlTree(['/']);
+};
+
+/**
+ * Telas da rede: o dono da plataforma fora de um provedor não tem rede para ver e vai para a lista de
+ * provedores. Vem depois do `authGuard`.
+ */
+export const tenantGuard: CanActivateFn = async () => {
+  const session = inject(AuthSession);
+  const router = inject(Router);
+  await session.start();
+  return session.tenantId() === null && session.isPlatformAdmin() ? router.createUrlTree(['/plataforma']) : true;
+};
+
 /** Telas de administrador: quem não é ADMIN vai para o mapa. Vem depois do `authGuard` na rota. */
 export const adminGuard: CanActivateFn = async () => {
   const session = inject(AuthSession);

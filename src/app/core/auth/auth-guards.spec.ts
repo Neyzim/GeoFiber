@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { SessionStatus, AuthSession } from './auth-session';
-import { adminGuard, authGuard, guestGuard, safeReturnUrl } from './auth-guards';
+import { adminGuard, authGuard, guestGuard, platformGuard, safeReturnUrl, tenantGuard } from './auth-guards';
 
 function run(guard: typeof authGuard, status: SessionStatus, url = '/importar') {
   TestBed.configureTestingModule({
@@ -77,5 +77,50 @@ describe('adminGuard', () => {
 
   it('sem sessão vai para o mapa (o authGuard, antes na rota, cuida do login)', async () => {
     expect(await runAdmin('signedOut', false)).toBe('/');
+  });
+});
+
+function runWith(guard: typeof authGuard, session: Record<string, unknown>) {
+  TestBed.configureTestingModule({ providers: [provideRouter([]), { provide: AuthSession, useValue: session }] });
+  const result = TestBed.runInInjectionContext(() =>
+    guard({} as ActivatedRouteSnapshot, { url: '/' } as RouterStateSnapshot),
+  ) as Promise<boolean | UrlTree>;
+  return result.then((value) =>
+    value instanceof UrlTree ? TestBed.inject(Router).serializeUrl(value) : value,
+  );
+}
+
+describe('platformGuard', () => {
+  const session = (status: SessionStatus, platform: boolean) => ({
+    start: () => Promise.resolve(status),
+    isPlatformAdmin: () => platform,
+  });
+
+  it('deixa passar o dono da plataforma', async () => {
+    expect(await runWith(platformGuard, session('signedIn', true))).toBe(true);
+  });
+
+  it('manda os demais para o mapa', async () => {
+    expect(await runWith(platformGuard, session('signedIn', false))).toBe('/');
+  });
+});
+
+describe('tenantGuard', () => {
+  const session = (tenantId: string | null, platform: boolean) => ({
+    start: () => Promise.resolve('signedIn'),
+    tenantId: () => tenantId,
+    isPlatformAdmin: () => platform,
+  });
+
+  it('deixa passar quem está num provedor', async () => {
+    expect(await runWith(tenantGuard, session('t1', true))).toBe(true);
+  });
+
+  it('dono da plataforma sem provedor vai para a lista de provedores', async () => {
+    expect(await runWith(tenantGuard, session(null, true))).toBe('/plataforma');
+  });
+
+  it('sem provedor e sem ser dono da plataforma: deixa o backend responder', async () => {
+    expect(await runWith(tenantGuard, session(null, false))).toBe(true);
   });
 });

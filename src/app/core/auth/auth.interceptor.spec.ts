@@ -58,6 +58,33 @@ describe('authInterceptor', () => {
     req.flush({});
   });
 
+  it.each(['login', 'refresh', 'logout'])('/auth/%s vai sem Bearer', (route) => {
+    const { http, mock } = setup();
+    http.post(`${BASE}/auth/${route}`, null).subscribe();
+    const req = mock.expectOne(`${BASE}/auth/${route}`);
+    expect(req.request.headers.has('Authorization')).toBe(false);
+    req.flush({});
+  });
+
+  it.each(['me', 'switch-tenant'])('/auth/%s precisa da sessão: vai com Bearer e cookie', (route) => {
+    const { http, mock } = setup();
+    http.post(`${BASE}/auth/${route}`, null).subscribe();
+    const req = mock.expectOne(`${BASE}/auth/${route}`);
+    expect(req.request.headers.get('Authorization')).toBe('Bearer t1');
+    expect(req.request.withCredentials).toBe(true);
+    req.flush({});
+  });
+
+  it('401 em /auth/me renova e repete com o token novo', () => {
+    const { http, mock, session } = setup();
+    http.get(`${BASE}/auth/me`).subscribe();
+    mock.expectOne(`${BASE}/auth/me`).flush(null, unauthorized);
+    expect(session.refresh).toHaveBeenCalledTimes(1);
+    const retry = mock.expectOne(`${BASE}/auth/me`);
+    expect(retry.request.headers.get('Authorization')).toBe('Bearer t2');
+    retry.flush({});
+  });
+
   it('não mexe em chamadas fora da API (ex.: mapa)', () => {
     const { http, mock } = setup();
     http.get('https://tile.openstreetmap.org/1/1/1.png').subscribe();

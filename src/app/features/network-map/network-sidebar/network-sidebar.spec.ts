@@ -5,13 +5,13 @@ import { AuthSession } from '../../../core/auth/auth-session';
 import { NetworkMapState } from '../../../core/network/network-map-state';
 import { NetworkSidebarComponent } from './network-sidebar';
 
-function render(isAdmin: boolean) {
+function render(isAdmin: boolean, isPlatformAdmin = false) {
   TestBed.configureTestingModule({
     imports: [NetworkSidebarComponent],
     providers: [
       provideRouter([]),
       { provide: NetworkMapState, useValue: { canEdit: signal(true) } },
-      { provide: AuthSession, useValue: { isAdmin: signal(isAdmin) } },
+      { provide: AuthSession, useValue: { isAdmin: signal(isAdmin), isPlatformAdmin: signal(isPlatformAdmin) } },
     ],
   });
   const fixture = TestBed.createComponent(NetworkSidebarComponent);
@@ -20,6 +20,15 @@ function render(isAdmin: boolean) {
 }
 
 describe('NetworkSidebarComponent', { timeout: 20000 }, () => {
+  it('só o dono da plataforma vê Provedores, recolhido e aberto', () => {
+    expect(render(true).querySelector('a[href="/plataforma"]')).toBeNull();
+    TestBed.resetTestingModule();
+    const root = render(false, true);
+    expect(root.querySelector('a[href="/plataforma"][aria-label="Provedores"]')).toBeTruthy();
+    expand(root);
+    expect(root.querySelector('a[href="/plataforma"]')!.textContent).toContain('Provedores');
+  });
+
   it('começa recolhido', () => {
     const root = render(true);
     expect(root.querySelector('aside.sidebar')!.classList).toContain('is-collapsed');

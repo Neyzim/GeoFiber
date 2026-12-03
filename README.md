@@ -63,7 +63,7 @@ Toda chamada à API envia `Accept-Language: pt-BR`, para as mensagens de valida�
 
 Os tipos TypeScript das requisições e respostas são gerados a partir do OpenAPI do backend e
 ficam em `src/app/core/api/generated/schema.d.ts` (não edite à mão). Quando o backend mudar,
-com ele rodando:
+com ele rodando (e `API_DOCS_ENABLED=true` no `.env` do backend):
 
 ```bash
 npm run api:types
@@ -113,3 +113,9 @@ front precisa estar em `CORS_ALLOWED_ORIGINS` no backend (padrão `http://localh
 usuário administrador é criado pelo backend na primeira subida (variáveis `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`).
 Os demais usuários são cadastrados, desativados e têm a senha trocada pelo administrador em
 **Usuários**, no painel lateral do mapa (`/usuarios`).
+
+**Vários provedores:** cada provedor tem a própria rede e equipe; o token vale para um provedor e a
+troca é pelo menu da conta (recarrega o app). O administrador inicial (`ADMIN_EMAIL`) também é o dono
+da plataforma e cuida dos provedores em **Provedores** (`/plataforma`): a equipe de cada um
+(`/plataforma/provedores/:id`) e todas as contas em **Pessoas** (`/plataforma/pessoas`). Detalhes em `docs/SPECS.md`
+(RI-44) e, no backend, `API.md`.

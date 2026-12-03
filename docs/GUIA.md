@@ -25,22 +25,56 @@ em qual porta.
   minutos antes de aceitar esse e-mail de novo. Se esqueceu a senha, peça ao administrador para
   trocá-la.
 - **Sair:** no mapa, toque no ícone de pessoa (**Conta**), no pé da barra de ferramentas, e em **Sair**.
-  O menu também mostra seu papel: **Técnico** (opera a rede) ou **Administrador** (opera a rede e
-  cuida das contas).
+  O menu também mostra seu nome, o provedor em que você está e seu papel nele: **Técnico** (opera a
+  rede) ou **Administrador** (opera a rede e cuida das contas).
+- **"Seu usuário não está em nenhum provedor ativo.":** sua conta existe, mas nenhum provedor dá acesso
+  a ela agora (o administrador desativou você, ou o provedor foi desativado). Fale com o administrador.
+
+## Provedores
+
+Cada provedor de internet tem a **própria rede** e a **própria equipe** no GeoFiber: ninguém de um
+provedor vê o que é de outro. Uma pessoa pode trabalhar para mais de um (por exemplo, um técnico
+terceirizado) e usa sempre o mesmo e-mail e senha.
+
+- **Em qual provedor estou?** No menu **Conta**, abaixo do seu nome.
+- **Trocar de provedor:** no menu **Conta**, em **Trocar de provedor**, toque no outro. O sistema
+  recarrega e abre o mapa do outro provedor. Ao entrar, o GeoFiber abre o último provedor que você usou.
+- **Papel por provedor:** você pode ser administrador num provedor e técnico em outro.
+- **Dono da plataforma** (quem mantém o GeoFiber): no painel lateral, **Provedores** lista todos os
+  provedores com quantas pessoas e quantos elementos cada um tem — sem ver a rede deles. Em
+  **Novo provedor**, informe o nome e o primeiro administrador (nome, e-mail e uma senha inicial com
+  pelo menos 10 caracteres); se o e-mail já tem conta, a pessoa só ganha acesso ao provedor novo e a
+  senha dela não muda. **Renomear** muda o nome. **Desativar** (com confirmação) tira o acesso de toda
+  a equipe na hora; a rede fica guardada e volta ao **Reativar**.
+- **Equipe de um provedor** (dono da plataforma): em **Provedores**, toque em **Equipe** na linha do
+  provedor. É a mesma tela de **Usuários**, só que daquele provedor: cadastrar alguém (por exemplo, um
+  administrador novo quando o antigo saiu), **Tornar administrador**/**Tornar técnico**, **Desativar**
+  (tira a pessoa só deste provedor; ela continua nos outros) e **Reativar**.
+- **Pessoas** (dono da plataforma): em **Provedores**, toque em **Pessoas** para ver todas as contas e os
+  provedores de cada uma. Use a busca para achar alguém pelo nome ou e-mail. **Bloquear** (com
+  confirmação) tira o acesso da pessoa a **todos** os provedores na hora; **Desbloquear** devolve.
+  **Trocar senha** funciona para qualquer conta — é aqui que se ajuda quem trabalha para mais de um
+  provedor e esqueceu a senha.
 
 ## Gerenciar usuários (administrador)
 
-No painel lateral do mapa, toque em **Usuários** (abaixo de **Importar KMZ/KML**): aparece a lista de todas as contas, com o papel e a situação
-(**Ativa** ou **Desativada**). A sua conta aparece com "(você)".
+No painel lateral do mapa, toque em **Usuários** (abaixo de **Importar KMZ/KML**): aparece a lista da
+equipe **deste provedor**, com o papel e a situação (**Ativa** ou **Desativada**). A sua conta aparece
+com "(você)".
 
 - **Alguém entrou na equipe:** toque em **Cadastrar**, informe nome, e-mail, uma senha com pelo menos
-  10 caracteres e o papel. Passe a senha à pessoa por um meio seguro.
-- **Um técnico saiu da equipe:** toque em **Desativar** na linha dele e confirme. Ele sai do sistema em
-  até 15 minutos e não consegue entrar de novo. O que ele cadastrou continua na rede. Se ele voltar,
+  10 caracteres e o papel. Passe a senha à pessoa por um meio seguro. Se o e-mail já tem conta (a
+  pessoa trabalha para outro provedor), aparece "Usuário já existia e foi adicionado a este provedor.":
+  ela entra com a senha que já usa, e a que você digitou é ignorada.
+- **Mudar o papel:** toque em **Tornar administrador** ou **Tornar técnico** na linha da pessoa. Vale só
+  para este provedor. Você não pode mudar o seu próprio papel.
+- **Um técnico saiu da equipe:** toque em **Desativar** na linha dele e confirme. Ele perde o acesso a
+  este provedor na hora (se trabalha para outro provedor, lá continua normal). O que ele cadastrou continua na rede. Se ele voltar,
   toque em **Reativar**. Você não pode desativar a sua própria conta.
 - **Alguém esqueceu a senha:** toque em **Trocar senha** na linha da pessoa, defina uma senha
   temporária (pelo menos 10 caracteres) e passe para ela. As sessões abertas dela são encerradas e
   ela entra com a senha nova. Se trocar a sua própria senha, o sistema pede para você entrar de novo.
+  Se a pessoa também trabalha para outro provedor, só ela pode trocar a própria senha.
 - **"Só o criador pode alterar este elemento.":** cada caixa, cabo, OLT e cliente pertence a quem o
   cadastrou. Todos veem tudo, mas só o dono altera ou exclui — nem o administrador altera o que é de
   outra pessoa. O que você digitou continua no formulário; peça a alteração ao dono.

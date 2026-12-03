@@ -1,4 +1,4 @@
-import { WritableSignal, signal } from '@angular/core';
+import { Injector, WritableSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
@@ -22,9 +22,10 @@ interface FakeStore {
   busyId: WritableSignal<string | null>;
   load: ReturnType<typeof vi.fn>;
   setActive: ReturnType<typeof vi.fn>;
+  setRole: ReturnType<typeof vi.fn>;
 }
 
-function setup(options: { closeWith?: unknown } = {}) {
+function setup(options: { closeWith?: unknown; inputs?: Record<string, string> } = {}) {
   const store: FakeStore = {
     users: signal([admin, joao, maria]),
     loading: signal(false),
@@ -32,6 +33,7 @@ function setup(options: { closeWith?: unknown } = {}) {
     busyId: signal(null),
     load: vi.fn(),
     setActive: vi.fn(),
+    setRole: vi.fn(),
   };
   const dialog = {
     open: vi.fn(() => ({ afterClosed: () => of(options.closeWith) })),
@@ -49,6 +51,7 @@ function setup(options: { closeWith?: unknown } = {}) {
     },
   });
   const fixture = TestBed.createComponent(UsersPage);
+  for (const [name, value] of Object.entries(options.inputs ?? {})) fixture.componentRef.setInput(name, value);
   fixture.detectChanges();
   return { fixture, store, dialog };
 }
@@ -99,6 +102,20 @@ describe('UsersPage', { timeout: 20000 }, () => {
     expect(row(fixture, 'u1').textContent).not.toContain('(você)');
   });
 
+  it('técnico ativo pode virar administrador; administrador pode virar técnico; a própria conta não', () => {
+    const { fixture, store } = setup();
+    expect(row(fixture, 'u0').querySelector('[data-action="papel"]')).toBeNull();
+    expect(row(fixture, 'u2').querySelector('[data-action="papel"]')).toBeNull();
+    const button = row(fixture, 'u1').querySelector<HTMLElement>('[data-action="papel"]')!;
+    expect(button.textContent).toContain('Tornar administrador');
+    button.click();
+    expect(store.setRole).toHaveBeenCalledWith(maria, 'ADMIN');
+
+    store.users.set([admin, { ...maria, role: 'ADMIN' }]);
+    fixture.detectChanges();
+    expect(row(fixture, 'u1').querySelector('[data-action="papel"]')!.textContent).toContain('Tornar técnico');
+  });
+
   it('desativar pede confirmação', () => {
     const { fixture, store, dialog } = setup({ closeWith: true });
     click(row(fixture, 'u1'), '[data-action="desativar"]');
@@ -107,7 +124,7 @@ describe('UsersPage', { timeout: 20000 }, () => {
       expect.objectContaining({
         data: {
           title: 'Desativar Maria Silva?',
-          message: 'Ela sai do sistema em até 15 minutos e não consegue entrar de novo até ser reativada.',
+          message: 'Ela perde o acesso a este provedor na hora. Se trabalha para outro provedor, lá continua normal.',
           confirmLabel: 'Desativar',
           danger: true,
         },
@@ -154,5 +171,34 @@ describe('UsersPage', { timeout: 20000 }, () => {
     const cancelled = setup();
     click(root(cancelled.fixture), '[data-action="cadastrar"]');
     expect(cancelled.store.load).toHaveBeenCalledTimes(1);
+  });
+
+  it('por padrão é a tela de usuários do provedor, com volta ao mapa', () => {
+    const { fixture } = setup();
+    expect(root(fixture).querySelector('h1')!.textContent).toContain('Usuários');
+    expect(root(fixture).querySelector('a.users__back')!.getAttribute('href')).toBe('/');
+  });
+
+  it('título, texto e volta configuráveis (equipe de um provedor na plataforma)', () => {
+    const { fixture } = setup({
+      inputs: { title: 'Equipe de Fibra Norte', description: 'Quem trabalha na Fibra Norte.', backLink: '/plataforma',
+        backLabel: 'Voltar aos provedores' },
+    });
+    expect(root(fixture).querySelector('h1')!.textContent).toContain('Equipe de Fibra Norte');
+    expect(text(fixture)).toContain('Quem trabalha na Fibra Norte.');
+    const back = root(fixture).querySelector('a.users__back')!;
+    expect(back.getAttribute('href')).toBe('/plataforma');
+    expect(back.getAttribute('aria-label')).toBe('Voltar aos provedores');
+  });
+
+  it('os diálogos abrem com o injetor da página (a fonte dos dados vem de quem a mostra)', () => {
+    const { fixture, dialog, store } = setup();
+    click(root(fixture), '[data-action="cadastrar"]');
+    click(row(fixture, 'u1'), '[data-action="trocar-senha"]');
+    for (const call of dialog.open.mock.calls as unknown as [unknown, { injector?: Injector }][]) {
+      // O injetor enxerga o que a página provê (aqui, o store falso), não só a raiz.
+      expect(call[1].injector?.get(UsersStore)).toBe(store);
+    }
+    expect(dialog.open).toHaveBeenCalledTimes(2);
   });
 });

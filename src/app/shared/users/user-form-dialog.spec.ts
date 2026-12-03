@@ -11,7 +11,7 @@ const SAVED = { id: 'u9', name: 'Ana', email: 'ana@x.com', role: 'MEMBER' as con
 
 function setup() {
   const close = vi.fn();
-  const users = { create: vi.fn(() => of(SAVED)) };
+  const users = { create: vi.fn(() => of({ user: SAVED, existingUser: false })) };
   const notifications = { apiError: vi.fn((error: unknown) => parseApiError(error)), success: vi.fn() };
   TestBed.configureTestingModule({
     imports: [UserFormDialogComponent],
@@ -55,6 +55,15 @@ describe('UserFormDialogComponent', { timeout: 20000 }, () => {
       role: 'MEMBER',
     });
     expect(notifications.success).toHaveBeenCalledWith('Usuário Ana cadastrado.');
+    expect(close).toHaveBeenCalledWith(SAVED);
+  });
+
+  it('e-mail que já tinha conta: avisa que foi adicionado a este provedor e fecha', () => {
+    const { component, close, users, notifications, fill } = setup();
+    users.create.mockReturnValueOnce(of({ user: SAVED, existingUser: true }));
+    fill();
+    component.submit();
+    expect(notifications.success).toHaveBeenCalledWith('Usuário já existia e foi adicionado a este provedor.');
     expect(close).toHaveBeenCalledWith(SAVED);
   });
 
