@@ -53,7 +53,7 @@ leaflet.markercluster (CommonJS liberado no `angular.json`), Vitest via `ng test
 | `src/app/features/network-import/` | Tela `/importar`: `network-import-store` (estado), `network-import-page`, `import-group-row`. |
 | `src/app/features/box-splices/` | Diagrama de fusões `/caixas/:boxId/fusoes`: `box-splices-page`, `fiber-list` (abas por cabo), `fiber-drawer` (gaveta), `splice-detail`. Regras em `core/network/{fiber-destinations,splice-plan,splice-board}.ts`; volta ao mapa por `core/services/map-return.ts`. |
 | `src/app/shared/map/` | `geo-map` (Leaflet), marcadores, barra de ferramentas, legenda, barra de status ("Detalhes técnicos"). |
-| `src/app/shared/shell/` | `app-top-bar` (barra superior translúcida: provedor, busca, Ajuda, Mais, tema, conta) e `app-global-search` (busca por nome; regras em `core/network/global-search.ts`). RI-46. |
+| `src/app/shared/shell/` | `app-top-bar` (barra superior translúcida: provedor, busca, Ajuda, Mais, tema, conta; `solid` nas telas de apoio), `app-global-search` (busca por nome; regras em `core/network/global-search.ts`) e `app-page-header` (cabeçalho das telas de apoio). RI-46, RI-50. `features/shell/support-shell` é o layout das telas de apoio. |
 | `src/app/shared/network/` | Formulários de OLT, caixa e cliente (`form-support.ts` compartilhado). |
 | `src/app/shared/cable/` | Formulário do cabo. |
 | `src/app/shared/help/` | Glossário, "?" nos termos, "O que estou vendo?". |
@@ -206,7 +206,41 @@ barra de situação com "Detalhes técnicos"; tokens `--gf-chrome-*`, `--gf-bran
 Próximas: entrega 2 (controles do mapa, cabos mais limpos, §7.2 do design), entrega 3 (telas de apoio),
 Etapa 2 (Impeccable: paleta, tipografia, identidade dos botões) e Etapa 3 (animações).
 
-Testes: 121 arquivos / 743 passando; build ok.
+**Identidade visual Petróleo — Etapa 2** (2026-12-04, design
+`docs/superpowers/specs/2026-12-04-identidade-visual-petroleo-design.md`, plano
+`docs/superpowers/plans/2026-12-04-identidade-visual-petroleo.md`, RI-47, `DESIGN.md` "Paleta da interface"):
+escala `--gf-brand-*` em Petróleo, botões "Tonal" (escolha do dono entre 3 opções), Plex mantida com
+títulos 600 e dicas de 13px, barra com tom petróleo, `gf-danger`. Não commitado; falta conferir no
+navegador (dono). Próximas: entrega 2, entrega 3 e Etapa 3 (animações).
+
+**Animações — Etapa 3** (2026-12-04, design `docs/superpowers/specs/2026-12-04-animacoes-design.md`, plano
+`docs/superpowers/plans/2026-12-04-animacoes.md`, RI-48): entradas de fichas e painéis por `@starting-style`
+em `styles.scss`, gaveta que desliza ao fechar e fecha com puxão rápido (`SHEET_FLICK`), faixa "Criar …";
+tokens `--gf-ease-*`. `DESIGN.md` reescrito no formato do Impeccable (`/impeccable document`, mesclado) com
+`.impeccable/design.json`. Não commitado; falta conferir no navegador (dono), principalmente no celular.
+
+**Controles do mapa e cabos limpos — entrega 2** (2026-12-04, design
+`docs/superpowers/specs/2026-12-04-controles-e-cabos-design.md`, plano
+`docs/superpowers/plans/2026-12-04-controles-e-cabos.md`, RI-49, GUIA "Como usar o mapa"): ferramentas de
+edição à esquerda; `shared/map/map-controls` (camadas, legenda, localização, enquadrar, zoom) no canto
+inferior direito com legenda/camadas ao lado (uma de cada vez, `core/network/map-panels`); legenda fechada no
+celular; cabos com 3 espessuras, contorno branco e pontinhos nas caixas (`core/network/cable-stops`, zoom ≥ 16).
+Não commitado; falta conferir no navegador (dono), e a captura do celular depois da última correção de altura
+(o limite de demonstrações por hora barrou). Próxima: entrega 3 (telas de apoio).
+
+**Telas de apoio — entrega 3** (2026-12-04, design `docs/superpowers/specs/2026-12-04-telas-de-apoio-design.md`,
+plano `docs/superpowers/plans/2026-12-04-telas-de-apoio.md`, RI-50, GUIA "Como usar o mapa"): layout de rota
+`features/shell/support-shell` (barra `solid`, "Voltar ao mapa", coluna de 960px) como pai de `/modelos`,
+`/importar`, `/usuarios` e `/plataforma/...`; cabeçalho `shared/shell/page-header`. Não commitado; falta
+conferir no navegador (dono), incluindo o dono da plataforma sem provedor (não dá para entrar assim pela
+demonstração).
+
+**Ajustes pedidos depois das entregas** (2026-12-04): barra de controles horizontal no canto inferior
+esquerdo (não se move com a ficha), cliques nos cabos de volta (painéis dos pontinhos e do contorno sem
+`pointer-events`) e balão centralizado na área livre ao selecionar (RI-51, `core/network/popup-pan`,
+`mapInsets`). Não commitado.
+
+Testes: 127 arquivos / 781 passando; build ok.
 
 ### Decisões tomadas sem o dono (revisar se algo incomodar)
 
@@ -228,10 +262,13 @@ Testes: 121 arquivos / 743 passando; build ok.
 - Fusões: "+ bandeja" mostra as capacidades em botões (6/12/24/36/48), sem menu.
 - Mapa: barra de ferramentas em coluna fina (40px, botões de 34px) e painel lateral expandido com 232px (RI-34).
 - Mapa: listras com zoom do navegador ≠ 100% vinham do `plus-lighter` do Leaflet 1.9.4; `styles.scss` usa blocos de 257px com mistura normal (conferido em 50%, 67%, 100% e 125%).
-- Mapa: ajuda no canto inferior esquerdo; a escala do Leaflet foi para o canto inferior direito; escolha de tipo vira popup de 216px ao lado da barra.
+- Mapa: escolha de tipo vira popup de 216px ao lado da barra. Escala do Leaflet no canto inferior direito; a barra de controles (horizontal, pedido do dono para não se mover com a ficha aberta) fica no canto inferior esquerdo (RI-49).
+- Entrega 2 (2026-12-04): sem o serviço `map-palette` (cores dos cabos não mudam com o tema; seguem em `CABLE_ROLES`); cores dos tipos mantidas; pontinhos deduzidos pela posição (vértice a ≤ 1 m de caixa/OLT).
 - Unifilar: `.impecable.md` não foi renomeado nem apagado (regras consolidadas no spec e no `DESIGN.md`).
 
 - Interface (2026-12-04): barra superior fina (28px, só ícones) no computador com mouse, cresce para 64px no hover/foco/menu aberto, por cima do mapa (fichas alinhadas à altura fina). Telas de toque sem mudança.
+- Etapa 2 (2026-12-04): secundário tonal feito por CSS global sobre `mat-stroked-button` (sem trocar templates); dicas (`body-small`) subiram para 13px; logo da barra em `brand-2`.
+- Etapa 3 (2026-12-04): animações pela tag do componente em `styles.scss` (sem editar templates nem estourar o orçamento de 4 kB das fichas); saída das fichas instantânea; legenda também anima ao abrir a página.
 - Usuários: entrada só no painel lateral (como Importar KMZ/KML); saiu do menu de conta para não duplicar. Como o painel agora começa recolhido, Importar e Usuários também aparecem como ícones no painel recolhido.
 - Mapa (2026-11-22): a ajuda ("O que estou vendo?", "Glossário") some com ficha aberta só no celular; no computador fica.
 - Mapa (2026-11-22): menu ⋮ das fichas só com "Excluir"; a faixa "Criar …" vale para elemento e cabo ("Criar cabo de distribuição").

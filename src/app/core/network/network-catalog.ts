@@ -71,6 +71,7 @@ export interface RoleDefinition {
   weight: number;
 }
 
+/** Espessuras pela hierarquia (RI-49): principal 5px, distribuição/interconexão 4px, drop 2,5px. */
 export const CABLE_ROLES: readonly RoleDefinition[] = [
   {
     role: 'BACKBONE',
@@ -78,7 +79,7 @@ export const CABLE_ROLES: readonly RoleDefinition[] = [
     code: 'BB',
     icon: 'linear_scale',
     color: '#3949ab',
-    weight: 6,
+    weight: 5,
   },
   { role: 'FEEDER', label: 'Alimentação', code: 'AL', icon: 'cable', color: '#e53935', weight: 5 },
   {
@@ -89,7 +90,7 @@ export const CABLE_ROLES: readonly RoleDefinition[] = [
     color: '#00897b',
     weight: 4,
   },
-  { role: 'DROP', label: 'Drop', code: 'DR', icon: 'conversion_path', color: '#f9a825', weight: 3 },
+  { role: 'DROP', label: 'Drop', code: 'DR', icon: 'conversion_path', color: '#f9a825', weight: 2.5 },
   {
     role: 'INTERCONNECTION',
     label: 'Interconexão',

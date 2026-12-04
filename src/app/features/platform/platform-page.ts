@@ -4,8 +4,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../shared/shell/page-header';
 import { TenantAdminResponse } from '../../core/api/api-types';
-import { AuthSession } from '../../core/auth/auth-session';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/ui/confirm-dialog';
 import { PlatformStore } from './platform-store';
 import { TenantFormDialogComponent, TenantFormDialogData } from './tenant-form-dialog';
@@ -16,7 +16,7 @@ import { TenantFormDialogComponent, TenantFormDialogData } from './tenant-form-d
  */
 @Component({
   selector: 'app-platform-page',
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, PageHeaderComponent, RouterLink],
   providers: [PlatformStore],
   templateUrl: './platform-page.html',
   styleUrl: '../users/users-page.scss',
@@ -24,7 +24,6 @@ import { TenantFormDialogComponent, TenantFormDialogData } from './tenant-form-d
 })
 export class PlatformPage implements OnInit {
   protected readonly store = inject(PlatformStore);
-  protected readonly session = inject(AuthSession);
   private readonly dialog = inject(MatDialog);
 
   ngOnInit(): void {

@@ -415,7 +415,8 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   da fusão, que vai sem posição (o backend usa a próxima livre). Erro aparece na gaveta e mantém a
   escolha; sucesso mostra a emenda nova na gaveta e a tela recarrega sem sumir.
 - **RI-34 Espaço do mapa.** A barra de ferramentas é uma coluna fina de 40px sobre o mapa (botões
-  de 34px, ícones de 20px, dicas à direita), logo abaixo da barra superior e sem o botão de conta. O
+  de 34px, ícones de 20px, dicas à direita), logo abaixo da barra superior e sem o botão de conta;
+  desde a RI-49 ela tem só as 5 ferramentas de edição. O
   painel lateral saiu (RI-46): o mapa ocupa a tela inteira. A escolha do tipo (elemento ou
   função do cabo) é um popup de 216px ao lado da barra, em grade de 2 colunas com rolagem própria.
 - **RI-40 Mapa no celular e excluir pela ficha.** (a) *(Substituído pela RI-46: o painel lateral saiu.)* O painel lateral começa sempre recolhido; recolhido
@@ -584,6 +585,65 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   a Etapa 2 troca pelo Petróleo) e `--gf-unifilar-*` congelados (linha do topo das fichas, diagrama por
   emenda, bolinhas ABNT) — a troca de paleta não mexe no Unifilar.
   Pendente no backend: cabos afetados na resposta do impacto e `GET /impact/olt-ports/{id}`.
+
+- **RI-47 Identidade visual Petróleo.** (design `docs/superpowers/specs/2026-12-04-identidade-visual-petroleo-design.md`)
+  (a) Escala `--gf-brand-1…7` com os 7 tons do Petróleo; `--gf-accent` = `brand-3` (claro) / `brand-5`
+  (escuro), `--gf-on-accent`, `--gf-accent-soft`, `--gf-on-accent-soft` apontam para a escala; o tema
+  Material usa `mat.$cyan-palette`. `--gf-status-*`, `--gf-fiber-*` e `--gf-unifilar-*` não mudam.
+  (b) Botões: cantos de 8px; `mat-flat-button` = principal (peso 600); `mat-stroked-button` = secundário
+  tonal (fundo `--gf-accent-soft`, sem borda; desabilitado neutro); `mat-button` = terciário. Classe
+  global `gf-danger` dá tom de alerta ao secundário perigoso (Desativar, Bloquear).
+  (c) Tipografia: sobrescreve `--mat-sys-headline-small` e `title-large` (20/28 600), `title-medium`
+  (17/24 600), `title-small` (14/20 600), `body-small` (13/18) e o espaçamento de `label-medium` (0.2px).
+  (d) Seleção de texto, cursor e barra de rolagem com as cores da interface; casca com `--gf-chrome-tint`.
+
+- **RI-48 Animações (Etapa 3).** (design `docs/superpowers/specs/2026-12-04-animacoes-design.md`)
+  (a) Tokens `--gf-ease-out` e `--gf-ease-drawer`. (b) Fichas (caixa, cabo, OLT, cliente, rastreio,
+  impacto), legenda e painel de camadas entram com `@starting-style` (regra pela tag em `styles.scss`):
+  opacidade 0 e `translate: 12px 0` → no lugar em 200ms; abaixo de 900px `translate: 0 32px`, 260ms,
+  curva de gaveta; saída instantânea. Faixa "Criar …": `translate: 0 -8px`, 180ms. (c) Gaveta
+  (`appSheetDrag`): `dragEnd(fraction, velocity)` fecha também com puxão para baixo acima de
+  `SHEET_FLICK` (0,11 px/ms, medido nos últimos 100ms); ao fechar, `translate: 0 100%` em 220ms e só
+  então `sheetDismiss`. (d) Com `prefers-reduced-motion`: só opacidade; a gaveta fecha na hora. Não animam:
+  busca, marcadores e cabos, listas de impacto e rastreio.
+
+- **RI-49 Controles do mapa e cabos limpos (entrega 2).** (design
+  `docs/superpowers/specs/2026-12-04-controles-e-cabos-design.md`) (a) `app-map-toolbar` (esquerda) só
+  com Selecionar, Novo elemento, Traçar cabo, Mover e Editar traçado. (b) `app-map-controls`: barra
+  horizontal de 40px no canto inferior esquerdo, acima da barra de situação (`aria-orientation`
+  horizontal): Camadas, Legenda | Minha localização, Enquadrar | Aproximar, Afastar; dicas acima;
+  `aria-pressed` em Camadas e Legenda; Enquadrar desabilitado sem elementos. Como a ficha fica à direita,
+  a barra não se move quando uma ficha abre (pedido do dono, 2026-12-04). (c) Legenda e camadas abrem
+  acima da barra, alinhadas à esquerda, uma de cada vez, com altura limitada para não passar da coluna de
+  ferramentas (`--gf-panel-max`); a barra fica abaixo das fichas (z-index 1050), então no celular a
+  gaveta passa por cima. (d) No celular a legenda começa fechada
+  (`initialLegendOpen`); no computador vale a preferência salva. "Filtrar a lista" com 40px. (e) Escala
+  do Leaflet no canto inferior direito. (f) Cabos: espessuras 5 (Backbone, Alimentação), 4
+  (Distribuição, Interconexão) e 2,5 (Drop); contorno branco +3px, opacidade 0,85, no painel
+  `gf-cable-halo` (abaixo das linhas, sem clique); pontinhos (raio 3, fundo branco, borda na cor do
+  cabo) onde um vértice cai a ≤ 1 m de uma caixa ou OLT (`cableStops`), só com zoom ≥ 16, no painel
+  `gf-cable-stops`. Os dois painéis têm `pointer-events: none`: o canvas deles cobre o mapa inteiro e,
+  acima das linhas, tomaria o clique dos cabos. Cores por tipo, tracejado por situação e foco do selecionado não mudam.
+
+- **RI-51 Balão centralizado.** Ao selecionar um elemento ou cabo, o mapa desliza (`panBy`, 0,35s) até o
+  balão ficar no centro da área livre: o mapa menos `mapInsets` (`core/network/map-panels`): barra superior
+  (76px no computador, 68px no celular), ferramentas (60px à esquerda), controles (56px embaixo) e a ficha
+  (424px à direita no computador; a gaveta, `SHEET_OPEN` da altura, no celular). Balão maior que a área:
+  alinha pelo topo. Só ao trocar de item (atualizações do mesmo item não mexem o mapa). **Um movimento
+  só:** a página pede o foco (`MapViewportService.focusSelection`/`fitSelection`) sem voar; o mapa abre o
+  balão, mede e voa uma vez até o alvo já corrigido (`takePendingTarget`). Sem balão em 300ms, o serviço
+  voa sozinho. Sem pedido de foco, o mapa só desliza o que falta. Conta em `popupPan` (`core/network/popup-pan`).
+  Pedido do dono (2026-12-04): balões grandes perto da borda ficavam fora da tela.
+
+- **RI-50 Telas de apoio (entrega 3).** (design `docs/superpowers/specs/2026-12-04-telas-de-apoio-design.md`)
+  (a) `/modelos`, `/importar`, `/usuarios`, `/plataforma`, `/plataforma/pessoas` e
+  `/plataforma/provedores/:tenantId` são filhas do layout `SupportShell` (`features/shell/`): a mesma
+  `app-top-bar` com `solid` (opaca, `sticky`, sem a linha fina) e `mapHelp = false` (Ajuda só com o
+  Glossário), e a tela numa coluna de 960px sobre `--gf-surface-2`. A rota do mapa usa `pathMatch: 'full'`;
+  fusões fica fora. (b) "Voltar ao mapa" com texto ao lado da marca (no celular, "Mapa"), só com provedor.
+  (c) `app-page-header` (`shared/shell/`): título, frase, ações projetadas e volta com texto só em
+  subníveis ("Voltar aos provedores" em Pessoas e na Equipe). (d) Modelos sem botão de tema próprio;
+  Importar com botões do Material; Provedores sem "Sair" próprio (fica no menu da conta).
 
 ## 4. Testes
 

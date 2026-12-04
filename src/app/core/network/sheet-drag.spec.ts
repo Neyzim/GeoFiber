@@ -1,4 +1,4 @@
-import { SHEET_DISMISS, SHEET_MAX, SHEET_OPEN, dragEnd, dragHeight } from './sheet-drag';
+import { SHEET_DISMISS, SHEET_FLICK, SHEET_MAX, SHEET_OPEN, dragEnd, dragHeight } from './sheet-drag';
 
 describe('sheet-drag', () => {
   it('abre em 35%, vai até 90% e fecha abaixo de 20%', () => {
@@ -26,5 +26,12 @@ describe('sheet-drag', () => {
     expect(dragEnd(0.19)).toBe('dismiss');
     expect(dragEnd(0.2)).toBe(0.2);
     expect(dragEnd(0.42)).toBe(0.42);
+  });
+
+  it('um puxão rápido para baixo fecha mesmo acima do mínimo; devagar ou para cima, não', () => {
+    expect(SHEET_FLICK).toBe(0.11);
+    expect(dragEnd(0.3, 0.2)).toBe('dismiss');
+    expect(dragEnd(0.3, 0.05)).toBe(0.3);
+    expect(dragEnd(0.3, -0.5)).toBe(0.3);
   });
 });

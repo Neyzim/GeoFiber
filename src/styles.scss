@@ -11,7 +11,7 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$green-palette,
+        primary: mat.$cyan-palette,
         tertiary: mat.$azure-palette,
       ),
       typography: (
@@ -48,6 +48,96 @@ body {
 .gf-data {
   font-family: var(--gf-font-data);
   font-variant-numeric: tabular-nums;
+}
+
+// --- Botões (Etapa 2, opção "Tonal") ------------------------------------------
+// O secundário (mat-stroked-button) ganha fundo petróleo claro; a borda some pelo token em _tokens.scss.
+.mat-mdc-outlined-button:not(:disabled) {
+  background-color: var(--gf-accent-soft);
+}
+
+// Ação perigosa secundária (Desativar, Bloquear): tom de alerta em vez do petróleo.
+.mat-mdc-outlined-button.gf-danger:not(:disabled) {
+  background-color: var(--gf-critical-soft);
+  color: var(--gf-on-critical-soft);
+}
+
+.mat-mdc-outlined-button:disabled {
+  background-color: color-mix(in oklch, var(--gf-text) 6%, transparent);
+}
+
+// --- Entradas (Etapa 3, spec 2026-12-04-animacoes) -----------------------------
+// Fichas e painéis sobre o mapa deixam de surgir do nada: entram deslizando 12px da direita (computador) ou
+// 32px de baixo (gaveta do celular). Saída instantânea: abrir e fechar fichas é frequente demais para esperar.
+// Regra pela tag do componente para não editar templates nem os estilos (com orçamento) de cada ficha.
+app-box-sheet,
+app-cable-sheet,
+app-olt-sheet,
+app-customer-sheet,
+app-trace-sheet,
+app-impact-sheet,
+app-map-legend,
+app-map-layer-panel {
+  transition:
+    opacity 200ms var(--gf-ease-out),
+    translate 200ms var(--gf-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 12px 0;
+  }
+
+  @media (max-width: 899.98px) {
+    transition-duration: 260ms;
+    transition-timing-function: var(--gf-ease-drawer);
+
+    @starting-style {
+      translate: 0 32px;
+    }
+  }
+}
+
+// Faixa "Criar …": desce 8px do topo.
+app-create-banner {
+  transition:
+    opacity 180ms var(--gf-ease-out),
+    translate 180ms var(--gf-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+// Reduzir movimento: só esmaece, sem deslocamento.
+@media (prefers-reduced-motion: reduce) {
+  app-box-sheet,
+  app-cable-sheet,
+  app-olt-sheet,
+  app-customer-sheet,
+  app-trace-sheet,
+  app-impact-sheet,
+  app-map-legend,
+  app-map-layer-panel,
+  app-create-banner {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+// --- Superfícies do navegador ---------------------------------------------------
+::selection {
+  background: var(--gf-brand-6);
+  color: var(--gf-brand-1);
+}
+
+input,
+textarea {
+  caret-color: var(--gf-accent);
+}
+
+html {
+  scrollbar-color: color-mix(in oklch, var(--gf-text-2) 45%, transparent) transparent;
+  scrollbar-width: thin;
 }
 
 // --- Marcadores de PIN (HTML gerado pelo Leaflet) ---------------------------

@@ -3,7 +3,7 @@
 .map-legend {
   display: flex;
   flex-direction: column;
-  max-height: min(72vh, 640px);
+  max-height: min(var(--gf-panel-max, 72vh), 640px);
   border: 1px solid var(--gf-border);
   border-radius: var(--gf-radius-panel);
   background: var(--gf-surface);
@@ -41,7 +41,12 @@
   border-bottom: 1px solid var(--gf-border);
 }
 
-.map-legend__search { width: 100%; }
+.map-legend__search {
+  // Campo denso (40px) em vez dos 56px do padrão: a legenda é consulta rápida (RI-49).
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+  width: 100%;
+}
 
 .map-legend__status-group {
   display: flex;

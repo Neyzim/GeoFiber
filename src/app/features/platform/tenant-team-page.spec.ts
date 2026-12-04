@@ -44,7 +44,7 @@ describe('TenantTeamPage', { timeout: 20000 }, () => {
     expect(users.list).not.toHaveBeenCalled();
     expect(root.querySelector('h1')!.textContent).toContain('Equipe de Fibra Norte');
     expect(root.querySelector('[data-user-id="u1"]')!.textContent).toContain('Ana');
-    expect(root.querySelector('a.users__back')!.getAttribute('href')).toBe('/plataforma');
+    expect(root.querySelector('a[data-action="voltar"]')!.getAttribute('href')).toBe('/plataforma');
   });
 
   it('as ações vão para a plataforma, no provedor da rota', () => {

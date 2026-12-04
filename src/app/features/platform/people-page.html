@@ -1,15 +1,6 @@
 <div class="users">
-  <header class="users__header">
-    <a mat-icon-button routerLink="/plataforma" matTooltip="Voltar aos provedores" aria-label="Voltar aos provedores"
-      class="users__back">
-      <mat-icon>arrow_back</mat-icon>
-    </a>
-    <div class="users__titles">
-      <h1>Pessoas</h1>
-      <p>Todas as contas, com os provedores de cada uma. Bloquear tira o acesso a todos os provedores; para tirar
-        alguém de um provedor só, use a equipe dele.</p>
-    </div>
-  </header>
+  <app-page-header title="Pessoas" backLink="/plataforma" backLabel="Voltar aos provedores"
+    description="Todas as contas, com os provedores de cada uma. Bloquear tira o acesso a todos os provedores; para tirar alguém de um provedor só, use a equipe dele." />
 
   <label class="people__search">
     <mat-icon aria-hidden="true">search</mat-icon>
@@ -54,7 +45,7 @@
             </button>
             @if (account.active) {
               @if (!isMe(account)) {
-                <button mat-stroked-button type="button" data-action="bloquear" class="users__danger"
+                <button mat-stroked-button type="button" data-action="bloquear" class="users__danger gf-danger"
                   [disabled]="store.busyId() === account.id" (click)="block(account)">
                   Bloquear
                 </button>

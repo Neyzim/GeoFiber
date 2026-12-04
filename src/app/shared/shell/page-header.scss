@@ -1,0 +1,50 @@
+// Cabeçalho das telas de apoio (RI-50).
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--gf-border);
+}
+
+.page-header__back {
+  --mat-button-text-horizontal-padding: 8px;
+  margin-left: -8px;
+}
+
+.page-header__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  width: 100%;
+}
+
+.page-header__titles {
+  flex: 1 1 320px;
+  min-width: 0;
+
+  h1 {
+    margin: 0;
+    font: var(--mat-sys-headline-small);
+  }
+
+  p {
+    max-width: 68ch;
+    margin: 4px 0 0;
+    color: var(--gf-text-2);
+    font: var(--mat-sys-body-medium);
+  }
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+
+  &:empty {
+    display: none;
+  }
+}

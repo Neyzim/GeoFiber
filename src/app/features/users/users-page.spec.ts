@@ -173,10 +173,11 @@ describe('UsersPage', { timeout: 20000 }, () => {
     expect(cancelled.store.load).toHaveBeenCalledTimes(1);
   });
 
-  it('por padrão é a tela de usuários do provedor, com volta ao mapa', () => {
+  it('por padrão é a tela de usuários do provedor; a volta ao mapa fica na barra (RI-50)', () => {
     const { fixture } = setup();
     expect(root(fixture).querySelector('h1')!.textContent).toContain('Usuários');
-    expect(root(fixture).querySelector('a.users__back')!.getAttribute('href')).toBe('/');
+    expect(root(fixture).querySelector('app-page-header')).toBeTruthy();
+    expect(root(fixture).querySelector('[data-action="voltar"]')).toBeNull();
   });
 
   it('título, texto e volta configuráveis (equipe de um provedor na plataforma)', () => {
@@ -186,9 +187,9 @@ describe('UsersPage', { timeout: 20000 }, () => {
     });
     expect(root(fixture).querySelector('h1')!.textContent).toContain('Equipe de Fibra Norte');
     expect(text(fixture)).toContain('Quem trabalha na Fibra Norte.');
-    const back = root(fixture).querySelector('a.users__back')!;
+    const back = root(fixture).querySelector('a[data-action="voltar"]')!;
     expect(back.getAttribute('href')).toBe('/plataforma');
-    expect(back.getAttribute('aria-label')).toBe('Voltar aos provedores');
+    expect(back.textContent).toContain('Voltar aos provedores');
   });
 
   it('os diálogos abrem com o injetor da página (a fonte dos dados vem de quem a mostra)', () => {

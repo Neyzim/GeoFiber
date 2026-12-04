@@ -1,20 +1,7 @@
 <div class="models">
-  <header class="models__header">
-    <a mat-icon-button routerLink="/" matTooltip="Voltar ao mapa" class="models__back">
-      <mat-icon>arrow_back</mat-icon>
-    </a>
-
-    <div class="models__titles">
-      <h1>Cadastro de modelos</h1>
-      <p>
-        Atalhos para preencher o cadastro de CTO, CEO e cabos no mapa. Escolher um modelo só
-        preenche o formulário: editar um modelo aqui não altera a rede já cadastrada. Os
-        modelos ficam salvos apenas neste navegador.
-      </p>
-    </div>
-
+  <app-page-header title="Modelos de rede"
+    description="Atalhos para preencher o cadastro de CTO, CEO e cabos no mapa. Escolher um modelo só preenche o formulário: editar um modelo aqui não altera a rede já cadastrada. Os modelos ficam salvos apenas neste navegador.">
     <span class="models__count">{{ total() }} modelo(s)</span>
-
     <button mat-stroked-button type="button" (click)="restoreDefaults()">
       <mat-icon>restore</mat-icon>
       Restaurar padrões
@@ -23,15 +10,7 @@
       <mat-icon>add</mat-icon>
       Novo modelo
     </button>
-    <button
-      mat-icon-button
-      type="button"
-      [matTooltip]="isDark() ? 'Modo claro' : 'Modo escuro'"
-      (click)="toggleTheme()"
-    >
-      <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
-    </button>
-  </header>
+  </app-page-header>
 
   @for (section of sections(); track section.definition.kind) {
     <section class="models__section">

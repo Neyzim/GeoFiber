@@ -10,20 +10,12 @@ export const routes: Routes = [
   },
   {
     path: '',
+    pathMatch: 'full',
     // Dono da plataforma fora de um provedor não tem rede: o tenantGuard leva para /plataforma.
     canActivate: [authGuard, tenantGuard],
     loadComponent: () =>
       import('./features/network-map/network-map-page').then((module) => module.NetworkMapPage),
     title: 'GeoFiber — Mapa da rede',
-  },
-  {
-    path: 'modelos',
-    canActivate: [authGuard],
-    loadComponent: () =>
-      import('./features/network-models/network-models-page').then(
-        (module) => module.NetworkModelsPage,
-      ),
-    title: 'GeoFiber — Modelos de rede',
   },
   {
     path: 'caixas/:boxId/fusoes',
@@ -33,38 +25,56 @@ export const routes: Routes = [
     title: 'GeoFiber — Fusões',
   },
   {
-    path: 'importar',
-    canActivate: [authGuard, tenantGuard],
-    loadComponent: () =>
-      import('./features/network-import/network-import-page').then(
-        (module) => module.NetworkImportPage,
-      ),
-    title: 'GeoFiber — Importar rede',
-  },
-  {
-    path: 'usuarios',
-    // A ordem importa: sem sessão o authGuard manda ao login antes do adminGuard mandar ao mapa.
-    canActivate: [authGuard, adminGuard],
-    loadComponent: () => import('./features/users/users-page').then((module) => module.UsersPage),
-    title: 'GeoFiber — Usuários',
-  },
-  {
-    path: 'plataforma',
-    canActivate: [authGuard, platformGuard],
-    loadComponent: () => import('./features/platform/platform-page').then((module) => module.PlatformPage),
-    title: 'GeoFiber — Provedores',
-  },
-  {
-    path: 'plataforma/pessoas',
-    canActivate: [authGuard, platformGuard],
-    loadComponent: () => import('./features/platform/people-page').then((module) => module.PeoplePage),
-    title: 'GeoFiber — Pessoas',
-  },
-  {
-    path: 'plataforma/provedores/:tenantId',
-    canActivate: [authGuard, platformGuard],
-    loadComponent: () => import('./features/platform/tenant-team-page').then((module) => module.TenantTeamPage),
-    title: 'GeoFiber — Equipe do provedor',
+    // Telas de apoio (RI-50): mesma barra do app, sólida, e a tela numa coluna. Cada filha mantém as
+    // próprias guardas; o layout só exige sessão.
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/shell/support-shell').then((module) => module.SupportShell),
+    children: [
+      {
+        path: 'modelos',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/network-models/network-models-page').then(
+            (module) => module.NetworkModelsPage,
+          ),
+        title: 'GeoFiber — Modelos de rede',
+      },
+      {
+        path: 'importar',
+        canActivate: [authGuard, tenantGuard],
+        loadComponent: () =>
+          import('./features/network-import/network-import-page').then(
+            (module) => module.NetworkImportPage,
+          ),
+        title: 'GeoFiber — Importar rede',
+      },
+      {
+        path: 'usuarios',
+        // A ordem importa: sem sessão o authGuard manda ao login antes do adminGuard mandar ao mapa.
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/users/users-page').then((module) => module.UsersPage),
+        title: 'GeoFiber — Usuários',
+      },
+      {
+        path: 'plataforma',
+        canActivate: [authGuard, platformGuard],
+        loadComponent: () => import('./features/platform/platform-page').then((module) => module.PlatformPage),
+        title: 'GeoFiber — Provedores',
+      },
+      {
+        path: 'plataforma/pessoas',
+        canActivate: [authGuard, platformGuard],
+        loadComponent: () => import('./features/platform/people-page').then((module) => module.PeoplePage),
+        title: 'GeoFiber — Pessoas',
+      },
+      {
+        path: 'plataforma/provedores/:tenantId',
+        canActivate: [authGuard, platformGuard],
+        loadComponent: () => import('./features/platform/tenant-team-page').then((module) => module.TenantTeamPage),
+        title: 'GeoFiber — Equipe do provedor',
+      },
+    ],
   },
   { path: '**', redirectTo: '' },
 ];

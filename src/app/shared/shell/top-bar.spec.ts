@@ -11,6 +11,8 @@ interface Inputs {
   isAdmin?: boolean;
   isPlatformAdmin?: boolean;
   isDark?: boolean;
+  solid?: boolean;
+  mapHelp?: boolean;
 }
 
 function render(inputs: Inputs = {}) {
@@ -25,6 +27,8 @@ function render(inputs: Inputs = {}) {
   ref.setInput('isAdmin', inputs.isAdmin ?? false);
   ref.setInput('isPlatformAdmin', inputs.isPlatformAdmin ?? false);
   ref.setInput('isDark', inputs.isDark ?? false);
+  if (inputs.solid !== undefined) ref.setInput('solid', inputs.solid);
+  if (inputs.mapHelp !== undefined) ref.setInput('mapHelp', inputs.mapHelp);
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
   const component = fixture.componentInstance;
@@ -155,5 +159,18 @@ describe('TopBarComponent — barra', { timeout: 20000 }, () => {
     fixture.componentRef.setInput('isDark', true);
     fixture.detectChanges();
     expect(button.getAttribute('aria-label')).toBe('Modo claro');
+  });
+
+  it('sólida (telas de apoio) fica sempre no tamanho cheio, sem a linha fina (RI-50)', () => {
+    const { root } = render({ solid: true });
+    expect(root.classList.contains('top-bar--expanded')).toBe(true);
+    expect(root.classList.contains('top-bar--solid')).toBe(true);
+  });
+
+  it('fora do mapa a Ajuda não oferece "O que estou vendo?", só o Glossário (RI-50)', () => {
+    const { open, overlay } = render({ mapHelp: false });
+    open('ajuda');
+    expect(overlay().querySelector('[data-action="o-que-estou-vendo"]')).toBeNull();
+    expect(overlay().querySelector('[data-action="glossario"]')).toBeTruthy();
   });
 });

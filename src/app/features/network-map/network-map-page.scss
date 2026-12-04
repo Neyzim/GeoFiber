@@ -108,3 +108,25 @@ $below-bar: calc(var(--gf-topbar-height) + 12px);
   max-width: calc(100% - 120px);
   transform: translateX(-50%);
 }
+
+// Controles do mapa: barra horizontal no canto inferior esquerdo, acima da barra de situação; legenda e
+// camadas abrem acima dela (RI-49). A ficha fica à direita, então a barra não se move quando uma ficha
+// abre, e o painel aberto cobre a lateral do mapa, não o centro.
+.project__controls {
+  position: absolute;
+  left: 12px;
+  bottom: calc(var(--gf-statusbar-height, 28px) + 12px);
+  // Abaixo das fichas e da coluna de ferramentas (1100): no celular a gaveta passa por cima.
+  z-index: 1050;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  // Altura máxima do painel aberto: fica abaixo da coluna de ferramentas (≈ 200px) e acima da barra.
+  --gf-panel-max: calc(100dvh - var(--gf-topbar-height) - 290px);
+
+  > :not(app-map-controls) {
+    max-height: var(--gf-panel-max);
+    overflow: auto;
+  }
+}

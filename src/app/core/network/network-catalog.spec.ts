@@ -9,6 +9,14 @@ describe('network catalog', () => {
     });
   });
 
+  it('três espessuras pela hierarquia: principal 5, distribuição 4, drop 2,5 (RI-49)', () => {
+    expect(cableLineStyle('BACKBONE', 'ACTIVE').weight).toBe(5);
+    expect(cableLineStyle('FEEDER', 'ACTIVE').weight).toBe(5);
+    expect(cableLineStyle('DISTRIBUTION', 'ACTIVE').weight).toBe(4);
+    expect(cableLineStyle('INTERCONNECTION', 'ACTIVE').weight).toBe(4);
+    expect(cableLineStyle('DROP', 'ACTIVE').weight).toBe(2.5);
+  });
+
   it('dashes a planned cable', () => {
     expect(cableLineStyle('DROP', 'PLANNED').dashArray).toBe('10 8');
   });
