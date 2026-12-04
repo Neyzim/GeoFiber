@@ -1,3 +1,4 @@
+import { DemoBannerComponent } from '../../shared/demo/demo-banner';
 import { CreateBannerComponent } from '../../shared/map/create-banner';
 import { SHEET_OPEN } from '../../core/network/sheet-drag';
 import {
@@ -104,6 +105,7 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
   selector: 'app-network-map-page',
   imports: [
     CreateBannerComponent,
+    DemoBannerComponent,
     BoxSheetComponent,
     CableSheetComponent,
     CustomerSheetComponent,

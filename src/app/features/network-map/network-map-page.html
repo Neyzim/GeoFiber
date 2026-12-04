@@ -55,6 +55,10 @@
       />
     }
 
+    @if (!createLabel()) {
+      <app-demo-banner class="project__demo" />
+    }
+
     <div class="project__overlay project__overlay--left">
       <app-map-toolbar
         [activeTool]="activeTool()"

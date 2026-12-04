@@ -76,6 +76,7 @@ export type AttachmentRole = NonNullable<CableAttachmentResponse['role']>;
 
 export type LoginRequest = Schemas['LoginRequest'];
 export type TokenResponse = Schemas['TokenResponse'];
+export type DemoStatusResponse = Schemas['DemoStatusResponse'];
 export type CreateUserRequest = Schemas['CreateUserRequest'];
 export type UserResponse = Schemas['UserResponse'];
 export type UserRole = NonNullable<UserResponse['role']>;

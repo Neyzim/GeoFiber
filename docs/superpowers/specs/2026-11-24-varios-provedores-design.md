@@ -202,6 +202,13 @@ um provedor por usuário.
 - (Minha) Demonstração: visitante é administrador do próprio sandbox; 24 h; 5 por IP/hora; 50
   ativos.
 - (Minha) Ordem: backend (núcleo) → frontend → demonstração (backend e front).
+- (Minha, plano da demonstração) "Começar de novo" pede confirmação ("Os dados desta demonstração serão
+  perdidos.") e cria um sandbox novo; o antigo fica até vencer (a limpeza leva).
+- (Minha) A faixa é um aviso no topo do **mapa** (mesmo lugar e estilo da faixa "Criar …"); some enquanto
+  a faixa "Criar …" está aberta. Não vai para o shell do app porque todas as páginas usam `100dvh`.
+- (Minha) Sessão de demonstração que cai (401 sem refresh) leva a `/entrar?demo=fim` em vez de `?expirou=1`.
+- (Minha) Entrar na demonstração recarrega o app em `/` (mesmo caminho da troca de provedor).
+- (Minha) Rede de exemplo em volta do centro padrão do mapa (`-23.5505, -46.6333`), nomes sintéticos.
 
 ## Documentação
 

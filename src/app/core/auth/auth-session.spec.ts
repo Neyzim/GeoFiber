@@ -41,6 +41,7 @@ function setup() {
     logout: vi.fn(() => of(undefined as void)),
     me: vi.fn(() => of<MeResponse>(ME)),
     switchTenant: vi.fn(() => of<TokenResponse>({ accessToken: T_OTHER, expiresIn: 900 })),
+    startDemo: vi.fn(() => of<TokenResponse>({ accessToken: T_TENANT, expiresIn: 900 })),
   };
   const router = { url: '/caixas/b1/fusoes', navigate: vi.fn(() => Promise.resolve(true)) };
   const reload = { to: vi.fn() };
@@ -144,6 +145,52 @@ describe('AuthSession', () => {
     session.switchTenant('t9').subscribe({ error: (error: { message: string }) => (message = error.message) });
     expect(message).toContain('não foi encontrado');
     expect(reload.to).not.toHaveBeenCalled();
+  });
+
+  it('começar a demonstração pede o token, fica entrado e recarrega em /', () => {
+    const { session, api, reload } = setup();
+    session.startDemo().subscribe();
+    expect(api.startDemo).toHaveBeenCalledTimes(1);
+    expect(session.status()).toBe('signedIn');
+    expect(session.token()).toBe(T_TENANT);
+    expect(reload.to).toHaveBeenCalledWith('/');
+  });
+
+  it('demonstração com 429 devolve a mensagem e não recarrega', () => {
+    const { session, api, reload } = setup();
+    api.startDemo.mockReturnValueOnce(throwError(() => http(429, 'Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo.')));
+    let error: { message: string } | null = null;
+    session.startDemo().subscribe({ error: (e: { message: string }) => (error = e) });
+    expect(error!.message).toContain('Muitas demonstrações');
+    expect(reload.to).not.toHaveBeenCalled();
+  });
+
+  it('isDemo vale para provedor de demonstração; expirar vai a /entrar?demo=fim', async () => {
+    const { session, api, router, answer } = setup();
+    api.me.mockReturnValue(
+      of<MeResponse>({
+        ...ME,
+        tenant: { id: 't9', name: 'Demonstração', kind: 'SANDBOX', role: 'ADMIN', expiresAt: '2026-12-04T10:00:00Z' },
+      }),
+    );
+    const started = session.start();
+    answer(0, T_TENANT);
+    await started;
+    expect(session.isDemo()).toBe(true);
+    session.expire();
+    expect(router.navigate).toHaveBeenCalledWith(['/entrar'], { queryParams: { demo: 'fim' } });
+  });
+
+  it('provedor comum não é demonstração e expira com o aviso de sempre', async () => {
+    const { session, router, answer } = setup();
+    const started = session.start();
+    answer(0, T_TENANT);
+    await started;
+    expect(session.isDemo()).toBe(false);
+    session.expire();
+    expect(router.navigate).toHaveBeenCalledWith(['/entrar'], {
+      queryParams: { expirou: 1, voltar: '/caixas/b1/fusoes' },
+    });
   });
 
   it('sair esquece quem era', async () => {

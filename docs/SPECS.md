@@ -53,6 +53,9 @@ Convenção: **RI** = regra de interface.
   [plano](superpowers/plans/2026-11-24-varios-provedores-front.md); backend RT-16/RT-17): cada provedor
   tem a própria rede e equipe; uma pessoa pode estar em vários e troca pelo menu da conta. `/plataforma`
   para o dono da plataforma (RI-44).
+- **Demonstração** ([plano](superpowers/plans/2026-12-03-demonstracao.md); backend `GET /demo`,
+  `POST /demo/sessions`): "Experimentar sem cadastro" em `/entrar` abre uma rede de exemplo só do
+  visitante, com faixa de aviso no mapa (RI-45).
 - **Importação de KMZ/KML** (`/importar`; [design](superpowers/specs/2026-11-20-importar-kmz-design.md),
   [plano](superpowers/plans/2026-11-20-importar-kmz.md)): lê o arquivo no navegador, agrupa os itens
   (pontos por pasta e ícone; linhas por pasta, cor e espessura), a pessoa decide o tipo de cada
@@ -75,8 +78,9 @@ Convenção: **RI** = regra de interface.
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `core/auth/auth-api.ts` | `POST /auth/login`, `/auth/refresh`, `/auth/logout` (refresh e logout sem corpo). |
-| `core/auth/auth-session.ts` | Sessão: `status` (`checking`/`offline`/`signedIn`/`signedOut`), token só em memória, papel lido do JWT, `start()` (refresh ao abrir, uma vez), `login`, `refresh()` único em andamento, renovação em `expiresIn − 60` s (mín. 10 s; sem conexão, de novo em 30 s), `logout()` (limpa mesmo com erro) e `expire()` (login com `?expirou=1&voltar=`). |
+| `core/auth/auth-api.ts` | `POST /auth/login`, `/auth/refresh`, `/auth/logout` (refresh e logout sem corpo), `GET /auth/me`, `POST /auth/switch-tenant`, `GET /demo` (`demoStatus()`) e `POST /demo/sessions` (`startDemo()`, sem corpo; resposta igual à do login). |
+| `core/auth/demo-time.ts` | `demoRemainingText(expiresAt, now)`: "os dados somem em N h" (horas inteiras para cima; "menos de 1 h"). |
+| `core/auth/auth-session.ts` | Sessão: `status` (`checking`/`offline`/`signedIn`/`signedOut`), token só em memória, papel lido do JWT, `start()` (refresh ao abrir, uma vez), `login`, `refresh()` único em andamento, renovação em `expiresIn − 60` s (mín. 10 s; sem conexão, de novo em 30 s), `logout()` (limpa mesmo com erro), `expire()` (login com `?expirou=1&voltar=`; em demonstração, `/entrar?demo=fim`), `startDemo()` (abre a demonstração, guarda o token e recarrega em `/`; erro já interpretado como `ApiError`) e `isDemo`. |
 | `core/auth/auth.interceptor.ts` | Só na API: `withCredentials` sempre; Bearer em tudo, menos `/auth/login`, `/auth/refresh` e `/auth/logout` (`/auth/me` e `/auth/switch-tenant` precisam dele); 401 → espera o refresh da sessão e repete uma vez; repetição com 401 → `expire()`; refresh sem conexão → o erro de conexão segue para quem chamou. |
 | `core/auth/auth-guards.ts` | `authGuard` (todas as telas da rede), `guestGuard` (`/entrar`), `adminGuard` (`/usuarios`; quem não é administrador vai ao mapa; vem depois do `authGuard`) e `safeReturnUrl` (só caminho interno). |
 | `core/auth/jwt.ts`, `roles.ts` | `readTokenClaims` (id e papel, nunca lança) e `roleText` ("Administrador", "Técnico"). |
@@ -514,6 +518,25 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   confirmação; "Trocar senha" de qualquer conta (`/platform/users/{id}/password`).
   Entrada "Provedores" no painel lateral só para o dono da plataforma. As frases novas do backend em
   português passam direto (`BACKEND_PT_DETAILS`).
+- **RI-45 Demonstração.** `GET /demo` (público, `AuthApi.demoStatus()`) diz se a demonstração está
+  ligada; em `/entrar` o botão "Experimentar sem cadastro" só aparece quando `enabled` é verdadeiro (erro
+  na consulta = sem botão). Ao tocar, `AuthSession.startDemo()` chama `POST /demo/sessions`, guarda o
+  token em memória e recarrega o app em `/` (`AppReload.to('/')`, como na troca de provedor); durante o
+  pedido o botão mostra "Preparando a demonstração…" e fica desligado. `AuthSession.isDemo` é verdadeiro
+  quando o provedor atual é do tipo demonstração. `app-demo-banner` (`shared/demo/`) mostra no topo do
+  **mapa** "Demonstração · os dados somem em N h" (`demoRemainingText`, atualizada a cada minuto) e
+  "Começar de novo": confirma ("Os dados desta demonstração serão perdidos.") e cria outro sandbox; o
+  pedido leva o Bearer do visitante e o backend apaga o sandbox antigo depois que o novo abre. Erro ao
+  começar de novo: `startDemo()` já entrega o `ApiError`, então a faixa mostra `error.message` com
+  `notifications.error` (não `apiError`, que trataria o erro de novo como "Erro inesperado"). A faixa usa o mesmo lugar e estilo da faixa "Criar …", some enquanto ela está
+  aberta e quebra em duas linhas em tela estreita; não fica no shell do app porque as páginas usam
+  `100dvh`. Sessão de demonstração que cai (401 sem refresh) vai para `/entrar?demo=fim`, com o aviso
+  "A demonstração terminou. Comece outra." (as outras sessões seguem para `?expirou=1`). Mensagens: 429
+  "Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo."; 503 "A demonstração
+  está cheia agora. Tente de novo mais tarde."; cadastrar usuário no sandbox: "Na demonstração só dá para
+  cadastrar e-mails novos."; cadastrar num provedor de verdade um e-mail que só existe em demonstrações:
+  "Este e-mail é de uma conta de demonstração. Use outro e-mail." (as duas na lista `BACKEND_PT_DETAILS`). Limites e limpeza são do backend (24 h, 5 por endereço por hora, 50 ativas,
+  limpeza de hora em hora).
 
 - **RI-39 Gerenciar usuários.** `/usuarios` só abre para administrador (`authGuard` e depois
   `adminGuard`; técnico vai ao mapa, sem sessão vai a `/entrar?voltar=%2Fusuarios`). A lista vem de

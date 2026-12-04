@@ -61,3 +61,23 @@
   color: var(--gf-status-critical);
   font: var(--mat-sys-body-medium);
 }
+
+.sign-in__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gf-text-2);
+  font: var(--mat-sys-body-small);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--gf-border);
+  }
+}
+
+.sign-in__card > button[data-action='experimentar'] {
+  min-height: var(--gf-touch);
+}
