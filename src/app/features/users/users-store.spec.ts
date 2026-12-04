@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { parseApiError } from '../../core/api/api-error';
-import { UserResponse } from '../../core/api/api-types';
+import { UserResponse, UserRole } from '../../core/api/api-types';
 import { UserApi } from '../../core/api/resources/user-api';
 import { NotificationService } from '../../core/services/notification';
 import { UsersStore } from './users-store';
@@ -14,6 +14,7 @@ function setup() {
   const api = {
     list: vi.fn(() => of([joao, maria])),
     setActive: vi.fn((id: string, active: boolean): Observable<UserResponse> => of({ ...(id === 'u1' ? maria : joao), active })),
+    setRole: vi.fn((id: string, role: UserRole): Observable<UserResponse> => of({ ...maria, id, role })),
   };
   const notifications = { success: vi.fn(), apiError: vi.fn((error: unknown) => parseApiError(error)) };
   TestBed.configureTestingModule({
@@ -61,6 +62,23 @@ describe('UsersStore', () => {
     store.setActive(joao, true);
     expect(notifications.success).toHaveBeenCalledWith('Conta de João Souza reativada.');
     expect(api.list).toHaveBeenCalledTimes(3);
+    expect(store.busyId()).toBeNull();
+  });
+
+  it('muda o papel com aviso em português e recarrega a lista', () => {
+    const { store, api, notifications } = setup();
+    store.load();
+    store.setRole(maria, 'ADMIN');
+    expect(api.setRole).toHaveBeenCalledWith('u1', 'ADMIN');
+    expect(notifications.success).toHaveBeenCalledWith('Maria Silva agora é Administrador.');
+    expect(api.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('erro ao mudar o papel mostra o aviso', () => {
+    const { store, api, notifications } = setup();
+    api.setRole.mockReturnValueOnce(throwError(() => new Error('x')));
+    store.setRole(maria, 'ADMIN');
+    expect(notifications.apiError).toHaveBeenCalled();
     expect(store.busyId()).toBeNull();
   });
 

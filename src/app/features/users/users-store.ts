@@ -1,17 +1,19 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { parseApiError } from '../../core/api/api-error';
-import { UserResponse } from '../../core/api/api-types';
-import { UserApi } from '../../core/api/resources/user-api';
+import { UserResponse, UserRole } from '../../core/api/api-types';
+import { roleText } from '../../core/auth/roles';
+import { MembersApi } from '../../core/api/resources/members-api';
 import { NotificationService } from '../../core/services/notification';
 
 /**
- * Lista de usuários da página `/usuarios`. Escritas pessimistas: a lista só muda depois que o
+ * Lista de usuários da `UsersPage` (`/usuarios` ou a equipe de um provedor na plataforma, conforme a
+ * `MembersApi` fornecida). Escritas pessimistas: a lista só muda depois que o
  * backend confirma, recarregando tudo. Uma troca de situação por vez.
  */
 @Injectable()
 export class UsersStore {
-  private readonly api = inject(UserApi);
+  private readonly api = inject(MembersApi);
   private readonly notifications = inject(NotificationService);
 
   private readonly _users = signal<readonly UserResponse[]>([]);
@@ -40,6 +42,22 @@ export class UsersStore {
         this._users.set([]);
         this._loadError.set(parseApiError(error).message);
         this._loading.set(false);
+      },
+    });
+  }
+
+  setRole(user: UserResponse, role: UserRole): void {
+    if (this._busyId() !== null || !user.id) return;
+    this._busyId.set(user.id);
+    this.api.setRole(user.id, role).subscribe({
+      next: () => {
+        this._busyId.set(null);
+        this.notifications.success(`${user.name} agora é ${roleText(role)}.`);
+        this.load();
+      },
+      error: (error: unknown) => {
+        this._busyId.set(null);
+        this.notifications.apiError(error);
       },
     });
   }

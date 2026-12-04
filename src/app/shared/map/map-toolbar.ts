@@ -34,6 +34,11 @@ export class MapToolbarComponent {
 
   /** Papel de quem entrou, em português ("Técnico", "Administrador"). */
   readonly roleLabel = input('');
+  /** Nome de quem entrou e o provedor atual, no topo do menu da conta. */
+  readonly accountName = input('');
+  readonly tenantName = input('');
+  /** Outros provedores da pessoa; com algum, o menu oferece "Trocar de provedor". */
+  readonly otherTenants = input<readonly { id?: string; name?: string }[]>([]);
 
   readonly toolChange = output<MapTool>();
   readonly zoomIn = output<void>();
@@ -43,6 +48,7 @@ export class MapToolbarComponent {
   readonly toggleLayerPanel = output<void>();
   readonly toggleLegend = output<void>();
   readonly signOut = output<void>();
+  readonly switchTenant = output<string>();
 
   /** Ferramentas de seleção, criação e ajuste de posição (as de edição exigem `editable`). */
   protected readonly tools: readonly ToolOption[] = [

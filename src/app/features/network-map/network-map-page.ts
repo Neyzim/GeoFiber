@@ -139,6 +139,13 @@ export class NetworkMapPage implements OnInit {
   private readonly dialog = inject(MatDialog);
   protected readonly session = inject(AuthSession);
   protected readonly roleLabel = computed(() => roleText(this.session.role()));
+
+  /** Troca de provedor pelo menu da conta; com sucesso, o app recarrega do zero. */
+  protected switchTenant(tenantId: string): void {
+    this.session.switchTenant(tenantId).subscribe({
+      error: (error: { message: string }) => this.notifications.error(error.message),
+    });
+  }
   private readonly viewport = inject(MapViewportService);
   private readonly mapReturn = inject(MapReturnService);
   private readonly router = inject(Router);

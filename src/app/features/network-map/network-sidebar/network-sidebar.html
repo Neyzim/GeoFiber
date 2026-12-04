@@ -39,6 +39,11 @@
           <mat-icon>manage_accounts</mat-icon>
         </a>
       }
+      @if (isPlatformAdmin()) {
+        <a mat-icon-button routerLink="/plataforma" matTooltip="Provedores" aria-label="Provedores" matTooltipPosition="right">
+          <mat-icon>domain</mat-icon>
+        </a>
+      }
       <button
         mat-icon-button
         type="button"
@@ -100,6 +105,16 @@
           <span class="sidebar__nav-text">
             <strong>Usuários</strong>
             <small>Contas, senhas e acesso da equipe</small>
+          </span>
+          <mat-icon class="sidebar__nav-arrow">chevron_right</mat-icon>
+        </a>
+      }
+      @if (isPlatformAdmin()) {
+        <a routerLink="/plataforma" class="sidebar__nav-item">
+          <mat-icon>domain</mat-icon>
+          <span class="sidebar__nav-text">
+            <strong>Provedores</strong>
+            <small>Criar e desativar provedores</small>
           </span>
           <mat-icon class="sidebar__nav-arrow">chevron_right</mat-icon>
         </a>

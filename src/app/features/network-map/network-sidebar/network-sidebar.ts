@@ -32,6 +32,7 @@ export class NetworkSidebarComponent {
   protected readonly canEdit = inject(NetworkMapState).canEdit;
   /** Só esconde o atalho: a rota tem `adminGuard` e o backend confere o papel. */
   protected readonly isAdmin = inject(AuthSession).isAdmin;
+  protected readonly isPlatformAdmin = inject(AuthSession).isPlatformAdmin;
 
   protected readonly collapsed = signal(true);
   protected readonly isDark = this.theme.isDark;

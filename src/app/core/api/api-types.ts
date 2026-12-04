@@ -81,3 +81,20 @@ export type UserResponse = Schemas['UserResponse'];
 export type UserRole = NonNullable<UserResponse['role']>;
 export type SetActiveRequest = Schemas['SetActiveRequest'];
 export type ResetPasswordRequest = Schemas['ResetPasswordRequest'];
+export type CreateUserResponse = Schemas['CreateUserResponse'];
+export type SetRoleRequest = Schemas['SetRoleRequest'];
+
+/** Quem entrou, o provedor atual e os provedores da pessoa (`GET /auth/me`). */
+export type MeResponse = Schemas['MeResponse'];
+export type TenantSummary = Schemas['TenantSummary'];
+/** STANDARD = provedor de verdade; SANDBOX = demonstração temporária. */
+export type TenantKind = NonNullable<TenantSummary['kind']>;
+export type SwitchTenantRequest = Schemas['SwitchTenantRequest'];
+/** Provedor visto pelo dono da plataforma (só contagens). */
+export type TenantAdminResponse = Schemas['TenantAdminResponse'];
+export type CreateTenantRequest = Schemas['CreateTenantRequest'];
+/** Uma conta vista pelo dono da plataforma (`/platform/users`), com os provedores dela. */
+export type PlatformUserResponse = Schemas['PlatformUserResponse'];
+/** Vínculo de uma conta com um provedor: papel e situação nele. */
+export type PlatformMembership = Schemas['Membership'];
+export type UpdateTenantRequest = Schemas['UpdateTenantRequest'];

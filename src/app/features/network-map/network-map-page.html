@@ -70,6 +70,10 @@
         (toggleLayerPanel)="toggleLayerPanel()"
         (toggleLegend)="toggleLegend()"
         [roleLabel]="roleLabel()"
+        [accountName]="session.userName() ?? ''"
+        [tenantName]="session.tenant()?.name ?? ''"
+        [otherTenants]="session.otherTenants()"
+        (switchTenant)="switchTenant($event)"
         (signOut)="session.logout()"
       />
 

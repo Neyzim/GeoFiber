@@ -1,0 +1,72 @@
+<div class="users">
+  <header class="users__header">
+    @if (session.tenantId()) {
+      <a mat-icon-button routerLink="/" matTooltip="Voltar ao mapa" aria-label="Voltar ao mapa" class="users__back"
+        data-action="voltar">
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+    }
+    <div class="users__titles">
+      <h1>Provedores</h1>
+      <p>Cada provedor tem a própria rede e a própria equipe. Aqui você cria, renomeia e desativa provedores e
+        cuida da equipe de cada um.</p>
+    </div>
+    <a mat-stroked-button routerLink="/plataforma/pessoas" data-action="pessoas">
+      <mat-icon>group</mat-icon>
+      Pessoas
+    </a>
+    <button mat-flat-button type="button" data-action="novo" (click)="create()">
+      <mat-icon>add_business</mat-icon>
+      Novo provedor
+    </button>
+    @if (!session.tenantId()) {
+      <button mat-stroked-button type="button" data-action="sair" (click)="session.logout()">
+        <mat-icon>logout</mat-icon>
+        Sair
+      </button>
+    }
+  </header>
+
+  @if (store.loadError(); as message) {
+    <div class="users__state users__state--error" role="alert">
+      <p>{{ message }}</p>
+      <button mat-stroked-button type="button" data-action="tentar-novamente" (click)="store.load()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (store.loading() && store.tenants().length === 0) {
+    <p class="users__state" role="status">Carregando provedores...</p>
+  } @else {
+    <ul class="users__list" aria-label="Provedores">
+      @for (tenant of store.tenants(); track tenant.id) {
+        <li class="users__row" [class.users__row--inactive]="!tenant.active" [attr.data-tenant-id]="tenant.id">
+          <div class="users__who">
+            <span class="users__name">{{ tenant.name }}</span>
+          </div>
+          <span class="users__summary">{{ summary(tenant) }}</span>
+          <div class="users__actions">
+            <button mat-stroked-button type="button" data-action="renomear"
+              [disabled]="store.busyId() === tenant.id" (click)="rename(tenant)">
+              Renomear
+            </button>
+            <a mat-stroked-button [routerLink]="['/plataforma/provedores', tenant.id]" data-action="equipe">
+              <mat-icon>groups</mat-icon>
+              Equipe
+            </a>
+            @if (tenant.active) {
+              <button mat-stroked-button type="button" data-action="desativar" class="users__danger"
+                [disabled]="store.busyId() === tenant.id" (click)="deactivate(tenant)">
+                Desativar
+              </button>
+            } @else {
+              <button mat-stroked-button type="button" data-action="reativar"
+                [disabled]="store.busyId() === tenant.id" (click)="reactivate(tenant)">
+                Reativar
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

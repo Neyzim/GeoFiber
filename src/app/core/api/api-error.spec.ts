@@ -34,6 +34,18 @@ describe('parseApiError', () => {
     );
   });
 
+  it('keeps the provider and team phrases the backend sends in Portuguese', () => {
+    for (const [status, detail] of [
+      [403, 'Seu usuário não está em nenhum provedor ativo.'],
+      [409, 'Você não pode mudar o próprio papel.'],
+      [409, 'Este usuário já está neste provedor.'],
+      [409, 'Na demonstração só dá para cadastrar e-mails novos.'],
+      [409, 'Este usuário também trabalha para outro provedor; só ele pode trocar a própria senha.'],
+    ] as const) {
+      expect(parseApiError(httpError(status, { status, detail })).message).toBe(detail);
+    }
+  });
+
   it('translates a detail with a number', () => {
     const result = parseApiError(httpError(409, { status: 409, detail: 'Tray 3 is full' }));
     expect(result.message).toBe('A bandeja 3 está cheia.');

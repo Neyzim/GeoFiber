@@ -17,7 +17,7 @@ describe('BASE_LAYERS', () => {
     expect(baseLayerDefinition('streets').maxNativeZoom).toBe(19);
   });
 
-  it('satélite para de pedir tiles no 18, onde a Esri ainda tem imagem', () => {
-    expect(baseLayerDefinition('satellite').maxNativeZoom).toBe(18);
+  it('satélite para de pedir tiles no 17, onde a Esri ainda tem imagem', () => {
+    expect(baseLayerDefinition('satellite').maxNativeZoom).toBe(17);
   });
 });

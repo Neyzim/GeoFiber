@@ -4,23 +4,42 @@ import { roleText } from './roles';
 
 describe('readTokenClaims', () => {
   it('lê o id e o papel do payload', () => {
-    expect(readTokenClaims(fakeJwt({ sub: 'u1', role: 'ADMIN' }))).toEqual({ userId: 'u1', role: 'ADMIN' });
+    expect(readTokenClaims(fakeJwt({ sub: 'u1', role: 'ADMIN' }))).toMatchObject({ userId: 'u1', role: 'ADMIN' });
+  });
+
+  it('lê o provedor (tid) e o dono da plataforma (pa)', () => {
+    expect(readTokenClaims(fakeJwt({ sub: 'u1', role: 'ADMIN', tid: 't1', pa: true }))).toEqual({
+      userId: 'u1',
+      role: 'ADMIN',
+      tenantId: 't1',
+      platformAdmin: true,
+    });
+  });
+
+  it('sem tid ou com pa diferente de true: sem provedor e não é dono da plataforma', () => {
+    expect(readTokenClaims(fakeJwt({ sub: 'u1', pa: 'true', tid: 7 }))).toEqual({
+      userId: 'u1',
+      role: null,
+      tenantId: null,
+      platformAdmin: false,
+    });
   });
 
   it('lê payload com acentos e caracteres que viram - e _ em base64url', () => {
-    expect(readTokenClaims(fakeJwt({ sub: 'ção?>>', role: 'MEMBER' }))).toEqual({
+    expect(readTokenClaims(fakeJwt({ sub: 'ção?>>', role: 'MEMBER' }))).toMatchObject({
       userId: 'ção?>>',
       role: 'MEMBER',
     });
   });
 
   it('nunca lança com token malformado', () => {
-    expect(readTokenClaims('abc')).toEqual({ userId: null, role: null });
-    expect(readTokenClaims('a.@@@.c')).toEqual({ userId: null, role: null });
+    const empty = { userId: null, role: null, tenantId: null, platformAdmin: false };
+    expect(readTokenClaims('abc')).toEqual(empty);
+    expect(readTokenClaims('a.@@@.c')).toEqual(empty);
   });
 
   it('ignora papel desconhecido', () => {
-    expect(readTokenClaims(fakeJwt({ sub: 'u1', role: 'ROOT' }))).toEqual({ userId: 'u1', role: null });
+    expect(readTokenClaims(fakeJwt({ sub: 'u1', role: 'ROOT' }))).toMatchObject({ userId: 'u1', role: null });
   });
 });
 

@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { UserResponse } from '../../core/api/api-types';
-import { UserApi } from '../../core/api/resources/user-api';
+import { PasswordResetApi } from '../../core/api/resources/members-api';
 import { AuthSession } from '../../core/auth/auth-session';
 import { NotificationService } from '../../core/services/notification';
 import { MIN_PASSWORD } from './user-form-dialog';
@@ -26,7 +26,7 @@ export interface PasswordDialogData {
 export class PasswordDialogComponent {
   protected readonly user = inject<PasswordDialogData>(MAT_DIALOG_DATA).user;
   private readonly dialogRef = inject(MatDialogRef<PasswordDialogComponent, boolean>);
-  private readonly users = inject(UserApi);
+  private readonly users = inject(PasswordResetApi);
   private readonly notifications = inject(NotificationService);
   private readonly session = inject(AuthSession);
   /** A própria senha: o backend encerra as sessões, inclusive esta. */

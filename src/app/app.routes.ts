@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, guestGuard } from './core/auth/auth-guards';
+import { adminGuard, authGuard, guestGuard, platformGuard, tenantGuard } from './core/auth/auth-guards';
 
 export const routes: Routes = [
   {
@@ -10,7 +10,8 @@ export const routes: Routes = [
   },
   {
     path: '',
-    canActivate: [authGuard],
+    // Dono da plataforma fora de um provedor não tem rede: o tenantGuard leva para /plataforma.
+    canActivate: [authGuard, tenantGuard],
     loadComponent: () =>
       import('./features/network-map/network-map-page').then((module) => module.NetworkMapPage),
     title: 'GeoFiber — Mapa da rede',
@@ -26,14 +27,14 @@ export const routes: Routes = [
   },
   {
     path: 'caixas/:boxId/fusoes',
-    canActivate: [authGuard],
+    canActivate: [authGuard, tenantGuard],
     loadComponent: () =>
       import('./features/box-splices/box-splices-page').then((module) => module.BoxSplicesPage),
     title: 'GeoFiber — Fusões',
   },
   {
     path: 'importar',
-    canActivate: [authGuard],
+    canActivate: [authGuard, tenantGuard],
     loadComponent: () =>
       import('./features/network-import/network-import-page').then(
         (module) => module.NetworkImportPage,
@@ -46,6 +47,24 @@ export const routes: Routes = [
     canActivate: [authGuard, adminGuard],
     loadComponent: () => import('./features/users/users-page').then((module) => module.UsersPage),
     title: 'GeoFiber — Usuários',
+  },
+  {
+    path: 'plataforma',
+    canActivate: [authGuard, platformGuard],
+    loadComponent: () => import('./features/platform/platform-page').then((module) => module.PlatformPage),
+    title: 'GeoFiber — Provedores',
+  },
+  {
+    path: 'plataforma/pessoas',
+    canActivate: [authGuard, platformGuard],
+    loadComponent: () => import('./features/platform/people-page').then((module) => module.PeoplePage),
+    title: 'GeoFiber — Pessoas',
+  },
+  {
+    path: 'plataforma/provedores/:tenantId',
+    canActivate: [authGuard, platformGuard],
+    loadComponent: () => import('./features/platform/tenant-team-page').then((module) => module.TenantTeamPage),
+    title: 'GeoFiber — Equipe do provedor',
   },
   { path: '**', redirectTo: '' },
 ];

@@ -1,0 +1,39 @@
+<h2 mat-dialog-title>{{ tenant ? 'Renomear provedor' : 'Novo provedor' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content class="user-form">
+    <mat-form-field appearance="outline">
+      <mat-label>Nome do provedor</mat-label>
+      <input matInput formControlName="name" maxlength="160" autocomplete="off" />
+      <mat-error>Informe o nome do provedor.</mat-error>
+    </mat-form-field>
+
+    @if (!tenant) {
+      <p class="user-form__hint">Primeiro administrador: ele entra e cadastra a equipe. Se o e-mail já tem conta,
+        a pessoa só ganha acesso a este provedor (a senha dela não muda).</p>
+      <mat-form-field appearance="outline">
+        <mat-label>Nome do administrador</mat-label>
+        <input matInput formControlName="adminName" maxlength="120" autocomplete="off" />
+        <mat-error>Informe o nome.</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>E-mail do administrador</mat-label>
+        <input matInput type="email" formControlName="adminEmail" autocomplete="off" />
+        <mat-error>Informe um e-mail válido.</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Senha inicial</mat-label>
+        <input matInput type="password" formControlName="adminPassword" autocomplete="new-password" />
+        <mat-hint>Pelo menos {{ minPassword }} caracteres.</mat-hint>
+        <mat-error>A senha precisa ter pelo menos {{ minPassword }} caracteres.</mat-error>
+      </mat-form-field>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" [disabled]="saving()" (click)="cancel()">Cancelar</button>
+    <button mat-flat-button type="submit" [disabled]="saving()">
+      {{ saving() ? 'Salvando...' : tenant ? 'Salvar' : 'Criar' }}
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -109,8 +109,22 @@
 </div>
 
 <mat-menu #account="matMenu" xPosition="after">
-  @if (roleLabel()) {
-    <p class="map-toolbar__role">{{ roleLabel() }}</p>
+  @if (accountName()) {
+    <p class="map-toolbar__account">{{ accountName() }}</p>
+  }
+  @if (tenantName() || roleLabel()) {
+    <p class="map-toolbar__role">{{ tenantName() && roleLabel() ? tenantName() + ' · ' + roleLabel() : tenantName() || roleLabel() }}</p>
+  }
+  @if (otherTenants().length > 0) {
+    <mat-divider />
+    <p class="map-toolbar__role">Trocar de provedor</p>
+    @for (tenant of otherTenants(); track tenant.id) {
+      <button mat-menu-item type="button" data-action="trocar" (click)="switchTenant.emit(tenant.id ?? '')">
+        <mat-icon>swap_horiz</mat-icon>
+        <span>{{ tenant.name }}</span>
+      </button>
+    }
+    <mat-divider />
   }
   <button mat-menu-item type="button" data-action="sair" (click)="signOut.emit()">
     <mat-icon>logout</mat-icon>

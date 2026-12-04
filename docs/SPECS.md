@@ -49,6 +49,10 @@ Convenção: **RI** = regra de interface.
 - **Gerenciar usuários** (`/usuarios`, só administrador; [design](superpowers/specs/2026-11-21-gerenciar-usuarios-design.md),
   [plano](superpowers/plans/2026-11-21-gerenciar-usuarios.md); segurança etapa 2): lista de contas,
   desativar quem saiu, reativar, trocar senha esquecida e cadastrar (RI-39).
+- **Vários provedores** ([design](superpowers/specs/2026-11-24-varios-provedores-design.md),
+  [plano](superpowers/plans/2026-11-24-varios-provedores-front.md); backend RT-16/RT-17): cada provedor
+  tem a própria rede e equipe; uma pessoa pode estar em vários e troca pelo menu da conta. `/plataforma`
+  para o dono da plataforma (RI-44).
 - **Importação de KMZ/KML** (`/importar`; [design](superpowers/specs/2026-11-20-importar-kmz-design.md),
   [plano](superpowers/plans/2026-11-20-importar-kmz.md)): lê o arquivo no navegador, agrupa os itens
   (pontos por pasta e ícone; linhas por pasta, cor e espessura), a pessoa decide o tipo de cada
@@ -73,7 +77,7 @@ Convenção: **RI** = regra de interface.
 |---|---|
 | `core/auth/auth-api.ts` | `POST /auth/login`, `/auth/refresh`, `/auth/logout` (refresh e logout sem corpo). |
 | `core/auth/auth-session.ts` | Sessão: `status` (`checking`/`offline`/`signedIn`/`signedOut`), token só em memória, papel lido do JWT, `start()` (refresh ao abrir, uma vez), `login`, `refresh()` único em andamento, renovação em `expiresIn − 60` s (mín. 10 s; sem conexão, de novo em 30 s), `logout()` (limpa mesmo com erro) e `expire()` (login com `?expirou=1&voltar=`). |
-| `core/auth/auth.interceptor.ts` | Só na API: `withCredentials` sempre; Bearer fora de `/auth/*`; 401 → espera o refresh da sessão e repete uma vez; repetição com 401 → `expire()`; refresh sem conexão → o erro de conexão segue para quem chamou. |
+| `core/auth/auth.interceptor.ts` | Só na API: `withCredentials` sempre; Bearer em tudo, menos `/auth/login`, `/auth/refresh` e `/auth/logout` (`/auth/me` e `/auth/switch-tenant` precisam dele); 401 → espera o refresh da sessão e repete uma vez; repetição com 401 → `expire()`; refresh sem conexão → o erro de conexão segue para quem chamou. |
 | `core/auth/auth-guards.ts` | `authGuard` (todas as telas da rede), `guestGuard` (`/entrar`), `adminGuard` (`/usuarios`; quem não é administrador vai ao mapa; vem depois do `authGuard`) e `safeReturnUrl` (só caminho interno). |
 | `core/auth/jwt.ts`, `roles.ts` | `readTokenClaims` (id e papel, nunca lança) e `roleText` ("Administrador", "Técnico"). |
 | `core/api/resources/user-api.ts` | `GET /users` (lista por nome), `POST /users` (cadastro), `PATCH /users/{id}/active` (`{active}`) e `PUT /users/{id}/password` (`{password}`), só administrador. |
@@ -387,7 +391,7 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   os outros cabos a 35% (selecionados e destacados ficam normais). O tema não troca a camada base:
   só há ruas (OpenStreetMap) e satélite (Esri); camada salva que não existe mais volta para ruas.
   As duas camadas vão até o zoom máximo do mapa (20); acima do último zoom com tiles reais
-  (`maxNativeZoom`: ruas 19, satélite 18) o Leaflet amplia o último tile, para o fundo não sumir
+  (`maxNativeZoom`: ruas 19, satélite 17) o Leaflet amplia o último tile, para o fundo não sumir
   nem mostrar "Map data not yet available".
 - **RI-32 Diagrama de fusões.** Endereço próprio `/caixas/:boxId/fusoes` ("Ver fusões" na ficha da
   caixa, também em CTO sem bandeja). Uma aba por cabo, na ordem chega → passa → sai, e "Splitters"
@@ -482,6 +486,34 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   recolhido, é só o botão ☰ (`menu`) flutuando no canto de cima à esquerda, e a barra de ferramentas
   do mapa desce para baixo dele. Aberto, fica por cima do mapa (até 260px / 82% da tela) com um fundo
   escurecido, e tocar no fundo recolhe. No computador, nada muda: coluna de ícones de 56px.
+- **RI-44 Vários provedores.** O token traz o provedor (`tid`), o papel nele (`role`) e o dono da
+  plataforma (`pa`); `readTokenClaims` os lê só para a tela. Ao entrar (login ou recuperar a sessão)
+  a `AuthSession` busca `GET /auth/me` uma vez (renovar o token não busca de novo); se falhar, entra
+  assim mesmo, sem nome. O menu da conta mostra o nome, "Provedor · Papel" e, com mais de um provedor,
+  "Trocar de provedor" com os outros. Trocar chama `POST /auth/switch-tenant` e recarrega o app do
+  zero (`AppReload.to('/')`, `location.assign`): nenhum store, cache ou mapa do provedor anterior
+  sobrevive; com erro, fica onde está e mostra a mensagem. Sem tela de escolha no login (o backend
+  entra no último provedor usado). Guardas: `tenantGuard` nas telas da rede (o dono da plataforma sem
+  provedor vai para `/plataforma`); `platformGuard` em `/plataforma`; `adminGuard` usa o papel **no
+  provedor**. `/usuarios` lista os membros do provedor; cadastrar e-mail que já tinha conta avisa
+  "Usuário já existia e foi adicionado a este provedor."; "Tornar administrador"/"Tornar técnico" nas
+  linhas ativas que não são a própria (sem confirmação; reversível). `/plataforma`: lista com
+  "N membros · M elementos", "Demonstração" e "Desativado"; "Novo provedor" (nome + primeiro
+  administrador: nome, e-mail, senha inicial ≥ 10); "Equipe" por linha; "Renomear" (só o nome);
+  "Desativar" pede confirmação, "Reativar" não; "Pessoas" no topo. Fora de um provedor a página não tem
+  "Voltar ao mapa", e sim "Sair". **Equipe** (`/plataforma/provedores/:tenantId`, `TenantTeamPage`): a
+  própria `UsersPage` com título "Equipe de <nome>" (só "Equipe" se o nome não carregar), volta a
+  `/plataforma` e a `MembersApi` da plataforma (`TenantMembersApi`, `/platform/tenants/{id}/members`);
+  desativar = remover a pessoa deste provedor. A `UsersPage` recebe `title`, `description`, `backLink`,
+  `backLabel` e abre os diálogos com o próprio `injector`, para que `UsersStore`, `UserFormDialogComponent`
+  e `PasswordDialogComponent` usem a `MembersApi`/`PasswordResetApi` de quem a mostra (padrão: `/users`).
+  **Pessoas** (`/plataforma/pessoas`, `PeoplePage`, `PeopleStore`): todas as contas por nome, com "(você)",
+  "Dono da plataforma", "Ativa"/"Bloqueada" e os provedores ("Fibra Norte · Técnico · desativado",
+  "· Demonstração"; "Sem provedor"); busca na tela por nome ou e-mail sem maiúsculas/acentos; "Bloquear"
+  (confirma; não aparece na própria linha) tira o acesso a todos os provedores; "Desbloquear" sem
+  confirmação; "Trocar senha" de qualquer conta (`/platform/users/{id}/password`).
+  Entrada "Provedores" no painel lateral só para o dono da plataforma. As frases novas do backend em
+  português passam direto (`BACKEND_PT_DETAILS`).
 
 - **RI-39 Gerenciar usuários.** `/usuarios` só abre para administrador (`authGuard` e depois
   `adminGuard`; técnico vai ao mapa, sem sessão vai a `/entrar?voltar=%2Fusuarios`). A lista vem de
