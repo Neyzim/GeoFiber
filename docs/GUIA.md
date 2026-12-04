@@ -40,7 +40,7 @@ terceirizado) e usa sempre o mesmo e-mail e senha.
 - **Trocar de provedor:** no menu **Conta**, em **Trocar de provedor**, toque no outro. O sistema
   recarrega e abre o mapa do outro provedor. Ao entrar, o GeoFiber abre o último provedor que você usou.
 - **Papel por provedor:** você pode ser administrador num provedor e técnico em outro.
-- **Dono da plataforma** (quem mantém o GeoFiber): no painel lateral, **Provedores** lista todos os
+- **Dono da plataforma** (quem mantém o GeoFiber): no menu **Mais** da barra de cima, **Provedores** lista todos os
   provedores com quantas pessoas e quantos elementos cada um tem — sem ver a rede deles. Em
   **Novo provedor**, informe o nome e o primeiro administrador (nome, e-mail e uma senha inicial com
   pelo menos 10 caracteres); se o e-mail já tem conta, a pessoa só ganha acesso ao provedor novo e a
@@ -76,7 +76,7 @@ clientes) que é só sua: ninguém mais vê o que você mexer.
 
 ## Gerenciar usuários (administrador)
 
-No painel lateral do mapa, toque em **Usuários** (abaixo de **Importar KMZ/KML**): aparece a lista da
+No menu **Mais** da barra de cima, toque em **Usuários**: aparece a lista da
 equipe **deste provedor**, com o papel e a situação (**Ativa** ou **Desativada**). A sua conta aparece
 com "(você)".
 
@@ -103,6 +103,15 @@ com "(você)".
 
 Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a página não perde nada.
 
+- **Barra de cima:** fica por cima do mapa, um pouco transparente. À esquerda, o nome do provedor em
+  que você está. No meio, a **busca**. À direita: **Ajuda** (O que estou vendo?, Glossário), **Mais**
+  (Modelos de rede, Importar KMZ/KML, Usuários e Provedores, conforme o seu papel), o tema claro/escuro
+  e a sua conta (trocar de provedor, Sair). No celular, Ajuda e tema ficam dentro de **Mais**. No
+  computador ela fica só uma linha fina com ícones, para sobrar mapa, e cresce quando você passa o
+  mouse por cima (ou aperta **/** para buscar).
+- **Buscar:** digite parte do nome de um cliente, caixa, OLT ou cabo (pode ser sem acento: "joao",
+  "cto 12"). Escolha na lista: o mapa vai até o item e abre a ficha. Atalho: tecla **/**.
+
 - **Ver um item:** clique num marcador ou num cabo. Um balão mostra o nome, o tipo, a situação e
   os detalhes. No cabo, o balão também diz **de onde para onde** ele vai (ex.: "De OLT-CENTRO para
   CEO-01"). Para editar, toque no botão **"Toque aqui para editar"** do balão (ou clique de novo no
@@ -122,10 +131,10 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 - **Excluir:** na ficha da caixa, da OLT ou do cabo, toque em **⋮ (Mais ações) → Excluir** (ou use a
   lixeira do item na legenda). O sistema sempre pede confirmação. O servidor pode recusar (ex.:
   caixa que ainda tem cabos) e a mensagem explica o motivo.
-- **Painel lateral:** começa recolhido, para o mapa ter mais espaço. A seta abre o painel; os ícones
-  dão acesso direto a Modelos, Importar e (para administrador) Usuários. No celular, o painel é só
-  o botão ☰ no canto de cima. Toque nele para abrir e toque fora para fechar.
-- **Legenda:** busque pelo nome, filtre pela situação e use o olho para esconder um tipo do mapa.
+- **Legenda:** **Filtrar a lista** pelo nome (esconde do mapa o que não combina), filtre pela
+  situação e use o olho para esconder um tipo do mapa.
+- **Barra de baixo:** mostra quantos elementos e cabos estão à vista. **Detalhes técnicos** mostra
+  também a posição do cursor, o centro, o zoom e o sistema de coordenadas.
 - **Muitos itens juntos:** com o mapa afastado, marcadores próximos viram um círculo com o número
   de itens. Aproxime (ou clique no círculo) para vê-los separados.
 - **Modelos:** atalhos que preenchem o formulário (ex.: "CTO 1x8", "Alimentação 12 fibras").
@@ -164,8 +173,8 @@ Toda ficha (cabo, caixa, OLT e cliente) abre com **uma linha só** no alto:
 - No celular (ou janela estreita), a ficha vira uma gaveta que sobe da parte de baixo da tela. Ela
   abre baixa (cerca de um terço da tela) para o item continuar à vista no mapa. Arraste a **alça**
   (o tracinho no alto da gaveta) para cima para ver mais, quase até o alto da tela, ou para baixo para
-  diminuir. Se arrastar até quase o fim, a ficha fecha. Com a ficha aberta, os botões "O que estou
-  vendo?" e "Glossário" saem da frente; eles voltam ao fechar a ficha.
+  diminuir. Se arrastar até quase o fim, a ficha fecha. Os botões de ação da ficha quebram linha
+  quando não cabem.
 
 ### Ficha do cabo
 
@@ -236,7 +245,7 @@ da lista.
 ### Importar a rede de um KMZ ou KML
 
 Use quando a rede já está desenhada em outro sistema (OZMap, Google Earth). Abra **Importar KMZ/KML**
-no painel lateral.
+no menu **Mais** da barra de cima.
 
 1. **Escolha o arquivo** (.kmz ou .kml), arrastando ou pelo botão.
 2. **Veja os grupos.** Itens com o mesmo ícone e pasta ficam juntos. Cada grupo mostra quantos itens
@@ -287,8 +296,8 @@ também vale.
 
 ### Ver o impacto de uma manutenção
 
-Antes de mexer num equipamento, toque no ícone de alerta (**Ver impacto de manutenção**) na ficha do
-cabo, da caixa ou da OLT. A ficha **Impacto de manutenção** mostra:
+Antes de mexer num equipamento, toque em **Ver clientes afetados** na ficha do cabo, da caixa ou da
+OLT. A ficha **Impacto de manutenção** mostra:
 
 - o resumo: "Se este cabo sair, 12 clientes ficam sem sinal, em 3 caixas.";
 - as contagens: clientes, caixas e OLTs que dependem do item;
@@ -298,6 +307,16 @@ No mapa, o cabo aparece em roxo e as caixas, clientes e OLTs afetados aparecem c
 a lista for longa (mais de 2000 clientes), a ficha avisa, e o total continua o real.
 
 Só o caminho gravado conta: se existir outra ligação que não esteja cadastrada, ela não aparece aqui.
+
+**Atendimento (quem não é técnico):** o aviso costuma chegar com o nome de um cliente ou de um
+equipamento.
+1. Digite o nome na **busca** da barra de cima e escolha na lista.
+2. Na ficha da caixa, do cabo ou da OLT, toque em **Ver clientes afetados**. Na ficha de um cliente,
+   toque em **Ver clientes afetados nesta caixa** (mostra todos que dependem da mesma caixa).
+3. Para voltar, toque em **Voltar à ficha** ou no X.
+
+Ainda não dá para ver o impacto de **uma porta** da OLT (só da OLT inteira); use **Rastrear** na porta
+para ver o caminho.
 
 ### Portas PON da OLT
 
@@ -326,7 +345,7 @@ placa mostra quantas portas estão ocupadas, ex.: "6/8 ocupadas").
 
 ### Ajuda dentro do sistema
 
-- **O que estou vendo?** (botão no canto inferior esquerdo do mapa): diz em uma frase o que está na tela ("Você está vendo
+- **O que estou vendo?** (menu **Ajuda** na barra de cima): diz em uma frase o que está na tela ("Você está vendo
   1 OLT, 3 CTOs e 12 clientes, ligados por 5 cabos"), avisa se algum filtro esconde parte da rede e
   explica as cores dos pontos e das linhas.
 - **Glossário:** procure qualquer palavra (OLT, splitter, fusão, porta PON…); não precisa de acento.

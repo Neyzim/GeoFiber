@@ -1,0 +1,62 @@
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { RouterLink } from '@angular/router';
+import { NgTemplateOutlet } from '@angular/common';
+
+/**
+ * Barra superior translúcida sobre o mapa (RI-46): marca e provedor, busca (projetada com o atributo
+ * `topBarSearch`), Ajuda, Mais, tema e conta. Componente sem estado: a página liga as entradas e saídas.
+ * No celular (< 900px) a Ajuda e o tema vão para dentro do "Mais" (só CSS decide qual variante aparece).
+ * No computador com mouse a barra fica fina e cresce ao passar o mouse, com foco de teclado ou com um
+ * menu aberto (`top-bar--expanded`): o menu sai da barra para a camada do CDK, então o hover não basta.
+ */
+@Component({
+  selector: 'app-top-bar',
+  imports: [MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule, MatTooltipModule, NgTemplateOutlet, RouterLink],
+  templateUrl: './top-bar.html',
+  styleUrl: './top-bar.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { role: 'banner', '[class.top-bar--expanded]': 'menusOpen() > 0' },
+})
+export class TopBarComponent {
+  readonly tenantName = input('');
+  readonly accountName = input('');
+  /** Papel de quem entrou, em português ("Técnico", "Administrador"). */
+  readonly roleLabel = input('');
+  /** Outros provedores da pessoa; com algum, a conta oferece "Trocar de provedor". */
+  readonly otherTenants = input<readonly { id?: string; name?: string }[]>([]);
+  readonly canEdit = input(true);
+  /** Só esconde os atalhos: as rotas têm guarda e o backend confere o papel. */
+  readonly isAdmin = input(false);
+  readonly isPlatformAdmin = input(false);
+  readonly isDark = input(false);
+
+  readonly switchTenant = output<string>();
+  readonly signOut = output<void>();
+  readonly toggleTheme = output<void>();
+  readonly viewHelp = output<void>();
+  readonly glossary = output<void>();
+
+  /** Quantos menus da barra estão abertos (Ajuda, Mais, Conta). */
+  protected readonly menusOpen = signal(0);
+
+  protected menuOpened(): void {
+    this.menusOpen.update((count) => count + 1);
+  }
+
+  protected menuClosed(): void {
+    this.menusOpen.update((count) => Math.max(0, count - 1));
+  }
+
+  protected initials(name: string): string {
+    const parts = name.trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return '';
+    const first = parts[0][0];
+    const last = parts.length > 1 ? parts[parts.length - 1][0] : '';
+    return (first + last).toUpperCase();
+  }
+}

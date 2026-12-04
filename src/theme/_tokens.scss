@@ -30,6 +30,37 @@
   --gf-font-ui: 'IBM Plex Sans', system-ui, sans-serif;
   --gf-font-data: 'IBM Plex Mono', ui-monospace, monospace;
   --gf-touch: 44px;
+
+  // Escala da marca (spec 2026-12-03 §7). Por ora com o verde atual, escuro → claro, para não mudar o visual.
+  // Etapa 2 troca pelos 7 tons do Petróleo: #0B2B2E #11444A #165E66 #1C7A83 #4FA3A8 #A9D6D6 #EAF6F5.
+  --gf-brand-1: oklch(26% 0.05 161.6);
+  --gf-brand-2: oklch(36% 0.08 161.6);
+  --gf-brand-3: oklch(51.5% 0.106 161.6);
+  --gf-brand-4: oklch(61.8% 0.13 160.7);
+  --gf-brand-5: oklch(74.6% 0.181 152.3);
+  --gf-brand-6: oklch(88% 0.07 161.6);
+  --gf-brand-7: oklch(95% 0.03 161.6);
+
+  // Casca: barra superior e barra de situação translúcidas sobre o mapa (RI-46).
+  --gf-chrome-bg: color-mix(in oklch, var(--gf-surface) 78%, transparent);
+  --gf-chrome-bg-solid: color-mix(in oklch, var(--gf-surface) 96%, transparent);
+  --gf-chrome-blur: blur(12px) saturate(1.2);
+  --gf-chrome-border: color-mix(in oklch, var(--gf-border) 60%, transparent);
+  // Altura que o layout reserva para a barra superior. Com mouse (>= 900px) a barra fica fina e cresce até
+  // --gf-topbar-expanded ao passar o mouse, por cima do mapa, sem empurrar fichas e ferramentas.
+  --gf-topbar-height: 64px;
+  --gf-topbar-expanded: 64px;
+
+  @media (hover: hover) and (min-width: 900px) {
+    --gf-topbar-height: 28px;
+  }
+
+  // Unifilar congelado — não trocar na mudança de paleta (spec 2026-12-03 §7.1). Valores literais de propósito.
+  --gf-unifilar-muted: light-dark(oklch(52.1% 0.027 246.3), oklch(76% 0.037 247));
+  --gf-unifilar-track: light-dark(oklch(95.7% 0.005 247.9), oklch(31.1% 0.027 248.7));
+  --gf-unifilar-font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --gf-unifilar-font-data: 'IBM Plex Mono', ui-monospace, monospace;
+  --gf-unifilar-radius: 4px;
 }
 
 // Faz os componentes do Angular Material usarem os tokens acima.

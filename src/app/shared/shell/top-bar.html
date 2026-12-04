@@ -1,0 +1,115 @@
+<div class="top-bar__brand">
+  <span class="top-bar__logo" aria-hidden="true">GF</span>
+  <span class="top-bar__brand-text">
+    <strong>GeoFiber</strong>
+    @if (tenantName()) {
+      <small [title]="tenantName()">{{ tenantName() }}</small>
+    }
+  </span>
+</div>
+
+<div class="top-bar__search">
+  <div class="top-bar__search-field">
+    <ng-content select="[topBarSearch]" />
+  </div>
+  <mat-icon class="top-bar__search-hint" aria-hidden="true">search</mat-icon>
+</div>
+
+<nav class="top-bar__actions" aria-label="Menu principal">
+  <button mat-button type="button" class="top-bar__text-button top-bar__desktop" data-action="ajuda" aria-label="Ajuda"
+    [matMenuTriggerFor]="helpMenu" (menuOpened)="menuOpened()" (menuClosed)="menuClosed()">
+    <mat-icon>help_outline</mat-icon>
+    <span class="top-bar__label">Ajuda</span>
+  </button>
+  <button mat-button type="button" class="top-bar__text-button" data-action="mais" aria-label="Mais"
+    [matMenuTriggerFor]="moreMenu" (menuOpened)="menuOpened()" (menuClosed)="menuClosed()">
+    <mat-icon>menu</mat-icon>
+    <span class="top-bar__desktop top-bar__label">Mais</span>
+  </button>
+  <button mat-icon-button type="button" class="top-bar__desktop top-bar__icon-button" data-action="tema"
+    [attr.aria-label]="isDark() ? 'Modo claro' : 'Modo escuro'"
+    [matTooltip]="isDark() ? 'Modo claro' : 'Modo escuro'"
+    (click)="toggleTheme.emit()">
+    <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+  <button type="button" class="top-bar__avatar" data-action="conta" aria-label="Conta" matTooltip="Conta"
+    [matMenuTriggerFor]="accountMenu" (menuOpened)="menuOpened()" (menuClosed)="menuClosed()">
+    @if (initials(accountName()); as letters) {
+      {{ letters }}
+    } @else {
+      <mat-icon>account_circle</mat-icon>
+    }
+  </button>
+</nav>
+
+<mat-menu #helpMenu="matMenu" xPosition="before">
+  <ng-container *ngTemplateOutlet="helpItems" />
+</mat-menu>
+
+<ng-template #helpItems>
+  <button mat-menu-item type="button" data-action="o-que-estou-vendo" (click)="viewHelp.emit()">
+    <mat-icon>help_outline</mat-icon>
+    <span class="top-bar__item"><strong>O que estou vendo?</strong><small>Explica os símbolos do mapa</small></span>
+  </button>
+  <button mat-menu-item type="button" data-action="glossario" (click)="glossary.emit()">
+    <mat-icon>menu_book</mat-icon>
+    <span class="top-bar__item"><strong>Glossário</strong><small>CTO, CEO, fusão, splitter…</small></span>
+  </button>
+</ng-template>
+
+<mat-menu #moreMenu="matMenu" xPosition="before" class="top-bar__menu">
+  <div class="top-bar__mobile-only">
+    <ng-container *ngTemplateOutlet="helpItems" />
+    <button mat-menu-item type="button" data-action="tema-menu" (click)="toggleTheme.emit()">
+      <mat-icon>{{ isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      <span>{{ isDark() ? 'Modo claro' : 'Modo escuro' }}</span>
+    </button>
+    <mat-divider />
+  </div>
+  <a mat-menu-item routerLink="/modelos" data-link="modelos">
+    <mat-icon>category</mat-icon>
+    <span class="top-bar__item"><strong>Modelos de rede</strong><small>Tipos de cabo, CTO e CEO</small></span>
+  </a>
+  @if (canEdit()) {
+    <a mat-menu-item routerLink="/importar" data-link="importar">
+      <mat-icon>upload_file</mat-icon>
+      <span class="top-bar__item"><strong>Importar KMZ/KML</strong><small>Traga a rede de outro sistema</small></span>
+    </a>
+  }
+  @if (isAdmin()) {
+    <a mat-menu-item routerLink="/usuarios" data-link="usuarios">
+      <mat-icon>manage_accounts</mat-icon>
+      <span class="top-bar__item"><strong>Usuários</strong><small>Contas, senhas e acesso da equipe</small></span>
+    </a>
+  }
+  @if (isPlatformAdmin()) {
+    <a mat-menu-item routerLink="/plataforma" data-link="plataforma">
+      <mat-icon>domain</mat-icon>
+      <span class="top-bar__item"><strong>Provedores</strong><small>Criar e desativar provedores</small></span>
+    </a>
+  }
+</mat-menu>
+
+<mat-menu #accountMenu="matMenu" xPosition="before">
+  @if (accountName()) {
+    <p class="top-bar__account">{{ accountName() }}</p>
+  }
+  @if (tenantName() || roleLabel()) {
+    <p class="top-bar__role">{{ tenantName() && roleLabel() ? tenantName() + ' · ' + roleLabel() : tenantName() || roleLabel() }}</p>
+  }
+  @if (otherTenants().length > 0) {
+    <mat-divider />
+    <p class="top-bar__role">Trocar de provedor</p>
+    @for (tenant of otherTenants(); track tenant.id) {
+      <button mat-menu-item type="button" data-action="trocar" (click)="switchTenant.emit(tenant.id ?? '')">
+        <mat-icon>swap_horiz</mat-icon>
+        <span>{{ tenant.name }}</span>
+      </button>
+    }
+  }
+  <mat-divider />
+  <button mat-menu-item type="button" data-action="sair" (click)="signOut.emit()">
+    <mat-icon>logout</mat-icon>
+    <span>Sair</span>
+  </button>
+</mat-menu>

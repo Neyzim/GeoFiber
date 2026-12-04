@@ -1,0 +1,159 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { TopBarComponent } from './top-bar';
+
+interface Inputs {
+  roleLabel?: string;
+  accountName?: string;
+  tenantName?: string;
+  otherTenants?: { id: string; name: string }[];
+  canEdit?: boolean;
+  isAdmin?: boolean;
+  isPlatformAdmin?: boolean;
+  isDark?: boolean;
+}
+
+function render(inputs: Inputs = {}) {
+  TestBed.configureTestingModule({ imports: [TopBarComponent], providers: [provideRouter([])] });
+  const fixture = TestBed.createComponent(TopBarComponent);
+  const ref = fixture.componentRef;
+  ref.setInput('roleLabel', inputs.roleLabel ?? 'Técnico');
+  ref.setInput('accountName', inputs.accountName ?? '');
+  ref.setInput('tenantName', inputs.tenantName ?? '');
+  ref.setInput('otherTenants', inputs.otherTenants ?? []);
+  ref.setInput('canEdit', inputs.canEdit ?? true);
+  ref.setInput('isAdmin', inputs.isAdmin ?? false);
+  ref.setInput('isPlatformAdmin', inputs.isPlatformAdmin ?? false);
+  ref.setInput('isDark', inputs.isDark ?? false);
+  fixture.detectChanges();
+  const root = fixture.nativeElement as HTMLElement;
+  const component = fixture.componentInstance;
+  const open = (action: string) => {
+    root.querySelector<HTMLElement>(`[data-action="${action}"]`)!.click();
+    fixture.detectChanges();
+  };
+  const overlay = () => document.querySelector('.cdk-overlay-container') as HTMLElement;
+  return { fixture, root, component, open, overlay };
+}
+
+describe('TopBarComponent — conta', { timeout: 20000 }, () => {
+  it('mostra o papel e Sair', () => {
+    const { open, overlay } = render();
+    open('conta');
+    expect(overlay().textContent).toContain('Técnico');
+    expect(overlay().querySelector('[data-action="sair"]')).toBeTruthy();
+  });
+
+  it('Sair emite', () => {
+    const { component, open, overlay } = render({ roleLabel: 'Administrador' });
+    const signedOut = vi.fn();
+    component.signOut.subscribe(signedOut);
+    open('conta');
+    expect(overlay().textContent).toContain('Administrador');
+    overlay().querySelector<HTMLElement>('[data-action="sair"]')!.click();
+    expect(signedOut).toHaveBeenCalled();
+  });
+
+  it('mostra o nome e o provedor atual com o papel', () => {
+    const { open, overlay } = render({ accountName: 'Ana Souza', tenantName: 'Fibra Norte' });
+    open('conta');
+    expect(overlay().textContent).toContain('Ana Souza');
+    expect(overlay().textContent).toContain('Fibra Norte · Técnico');
+  });
+
+  it('com um provedor só, não oferece troca', () => {
+    const { open, overlay } = render({ tenantName: 'Fibra Norte' });
+    open('conta');
+    expect(overlay().textContent).not.toContain('Trocar de provedor');
+    expect(overlay().querySelector('[data-action="trocar"]')).toBeNull();
+  });
+
+  it('lista os outros provedores e emite a troca', () => {
+    const { component, open, overlay } = render({
+      tenantName: 'Fibra Norte',
+      otherTenants: [
+        { id: 't2', name: 'Fibra Sul' },
+        { id: 't3', name: 'Rede Leste' },
+      ],
+    });
+    const switched = vi.fn();
+    component.switchTenant.subscribe(switched);
+    open('conta');
+    expect(overlay().textContent).toContain('Trocar de provedor');
+    const options = overlay().querySelectorAll<HTMLElement>('[data-action="trocar"]');
+    expect([...options].map((option) => option.querySelector('span')?.textContent?.trim())).toEqual(['Fibra Sul', 'Rede Leste']);
+    options[1].click();
+    expect(switched).toHaveBeenCalledWith('t3');
+  });
+});
+
+describe('TopBarComponent — barra', { timeout: 20000 }, () => {
+  it('mostra o nome do provedor ao lado do logo', () => {
+    const { root } = render({ tenantName: 'Fibra Norte' });
+    expect(root.querySelector('.top-bar__brand')?.textContent).toContain('Fibra Norte');
+  });
+
+  it('Mais mostra Modelos e Importar; sem administrador não mostra Usuários nem Provedores', () => {
+    const { open, overlay } = render();
+    open('mais');
+    expect(overlay().querySelector('[data-link="modelos"]')).toBeTruthy();
+    expect(overlay().querySelector('[data-link="importar"]')).toBeTruthy();
+    expect(overlay().querySelector('[data-link="usuarios"]')).toBeNull();
+    expect(overlay().querySelector('[data-link="plataforma"]')).toBeNull();
+  });
+
+  it('administrador vê Usuários; dono da plataforma vê Provedores', () => {
+    const { open, overlay } = render({ isAdmin: true, isPlatformAdmin: true });
+    open('mais');
+    expect(overlay().querySelector('[data-link="usuarios"]')?.getAttribute('href')).toBe('/usuarios');
+    expect(overlay().querySelector('[data-link="plataforma"]')?.getAttribute('href')).toBe('/plataforma');
+    expect(overlay().textContent).toContain('Contas, senhas e acesso da equipe');
+  });
+
+  it('sem edição não oferece Importar', () => {
+    const { open, overlay } = render({ canEdit: false });
+    open('mais');
+    expect(overlay().querySelector('[data-link="importar"]')).toBeNull();
+  });
+
+  it('Ajuda emite O que estou vendo e Glossário', () => {
+    const { component, open, overlay, fixture } = render();
+    const help = vi.fn();
+    const glossary = vi.fn();
+    component.viewHelp.subscribe(help);
+    component.glossary.subscribe(glossary);
+    open('ajuda');
+    overlay().querySelector<HTMLElement>('[data-action="o-que-estou-vendo"]')!.click();
+    fixture.detectChanges();
+    open('ajuda');
+    overlay().querySelector<HTMLElement>('[data-action="glossario"]')!.click();
+    expect(help).toHaveBeenCalledTimes(1);
+    expect(glossary).toHaveBeenCalledTimes(1);
+  });
+
+  it('com um menu aberto a barra fica expandida; ao fechar, volta a ser fina', async () => {
+    const { root, open, fixture } = render();
+    expect(root.classList.contains('top-bar--expanded')).toBe(false);
+    open('mais');
+    expect(root.classList.contains('top-bar--expanded')).toBe(true);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    (document.querySelector('.cdk-overlay-backdrop') as HTMLElement | null)?.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.classList.contains('top-bar--expanded')).toBe(false);
+  });
+
+  it('tema emite toggleTheme e o rótulo segue isDark', () => {
+    const { component, root, fixture } = render();
+    const toggled = vi.fn();
+    component.toggleTheme.subscribe(toggled);
+    const button = root.querySelector<HTMLElement>('[data-action="tema"]')!;
+    expect(button.getAttribute('aria-label')).toBe('Modo escuro');
+    button.click();
+    expect(toggled).toHaveBeenCalled();
+    fixture.componentRef.setInput('isDark', true);
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-label')).toBe('Modo claro');
+  });
+});

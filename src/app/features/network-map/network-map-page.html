@@ -1,6 +1,27 @@
 <div class="project">
-  <!-- Painel lateral: área reservada para os cadastros do sistema -->
-  <app-network-sidebar class="project__sidebar" [activeTool]="activeTool()" />
+  <!-- Barra superior translúcida sobre o mapa (RI-46) -->
+  <app-top-bar
+    [tenantName]="session.tenant()?.name ?? ''"
+    [accountName]="session.userName() ?? ''"
+    [roleLabel]="roleLabel()"
+    [otherTenants]="session.otherTenants()"
+    [canEdit]="editable()"
+    [isAdmin]="session.isAdmin()"
+    [isPlatformAdmin]="session.isPlatformAdmin()"
+    [isDark]="theme.isDark()"
+    (switchTenant)="switchTenant($event)"
+    (signOut)="session.logout()"
+    (toggleTheme)="theme.toggle()"
+    (viewHelp)="openViewHelp()"
+    (glossary)="openGlossary()"
+  >
+    <app-global-search
+      topBarSearch
+      [elements]="searchElements()"
+      [cables]="searchCables()"
+      (picked)="onSearchPicked($event)"
+    />
+  </app-top-bar>
 
   <!-- Área do mapa com barras flutuantes -->
   <main class="project__map-area">
@@ -73,12 +94,6 @@
         (fitToPins)="fitToElements()"
         (toggleLayerPanel)="toggleLayerPanel()"
         (toggleLegend)="toggleLegend()"
-        [roleLabel]="roleLabel()"
-        [accountName]="session.userName() ?? ''"
-        [tenantName]="session.tenant()?.name ?? ''"
-        [otherTenants]="session.otherTenants()"
-        (switchTenant)="switchTenant($event)"
-        (signOut)="session.logout()"
       />
 
       @if (showPicker()) {
@@ -142,6 +157,7 @@
           (editData)="editSelectedElement()"
           (reactivate)="reactivateCustomer()"
           (openBox)="openBoxFromSheet($event)"
+          (impactBox)="openImpact('boxes', $event)"
         />
       } @else if (selectedOlt(); as olt) {
         <app-olt-sheet
@@ -193,17 +209,6 @@
       }
     </div>
 
-    <!-- Ajuda para quem não é técnico: canto inferior esquerdo -->
-    <div class="project__help" role="group" aria-label="Ajuda" [class.project__help--behind-sheet]="anySheetOpen()">
-      <button mat-stroked-button type="button" (click)="openViewHelp()">
-        <mat-icon>help</mat-icon>
-        O que estou vendo?
-      </button>
-      <button mat-stroked-button type="button" (click)="openGlossary()">
-        <mat-icon>menu_book</mat-icon>
-        Glossário
-      </button>
-    </div>
 
     <app-map-status-bar
       class="project__status-bar"

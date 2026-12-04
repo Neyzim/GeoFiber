@@ -65,7 +65,7 @@ function describeSide(items: readonly UnifilarEnd[], empty: string): string {
       flex-direction: column;
       gap: 4px;
       min-width: 0;
-      font: 400 12px/1.4 var(--gf-font-ui);
+      font: 400 12px/1.4 var(--gf-unifilar-font-ui);
     }
     .unifilar__side--in {
       align-items: flex-end;
@@ -78,7 +78,7 @@ function describeSide(items: readonly UnifilarEnd[], empty: string): string {
       font-size: 10px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--gf-text-2);
+      color: var(--gf-unifilar-muted);
     }
     .unifilar__end {
       max-width: 100%;
@@ -88,12 +88,12 @@ function describeSide(items: readonly UnifilarEnd[], empty: string): string {
     }
     .unifilar__empty,
     .unifilar__more {
-      color: var(--gf-text-2);
+      color: var(--gf-unifilar-muted);
     }
     .unifilar__line {
       width: 100%;
       height: 8px;
-      color: var(--gf-text-2);
+      color: var(--gf-unifilar-muted);
     }
     .unifilar__element {
       display: inline-grid;
@@ -102,9 +102,9 @@ function describeSide(items: readonly UnifilarEnd[], empty: string): string {
       height: 28px;
       padding: 0 8px;
       box-sizing: border-box;
-      border-radius: var(--gf-radius-control);
+      border-radius: var(--gf-unifilar-radius);
       color: #fff;
-      font: 700 11px/1 var(--gf-font-ui);
+      font: 700 11px/1 var(--gf-unifilar-font-ui);
     }
   `,
 })

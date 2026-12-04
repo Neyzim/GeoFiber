@@ -69,6 +69,18 @@ function clickTab(fixture: ComponentFixture<OltSheetComponent>, id: string): voi
 
 // Primeira renderização com Material pode passar de 5 s com a suíte inteira rodando.
 describe('OltSheetComponent', { timeout: 20000 }, () => {
+  it('Ver clientes afetados tem texto, fica fora do cabeçalho e emite impact', () => {
+    const fixture = render();
+    const root = fixture.nativeElement as HTMLElement;
+    let emitted = 0;
+    fixture.componentInstance.impact.subscribe(() => emitted++);
+    const button = root.querySelector<HTMLElement>('.sheet__quick-actions [data-impact]')!;
+    expect(button.textContent).toContain('Ver clientes afetados');
+    expect(root.querySelector('.sheet__header [data-impact]')).toBeNull();
+    button.click();
+    expect(emitted).toBe(1);
+  });
+
   it('Ver impacto no cabeçalho pede o impacto desta OLT, mesmo sem clientes', () => {
     const fixture = render();
     let emitted = 0;

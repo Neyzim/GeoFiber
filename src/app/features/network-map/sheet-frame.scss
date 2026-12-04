@@ -6,7 +6,7 @@
   flex-direction: column;
   width: 400px;
   max-width: calc(100vw - 24px);
-  max-height: calc(100dvh - 120px);
+  max-height: calc(100dvh - 120px - var(--gf-topbar-height));
   box-sizing: border-box;
   overflow: hidden;
   border: 1px solid var(--gf-border);
@@ -57,6 +57,15 @@
   mat-form-field { flex: 1 1 180px; }
   .is-active { background: var(--gf-accent-soft); }
 }
+// Fileira de ações com texto entre a linha Unifilar e as abas (RI-46). Quebra linha, nunca rola
+// na horizontal: rolagem lateral dentro da gaveta disputa o gesto de arrastar (spec §6.4).
+.sheet__quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
 .sheet__actions { display: flex; justify-content: flex-end; gap: 8px; }
 .sheet__count { color: var(--gf-text-2); font: var(--mat-sys-label-medium); }
 .sheet__chip {
