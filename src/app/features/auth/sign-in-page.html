@@ -10,6 +10,9 @@
     } @else {
       <p class="sign-in__text">Entre para ver e documentar a rede.</p>
 
+      @if (demoEnded) {
+        <p class="sign-in__notice" role="status">A demonstração terminou. Comece outra.</p>
+      }
       @if (expired) {
         <p class="sign-in__notice" role="status">Sua sessão expirou. Entre novamente.</p>
       }
@@ -47,6 +50,14 @@
 
         <button mat-flat-button type="submit" [disabled]="sending()">Entrar</button>
       </form>
+
+      @if (demoEnabled()) {
+        <div class="sign-in__divider" aria-hidden="true">ou</div>
+        <button mat-stroked-button type="button" data-action="experimentar" [disabled]="startingDemo()"
+          (click)="startDemo()">
+          {{ startingDemo() ? 'Preparando a demonstração…' : 'Experimentar sem cadastro' }}
+        </button>
+      }
     }
   </section>
 </main>

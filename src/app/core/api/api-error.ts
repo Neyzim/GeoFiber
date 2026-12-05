@@ -31,11 +31,14 @@ const BACKEND_PT_DETAILS = new Set([
   'Seu usuário não está em nenhum provedor ativo.',
   'Este usuário já está neste provedor.',
   'Na demonstração só dá para cadastrar e-mails novos.',
+  'Este e-mail é de uma conta de demonstração. Use outro e-mail.',
   'Este usuário também trabalha para outro provedor; só ele pode trocar a própria senha.',
   'E-mail já cadastrado.',
   'A senha precisa ter pelo menos 10 caracteres.',
   'Usuário não encontrado.',
   'Muitas tentativas de entrar. Espere 15 minutos e tente de novo.',
+  'Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo.',
+  'A demonstração está cheia agora. Tente de novo mais tarde.',
 ]);
 
 /** Frases do backend técnicas demais para quem está no meio do uso. */

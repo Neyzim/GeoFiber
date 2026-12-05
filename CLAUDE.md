@@ -44,7 +44,7 @@ leaflet.markercluster (CommonJS liberado no `angular.json`), Vitest via `ng test
 | Caminho | O quê |
 |---|---|
 | `src/app/core/api/` | Cliente HTTP por recurso (`resources/*-api.ts`), tipos gerados, tradução de erros (`error-messages.ts`). |
-| `src/app/core/auth/` | `auth-session` (sessão, refresh único, renovação, `/auth/me`, trocar de provedor), `auth.interceptor`, `auth-guards` (`authGuard`, `guestGuard`, `adminGuard`, `tenantGuard`, `platformGuard`, `safeReturnUrl`), `auth-api`, `jwt` (`tid`, `pa`), `roles`. `core/services/app-reload` recarrega o app na troca. `/plataforma` em `features/platform/` (`platform-store`, `platform-page`, `tenant-form-dialog`; equipe `tenant-team-page` + `tenant-members-api`; `people-page`/`people-store` em `/plataforma/pessoas`). A tela de usuários usa `core/api/resources/members-api` (`MembersApi`/`PasswordResetApi`, padrão `UserApi`). Página `/entrar` em `features/auth/`; `/usuarios` em `features/users/` (`users-store`, `users-page`); diálogos de cadastro e troca de senha em `shared/users/`. |
+| `src/app/core/auth/` | `auth-session` (sessão, refresh único, renovação, `/auth/me`, trocar de provedor), `auth.interceptor`, `auth-guards` (`authGuard`, `guestGuard`, `adminGuard`, `tenantGuard`, `platformGuard`, `safeReturnUrl`), `auth-api` (inclui `demoStatus`/`startDemo`), `demo-time`, `jwt` (`tid`, `pa`), `roles`. `core/services/app-reload` recarrega o app na troca. `/plataforma` em `features/platform/` (`platform-store`, `platform-page`, `tenant-form-dialog`; equipe `tenant-team-page` + `tenant-members-api`; `people-page`/`people-store` em `/plataforma/pessoas`). A tela de usuários usa `core/api/resources/members-api` (`MembersApi`/`PasswordResetApi`, padrão `UserApi`). Página `/entrar` em `features/auth/`; `/usuarios` em `features/users/` (`users-store`, `users-page`); diálogos de cadastro e troca de senha em `shared/users/`. |
 | `src/app/core/network/` | Regras puras e estado do mapa: `network-catalog` (grupos, funções, situações, estilo das linhas), `map-element`, `network-map-repository` (único ponto que fala com a API para o mapa), `network-map-state` (seleção, busca, filtros), `optical-catalog`, `cable-route`, `box-interior`, `olt-ports`, `customer-rules`, `glossary`, `view-summary`. |
 | `src/app/features/network-map/` | Página do mapa e as fichas laterais: `cable-sheet/`, `box-sheet/` (com `fiber-link-dialog`), `olt-sheet/`, `customer-sheet/`; `sheet-support.ts`. |
 | `src/app/core/import/` | Importação de KMZ/KML: `network-file` (zip e encoding), `kml-reader`, `import-groups`, `import-match` (duplicados), `import-request` (pedido e ligação de pontas), `import-preview`. |
@@ -56,6 +56,7 @@ leaflet.markercluster (CommonJS liberado no `angular.json`), Vitest via `ng test
 | `src/app/shared/network/` | Formulários de OLT, caixa e cliente (`form-support.ts` compartilhado). |
 | `src/app/shared/cable/` | Formulário do cabo. |
 | `src/app/shared/help/` | Glossário, "?" nos termos, "O que estou vendo?". |
+| `src/app/shared/demo/` | `app-demo-banner`: faixa da demonstração no topo do mapa (tempo restante, "Começar de novo"). Tempo em `core/auth/demo-time`. |
 | `src/app/shared/common/` | `app-fiber-dot` (bolinha ABNT), `app-occupancy-badge` ("3/12"), `app-sheet-tabs`. |
 | `src/app/shared/diagram/` | `app-unifilar-summary` (linha do topo da ficha), `app-diagram-line` (uma emenda). |
 | `src/theme/_tokens.scss` | Tokens `--gf-*` (cores `light-dark()`, raios, sombra, fontes) e ponte para `--mat-sys-*`. Nunca `prefers-color-scheme` em estilo. |
@@ -159,19 +160,19 @@ commitado pelo dono.
 plano `docs/superpowers/plans/2026-11-22-ajustes-finais-teste.md`, RI-41): "Escolher no mapa" não perde a
 lista ao clicar noutro cabo, ficha da caixa recarrega após "Editar dados", trocar a ponta limpa a fibra,
 vértice a ≤ 6px conta como o mesmo, progresso do lote de portas PON, reclicar o cabo em "Mover cabo" não
-busca de novo. Roteiro do teste: `docs/ROTEIRO-TESTE-USABILIDADE.md`. Não commitado. Próximo passo: o dono
+busca de novo. Roteiro do teste: `docs/ROTEIRO-TESTE-USABILIDADE.md`. Commitado (`a34c007`). Próximo passo: o dono
 testa com um técnico; as anotações viram a próxima rodada de ajustes.
 
 **Revisão de vazamentos antes de publicar** (2026-11-22, RI-42, README "Publicar"): balões de impacto e de
 quebra do rastreio escapam o texto (`plainPopup`); build de produção com `environment.prod.ts` (`/api/v1`
 no mesmo endereço) e sem source maps; mensagem do `429` no login. No backend (a pedido do dono): Swagger
 desligado por padrão (`API_DOCS_ENABLED`) e limite de 5 logins errados em 15 min (`LoginAttemptLimiter`).
-Não commitado.
+Commitado (`a34c007`).
 
 **Painel lateral no celular** (2026-11-23, design `docs/superpowers/specs/2026-11-23-painel-lateral-celular-design.md`,
 plano `docs/superpowers/plans/2026-11-23-painel-lateral-celular.md`, RI-43): abaixo de 900px, recolhido é só o
 ☰ flutuante (a barra de ferramentas desce para `top: 60px`); aberto fica por cima do mapa e tocar fora fecha.
-Não commitado.
+Commitado (`a34c007`).
 
 **Zoom alto do mapa** (2026-11-24, RI-31): camadas com `maxZoom` 20 e `maxNativeZoom` (ruas 19, satélite 17); o fundo não some nem mostra "Map data not yet available". Commitado (`bed9af8`).
 
@@ -182,11 +183,17 @@ planos `geofiber-backend/docs/superpowers/plans/2026-11-24-varios-provedores.md`
 Row Level Security, `/auth/me`, `/auth/switch-tenant`, usuários por provedor, `/platform/tenants`.
 Front: sessão com provedor, troca pelo menu da conta, mudar papel, `/plataforma` com a equipe de
 cada provedor e Pessoas (todas as contas: bloquear, trocar senha) — design
-`docs/superpowers/specs/2026-11-25-equipes-e-pessoas-design.md`, plano `docs/superpowers/plans/2026-11-25-equipes-e-pessoas.md`. Não commitado.
-Próximo: demonstração (`2026-11-24-demonstracao.md`: `GET /demo`, sandbox de 24 h, "Experimentar sem
-cadastro"); depois orçamento óptico etapa 1.
+`docs/superpowers/specs/2026-11-25-equipes-e-pessoas-design.md`, plano `docs/superpowers/plans/2026-11-25-equipes-e-pessoas.md`. Commitado (front `a34c007`, back
+`a690b71`; enviados na branch `feature/multi-tenant`, PR para `develop` feito pelo dono).
 
-Testes: 115 arquivos / 686 passando; build ok.
+**Demonstração** (2026-12-03, plano `docs/superpowers/plans/2026-12-03-demonstracao.md`, design
+`docs/superpowers/specs/2026-11-24-varios-provedores-design.md`, RI-45, GUIA "Demonstração", README
+"Publicar"): `GET /demo` e `POST /demo/sessions`; "Experimentar sem cadastro" em `/entrar` (só com
+`DEMO_ENABLED=true` no backend), faixa "Demonstração · os dados somem em N h" no mapa com "Começar de
+novo", sessão vencida cai em `/entrar?demo=fim`. Não commitado. Falta conferir no navegador (dono).
+Próximo: orçamento óptico etapa 1.
+
+Testes: 117 arquivos / 712 passando; build ok.
 
 ### Decisões tomadas sem o dono (revisar se algo incomodar)
 

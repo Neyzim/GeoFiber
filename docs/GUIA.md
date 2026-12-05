@@ -56,6 +56,24 @@ terceirizado) e usa sempre o mesmo e-mail e senha.
   **Trocar senha** funciona para qualquer conta — é aqui que se ajuda quem trabalha para mais de um
   provedor e esqueceu a senha.
 
+## Demonstração
+
+Quer conhecer o GeoFiber sem criar conta? Na tela de entrada, se aparecer o botão **Experimentar sem
+cadastro**, toque nele. Em instantes você entra num mapa com uma rede de exemplo (caixas, cabos e
+clientes) que é só sua: ninguém mais vê o que você mexer.
+
+- Pode mexer à vontade: criar, mover, apagar, ver as fusões e rastrear a fibra.
+- No alto do mapa há um aviso, por exemplo **Demonstração · os dados somem em 23 h**. Passado o prazo,
+  tudo some.
+- **Começar de novo** (no aviso) apaga o que você fez e abre uma rede de exemplo nova. O sistema pede
+  confirmação antes.
+- Quando o tempo acaba, você volta à tela de entrada com o aviso **A demonstração terminou. Comece
+  outra.** É só tocar de novo em **Experimentar sem cadastro**.
+- Se aparecer "Muitas demonstrações abertas deste endereço", espere uma hora; se aparecer "A demonstração
+  está cheia agora", tente mais tarde.
+- Na demonstração só dá para cadastrar pessoas com e-mail novo. Essas contas valem só na demonstração:
+  não dá para usá-las depois num provedor de verdade.
+
 ## Gerenciar usuários (administrador)
 
 No painel lateral do mapa, toque em **Usuários** (abaixo de **Importar KMZ/KML**): aparece a lista da
@@ -65,7 +83,9 @@ com "(você)".
 - **Alguém entrou na equipe:** toque em **Cadastrar**, informe nome, e-mail, uma senha com pelo menos
   10 caracteres e o papel. Passe a senha à pessoa por um meio seguro. Se o e-mail já tem conta (a
   pessoa trabalha para outro provedor), aparece "Usuário já existia e foi adicionado a este provedor.":
-  ela entra com a senha que já usa, e a que você digitou é ignorada.
+  ela entra com a senha que já usa, e a que você digitou é ignorada. Se aparecer "Este e-mail é de uma
+  conta de demonstração. Use outro e-mail.", o e-mail foi usado numa demonstração; cadastre a pessoa com
+  outro e-mail.
 - **Mudar o papel:** toque em **Tornar administrador** ou **Tornar técnico** na linha da pessoa. Vale só
   para este provedor. Você não pode mudar o seu próprio papel.
 - **Um técnico saiu da equipe:** toque em **Desativar** na linha dele e confirme. Ele perde o acesso a

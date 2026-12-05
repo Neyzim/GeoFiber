@@ -44,6 +44,8 @@ export class AuthSession {
   /** Nome de quem entrou (`null` enquanto `/auth/me` não respondeu). */
   readonly userName = computed(() => this._me()?.name ?? null);
   readonly tenant = computed<TenantSummary | null>(() => this._me()?.tenant ?? null);
+  /** Provedor temporário de demonstração (os dados somem em até 24 h). */
+  readonly isDemo = computed(() => this.tenant()?.kind === 'SANDBOX');
   /** Provedores da pessoa, menos o atual: as opções de "Trocar de provedor". */
   readonly otherTenants = computed<readonly TenantSummary[]>(() => {
     const me = this._me();
@@ -107,6 +109,17 @@ export class AuthSession {
     );
   }
 
+  /** Abre uma demonstração nova e recarrega o app do zero, como na troca de provedor. */
+  startDemo(): Observable<void> {
+    return this.api.startDemo().pipe(
+      map((response) => {
+        this.accept(response);
+        this.reload.to('/');
+      }),
+      catchError((error: unknown) => throwError(() => parseApiError(error))),
+    );
+  }
+
   /** Token novo. Enquanto um pedido está em andamento, todos recebem o mesmo. */
   refresh(): Observable<string> {
     if (this.inflight) return this.inflight;
@@ -140,7 +153,12 @@ export class AuthSession {
 
   /** Sessão encerrada pelo backend: login com o aviso e a volta para onde estava. */
   expire(): void {
+    const demo = this.isDemo();
     this.clear();
+    if (demo) {
+      void this.router.navigate(['/entrar'], { queryParams: { demo: 'fim' } });
+      return;
+    }
     const url = this.router.url;
     const queryParams = url.startsWith('/entrar') ? { expirou: 1 } : { expirou: 1, voltar: url };
     void this.router.navigate(['/entrar'], { queryParams });

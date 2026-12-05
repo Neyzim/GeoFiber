@@ -6,6 +6,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiError } from '../../core/api/api-error';
+import { AuthApi } from '../../core/auth/auth-api';
 import { safeReturnUrl } from '../../core/auth/auth-guards';
 import { AuthSession } from '../../core/auth/auth-session';
 
@@ -25,10 +26,12 @@ const FIELD_TEXT: Record<string, string> = {
 })
 export class SignInPage {
   protected readonly session = inject(AuthSession);
+  private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
   private readonly query = inject(ActivatedRoute).snapshot.queryParamMap;
 
-  protected readonly expired = this.query.get('expirou') === '1';
+  protected readonly demoEnded = this.query.get('demo') === 'fim';
+  protected readonly expired = !this.demoEnded && this.query.get('expirou') === '1';
   private readonly returnUrl = safeReturnUrl(this.query.get('voltar'));
 
   protected readonly form = new FormGroup({
@@ -39,6 +42,27 @@ export class SignInPage {
   protected readonly error = signal<string | null>(null);
   protected readonly showPassword = signal(false);
   protected readonly retrying = signal(false);
+  protected readonly demoEnabled = signal(false);
+  protected readonly startingDemo = signal(false);
+
+  constructor() {
+    this.api.demoStatus().subscribe({
+      next: (status) => this.demoEnabled.set(status.enabled === true),
+      error: () => this.demoEnabled.set(false),
+    });
+  }
+
+  protected startDemo(): void {
+    if (this.startingDemo()) return;
+    this.startingDemo.set(true);
+    this.error.set(null);
+    this.session.startDemo().subscribe({
+      error: (error: ApiError) => {
+        this.startingDemo.set(false);
+        this.showError(error);
+      },
+    });
+  }
 
   protected submit(): void {
     if (this.sending()) return;

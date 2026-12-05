@@ -132,7 +132,8 @@
 }
 
 // Faixa "Criar …" no topo, centralizada no mapa (no lugar da janela de escolha do tipo).
-.project__create {
+.project__create,
+.project__demo {
   position: absolute;
   top: 12px;
   left: 50%;

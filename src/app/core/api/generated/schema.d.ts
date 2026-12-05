@@ -446,6 +446,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/demo/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Abre uma demonstração
+         * @description Cria um provedor de demonstração de 24 h com a rede de exemplo e um visitante administrador, e responde como o login (access token + cookie de refresh). Desligada: 404. Mais de 5 por hora do mesmo endereço: 429. 50 demonstrações ativas: 503.
+         */
+        post: operations["start"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customers": {
         parameters: {
             query?: never;
@@ -938,6 +958,23 @@ export interface paths {
          * @description Clientes cujo caminho passa por algum elemento da caixa (fusão, conector, splitter ou porta).
          */
         get: operations["box"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/demo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Informa se a demonstração está ligada */
+        get: operations["status"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1610,6 +1647,11 @@ export interface components {
                 [key: string]: string;
             };
         };
+        TokenResponse: {
+            accessToken?: string;
+            /** Format: int64 */
+            expiresIn?: number;
+        };
         CableStructureRequest: {
             /** @description Tubos a criar; cada um é preenchido com fibras até a capacidade, nas cores ABNT */
             tubes: components["schemas"]["LooseTubeRequest"][];
@@ -1722,11 +1764,6 @@ export interface components {
              * @description Provedor de destino; o usuário precisa ter vínculo ativo com ele
              */
             tenantId: string;
-        };
-        TokenResponse: {
-            accessToken?: string;
-            /** Format: int64 */
-            expiresIn?: number;
         };
         LoginRequest: {
             /**
@@ -1893,6 +1930,11 @@ export interface components {
             boxes?: number;
             /** Format: int32 */
             olts?: number;
+        };
+        /** @description Informa se a demonstração está ligada neste servidor. */
+        DemoStatusResponse: {
+            /** @description true quando é possível abrir uma demonstração */
+            enabled?: boolean;
         };
         CustomerHistoryResponse: {
             /** @enum {string} */
@@ -4236,6 +4278,53 @@ export interface operations {
             };
         };
     };
+    start: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     findAll_1: {
         parameters: {
             query?: never;
@@ -6028,6 +6117,53 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["ImpactResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DemoStatusResponse"];
                 };
             };
             /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */

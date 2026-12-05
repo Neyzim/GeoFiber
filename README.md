@@ -51,6 +51,13 @@ No backend de produção: `API_DOCS_ENABLED` sem valor (Swagger desligado), `GEO
 forte e, atrás de proxy, `server.forward-headers-strategy=native` (o limite de tentativas de login
 usa o IP do cliente). O build de produção não gera source maps.
 
+**Demonstração.** Para mostrar o sistema sem cadastro (portfólio), ligue `DEMO_ENABLED=true` no backend:
+`/entrar` passa a mostrar "Experimentar sem cadastro". Cada visitante ganha uma rede de exemplo própria por
+24 h (5 por endereço por hora, 50 ativas ao mesmo tempo, limpeza de hora em hora). Sem a variável (padrão
+`false`) o botão não aparece. "Começar de novo" apaga a demonstração anterior no servidor. Antes de ligar
+atrás da Netlify, confira o endereço do visitante (aviso em `geofiber-backend/docs/PUBLICAR-GRATUITO.md`).
+Detalhes em `geofiber-backend/API.md` ("Demonstração").
+
 **Teste gratuito na Netlify.** O arquivo `public/_redirects` (copiado para o `dist` no build) faz a
 Netlify encaminhar `/api/*` para o backend no Render e devolver `index.html` para as rotas do app. Na
 Netlify: build `npm run build`, pasta publicada `dist/geofiber/browser`. Se o serviço no Render tiver

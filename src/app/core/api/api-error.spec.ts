@@ -40,7 +40,17 @@ describe('parseApiError', () => {
       [409, 'Você não pode mudar o próprio papel.'],
       [409, 'Este usuário já está neste provedor.'],
       [409, 'Na demonstração só dá para cadastrar e-mails novos.'],
+      [409, 'Este e-mail é de uma conta de demonstração. Use outro e-mail.'],
       [409, 'Este usuário também trabalha para outro provedor; só ele pode trocar a própria senha.'],
+    ] as const) {
+      expect(parseApiError(httpError(status, { status, detail })).message).toBe(detail);
+    }
+  });
+
+  it('keeps the demo limit phrases (429 and 503)', () => {
+    for (const [status, detail] of [
+      [429, 'Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo.'],
+      [503, 'A demonstração está cheia agora. Tente de novo mais tarde.'],
     ] as const) {
       expect(parseApiError(httpError(status, { status, detail })).message).toBe(detail);
     }
