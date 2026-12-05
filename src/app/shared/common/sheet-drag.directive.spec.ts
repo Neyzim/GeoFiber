@@ -22,16 +22,22 @@ describe('SheetDragDirective', () => {
   let aside: HTMLElement;
   let grip: HTMLElement;
 
-  function setup(mobile: boolean): void {
+  function setup(mobile: boolean, reducedMotion = true): void {
     vi.stubGlobal('innerHeight', 1000);
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: mobile, media: query }));
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: query.includes('reduced-motion') ? reducedMotion : mobile,
+      media: query,
+    }));
     fixture = TestBed.createComponent(HostComponent);
     fixture.detectChanges();
     aside = (fixture.nativeElement as HTMLElement).querySelector('aside')!;
     grip = aside.querySelector('[data-sheet-grip]')!;
   }
 
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
 
   it('puxar a alça para baixo além do mínimo fecha a ficha', () => {
     setup(true);
@@ -74,5 +80,37 @@ describe('SheetDragDirective', () => {
     pointer(document, 'pointerup', 900);
     expect(fixture.componentInstance.dismissed).toBe(0);
     expect(aside.style.getPropertyValue('--gf-sheet-height')).toBe('');
+  });
+
+  it('um puxão rápido para baixo fecha, mesmo sem passar do mínimo', () => {
+    vi.useFakeTimers();
+    setup(true);
+    pointer(grip, 'pointerdown', 500);
+    vi.advanceTimersByTime(100);
+    pointer(document, 'pointermove', 560);
+    pointer(document, 'pointerup', 560);
+    expect(fixture.componentInstance.dismissed).toBe(1);
+  });
+
+  it('arrastar devagar e soltar acima do mínimo não fecha', () => {
+    vi.useFakeTimers();
+    setup(true);
+    pointer(grip, 'pointerdown', 500);
+    vi.advanceTimersByTime(1000);
+    pointer(document, 'pointermove', 560);
+    pointer(document, 'pointerup', 560);
+    expect(fixture.componentInstance.dismissed).toBe(0);
+  });
+
+  it('com movimento liberado, a gaveta desliza para baixo e só depois fecha', () => {
+    vi.useFakeTimers();
+    setup(true, false);
+    pointer(grip, 'pointerdown', 500);
+    pointer(document, 'pointermove', 900);
+    pointer(document, 'pointerup', 900);
+    expect(aside.style.translate).toBe('0 100%');
+    expect(fixture.componentInstance.dismissed).toBe(0);
+    vi.advanceTimersByTime(220);
+    expect(fixture.componentInstance.dismissed).toBe(1);
   });
 });

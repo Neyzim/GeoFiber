@@ -11,7 +11,7 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$green-palette,
+        primary: mat.$cyan-palette,
         tertiary: mat.$azure-palette,
       ),
       typography: (
@@ -48,6 +48,305 @@ body {
 .gf-data {
   font-family: var(--gf-font-data);
   font-variant-numeric: tabular-nums;
+}
+
+// --- Botões (Etapa 2, opção "Tonal") ------------------------------------------
+// O secundário (mat-stroked-button) ganha fundo petróleo claro; a borda some pelo token em _tokens.scss.
+.mat-mdc-outlined-button:not(:disabled) {
+  background-color: var(--gf-accent-soft);
+}
+
+// Ação perigosa secundária (Desativar, Bloquear): tom de alerta em vez do petróleo.
+.mat-mdc-outlined-button.gf-danger:not(:disabled) {
+  background-color: var(--gf-critical-soft);
+  color: var(--gf-on-critical-soft);
+}
+
+.mat-mdc-outlined-button:disabled {
+  background-color: color-mix(in oklch, var(--gf-text) 6%, transparent);
+}
+
+// --- Entradas (Etapa 3, spec 2026-12-04-animacoes) -----------------------------
+// Fichas e painéis sobre o mapa deixam de surgir do nada: entram deslizando 12px da direita (computador) ou
+// 32px de baixo (gaveta do celular). Saída instantânea: abrir e fechar fichas é frequente demais para esperar.
+// Regra pela tag do componente para não editar templates nem os estilos (com orçamento) de cada ficha.
+app-box-sheet,
+app-cable-sheet,
+app-olt-sheet,
+app-customer-sheet,
+app-trace-sheet,
+app-impact-sheet,
+app-map-legend,
+app-map-layer-panel {
+  transition:
+    opacity 200ms var(--gf-ease-out),
+    translate 200ms var(--gf-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 12px 0;
+  }
+
+  @media (max-width: 899.98px) {
+    transition-duration: 260ms;
+    transition-timing-function: var(--gf-ease-drawer);
+
+    @starting-style {
+      translate: 0 32px;
+    }
+  }
+}
+
+// Faixa "Criar …": desce 8px do topo.
+app-create-banner {
+  transition:
+    opacity 180ms var(--gf-ease-out),
+    translate 180ms var(--gf-ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+// Barra superior fina (computador com mouse): cresce em 200ms e o conteúdo acompanha — logo, ícones e
+// botões mudam de tamanho, "Ajuda"/"Mais" e o nome do provedor deslizam para fora, a busca desce e
+// aparece. Espera 80ms para crescer e 250ms para encolher (o mesmo atraso para tudo, para andarem juntos).
+@media (hover: hover) and (min-width: 900px) {
+  app-top-bar .top-bar__brand-text,
+  app-top-bar .top-bar__label {
+    max-width: 200px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  app-top-bar .top-bar__label {
+    display: inline-block;
+    vertical-align: bottom;
+  }
+
+  app-top-bar .top-bar__search .top-bar__search-hint {
+    display: block;
+    opacity: 0;
+  }
+
+  app-top-bar,
+  app-top-bar .top-bar__logo,
+  app-top-bar .top-bar__avatar,
+  app-top-bar .top-bar__text-button,
+  app-top-bar .top-bar__icon-button,
+  app-top-bar mat-icon,
+  app-top-bar .top-bar__brand-text,
+  app-top-bar .top-bar__label,
+  app-top-bar .top-bar__search-field,
+  app-top-bar .top-bar__search-hint {
+    transition-duration: 200ms;
+    transition-timing-function: var(--gf-ease-out);
+    transition-delay: 80ms;
+  }
+
+  app-top-bar { transition-property: height; }
+  app-top-bar .top-bar__logo,
+  app-top-bar .top-bar__avatar { transition-property: width, height, font-size; }
+  app-top-bar .top-bar__text-button,
+  app-top-bar .top-bar__icon-button { transition-property: height, width, padding, min-width; }
+  app-top-bar mat-icon { transition-property: width, height, font-size, margin; }
+  app-top-bar .top-bar__brand-text,
+  app-top-bar .top-bar__label { transition-property: max-width, opacity; }
+  app-top-bar .top-bar__search-field { transition-property: opacity, translate; }
+  // A lupa da barra fina some depressa ao crescer, para não cruzar com o campo.
+  app-top-bar .top-bar__search-hint { transition-property: opacity; transition-duration: 100ms; }
+
+  app-top-bar:not(:hover):not(:has(:focus-visible)):not(.top-bar--expanded),
+  app-top-bar:not(:hover):not(:has(:focus-visible)):not(.top-bar--expanded) * {
+    transition-delay: 250ms;
+  }
+
+  // Com "reduzir movimento" o Material põe `_mat-animation-noopable` nos botões (`transition: none
+  // !important`): sem isto os botões da barra mudariam de tamanho na hora, fora do compasso do resto.
+  app-top-bar .top-bar__text-button._mat-animation-noopable,
+  app-top-bar .top-bar__icon-button._mat-animation-noopable {
+    transition: height 200ms var(--gf-ease-out) 80ms, width 200ms var(--gf-ease-out) 80ms,
+      padding 200ms var(--gf-ease-out) 80ms, min-width 200ms var(--gf-ease-out) 80ms !important;
+  }
+
+  app-top-bar:not(:hover):not(:has(:focus-visible)):not(.top-bar--expanded) ._mat-animation-noopable {
+    transition-delay: 250ms !important;
+  }
+}
+
+// Menus (Ajuda, Mais, conta e os ⋮ das fichas): abrem crescendo a partir do botão que os abriu. O nome da
+// animação é nosso: o Material só acompanha a dele (`_mat-menu-enter`), então o fechamento segue o dele.
+// O Material desliga a dele quando o sistema pede menos movimento; a nossa vale nos dois casos.
+@keyframes gf-menu-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes gf-menu-fade {
+  from { opacity: 0; }
+}
+
+.cdk-overlay-pane .mat-mdc-menu-panel:not(.mat-menu-panel-exit-animation) {
+  transform-origin: top right;
+  animation: gf-menu-in 180ms var(--gf-ease-out);
+}
+
+.cdk-overlay-pane .mat-mdc-menu-panel.mat-menu-after { transform-origin: top left; }
+.cdk-overlay-pane .mat-mdc-menu-panel.mat-menu-above.mat-menu-before { transform-origin: bottom right; }
+.cdk-overlay-pane .mat-mdc-menu-panel.mat-menu-above.mat-menu-after { transform-origin: bottom left; }
+
+// Reduzir movimento: só esmaece, sem deslocamento.
+@media (prefers-reduced-motion: reduce) {
+  .cdk-overlay-pane .mat-mdc-menu-panel:not(.mat-menu-panel-exit-animation) {
+    animation: gf-menu-fade 140ms ease-out;
+  }
+}
+
+// A barra anima igual com "reduzir movimento" (pedido do dono, 2026-12-04): o crescimento é pequeno e vem do
+// próprio usuário. Sem a transição de tamanho, a espera de 250ms também sumia e a barra piscava (encolhia por
+// um quadro) ao abrir um menu, porque a camada do menu tira o hover antes de `top-bar--expanded` chegar.
+
+// Reduzir movimento: só esmaece, sem deslocamento.
+@media (prefers-reduced-motion: reduce) {
+  app-box-sheet,
+  app-cable-sheet,
+  app-olt-sheet,
+  app-customer-sheet,
+  app-trace-sheet,
+  app-impact-sheet,
+  app-map-legend,
+  app-map-layer-panel,
+  app-create-banner {
+    transition: opacity 120ms ease-out;
+  }
+}
+
+// --- Fusões e portas (RI-52, spec 2026-12-04-fusoes-e-portas) -----------------------
+// Pela tag dos componentes, como as entradas acima (orçamento de estilo de cada componente).
+// Linha nova se desenha (550ms), arrasto em "formigas", alvo cresce (220ms), livres pulsam (1,4s),
+// destino ocupado treme (±5px, 360ms), painel e aviso sobem 10px (320ms).
+@keyframes gf-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes gf-ants {
+  to { stroke-dashoffset: -12; }
+}
+
+@keyframes gf-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: var(--gf-pulse, 1.18); }
+}
+
+@keyframes gf-shake {
+  0%, 100% { translate: 0; }
+  20%, 60% { translate: -5px 0; }
+  40%, 80% { translate: 5px 0; }
+}
+
+@keyframes gf-rise {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0; }
+}
+
+app-splice-board {
+  .board__line {
+    transition: opacity 220ms var(--gf-ease-out);
+  }
+
+  .board__line.is-fresh {
+    stroke-dasharray: 1;
+    animation: gf-draw 550ms var(--gf-ease-out) both;
+  }
+
+  .board__line.is-dim,
+  .board__under.is-dim {
+    opacity: 0.2;
+  }
+
+  .board__line.ants {
+    stroke-dasharray: 6 6;
+    animation: gf-ants 600ms linear infinite;
+  }
+
+  .board__ball {
+    transition: scale 220ms var(--gf-ease-out);
+  }
+
+  .is-hover .board__ball {
+    scale: 1.35;
+  }
+
+  .is-seeking .board__ball {
+    animation: gf-pulse 1.4s var(--gf-ease-out) infinite;
+  }
+
+  .is-shake {
+    animation: gf-shake 360ms var(--gf-ease-out);
+  }
+}
+
+app-port-board {
+  .ports__port {
+    transition: scale 220ms var(--gf-ease-out);
+  }
+
+  .ports__port.is-hover {
+    scale: 1.03;
+  }
+
+  .ports__port.is-seeking {
+    animation: gf-pulse 1.4s var(--gf-ease-out) infinite;
+  }
+
+  .ports__port.is-shake {
+    animation: gf-shake 360ms var(--gf-ease-out);
+  }
+
+  .ports__port.is-fresh {
+    animation: gf-rise 320ms var(--gf-ease-out);
+  }
+}
+
+app-board-panel .panel,
+app-undo-toast .toast {
+  animation: gf-rise 320ms var(--gf-ease-out);
+}
+
+// O pulso das portas é menor (a porta é larga).
+app-port-board .ports__port.is-seeking {
+  --gf-pulse: 1.03;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-splice-board *,
+  app-port-board *,
+  app-board-panel .panel,
+  app-undo-toast .toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+// --- Superfícies do navegador ---------------------------------------------------
+::selection {
+  background: var(--gf-brand-6);
+  color: var(--gf-brand-1);
+}
+
+input,
+textarea {
+  caret-color: var(--gf-accent);
+}
+
+html {
+  scrollbar-color: color-mix(in oklch, var(--gf-text-2) 45%, transparent) transparent;
+  scrollbar-width: thin;
 }
 
 // --- Marcadores de PIN (HTML gerado pelo Leaflet) ---------------------------

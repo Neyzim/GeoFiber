@@ -1,0 +1,40 @@
+.people__search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-panel);
+  background: var(--gf-surface);
+  color: var(--gf-text-2);
+
+  &:focus-within {
+    border-color: var(--mat-sys-primary);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--gf-text);
+    font: var(--mat-sys-body-large);
+  }
+}
+
+.people__tenants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  font: var(--mat-sys-body-small);
+  color: var(--gf-text);
+}
+
+.people__tenant--inactive {
+  color: var(--gf-text-2);
+}

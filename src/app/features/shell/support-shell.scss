@@ -1,0 +1,48 @@
+:host {
+  display: block;
+  min-height: 100dvh;
+  background: var(--gf-surface-2);
+  color: var(--gf-text);
+  font-family: var(--gf-font-ui);
+}
+
+// A barra do mapa flutua; aqui ela fica no topo da página, opaca (RI-50).
+.support-shell__bar {
+  position: sticky;
+  top: 0;
+  background: var(--gf-chrome-bg-solid);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.support-shell__map {
+  --mat-button-text-label-text-color: var(--gf-text);
+  --mat-button-text-horizontal-padding: 10px;
+  flex: none;
+}
+
+// Coluna única das telas de apoio: a tela da rota fica dentro dela.
+.support-shell__content {
+  display: block;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 899.98px) {
+  :host {
+    --gf-topbar-height: 56px;
+  }
+
+  // No celular sobra pouco espaço: "Mapa" no lugar de "Voltar ao mapa".
+  .support-shell__map-long {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .support-shell__map-short {
+    display: none;
+  }
+}

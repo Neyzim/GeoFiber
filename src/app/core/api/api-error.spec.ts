@@ -10,7 +10,7 @@ describe('parseApiError', () => {
     const result = parseApiError(httpError(0, null));
     expect(result.status).toBe(0);
     expect(result.message).toBe(
-      'Não foi possível conectar ao servidor do GeoFiber. Verifique se o backend está rodando.',
+      'Não foi possível conectar ao servidor do Geo Fiber. Verifique se o backend está rodando.',
     );
   });
 
@@ -32,6 +32,28 @@ describe('parseApiError', () => {
     expect(parseApiError(httpError(429, null)).message).toBe(
       'Muitas tentativas. Espere alguns minutos e tente de novo.',
     );
+  });
+
+  it('keeps the provider and team phrases the backend sends in Portuguese', () => {
+    for (const [status, detail] of [
+      [403, 'Seu usuário não está em nenhum provedor ativo.'],
+      [409, 'Você não pode mudar o próprio papel.'],
+      [409, 'Este usuário já está neste provedor.'],
+      [409, 'Na demonstração só dá para cadastrar e-mails novos.'],
+      [409, 'Este e-mail é de uma conta de demonstração. Use outro e-mail.'],
+      [409, 'Este usuário também trabalha para outro provedor; só ele pode trocar a própria senha.'],
+    ] as const) {
+      expect(parseApiError(httpError(status, { status, detail })).message).toBe(detail);
+    }
+  });
+
+  it('keeps the demo limit phrases (429 and 503)', () => {
+    for (const [status, detail] of [
+      [429, 'Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo.'],
+      [503, 'A demonstração está cheia agora. Tente de novo mais tarde.'],
+    ] as const) {
+      expect(parseApiError(httpError(status, { status, detail })).message).toBe(detail);
+    }
   });
 
   it('translates a detail with a number', () => {
@@ -66,6 +88,13 @@ describe('parseApiError', () => {
   it('translates the fiber end', () => {
     const result = parseApiError(httpError(409, { detail: 'Fiber end B is not available' }));
     expect(result.message).toContain('ponta B');
+  });
+
+  it('translates the connectorized splitter output rule', () => {
+    const result = parseApiError(httpError(409, { detail: 'Connectorized splitter outputs do not take fibers' }));
+    expect(result.message).toBe(
+      'Este splitter é conectorizado: cada saída já é uma porta de atendimento e não recebe fibra.',
+    );
   });
 
   it('translates a broken fiber', () => {

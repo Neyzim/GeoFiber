@@ -45,10 +45,20 @@ Convenção: **RI** = regra de interface.
   splitters) com o destino de cada fibra em frase curta; tocar numa fibra abre a gaveta com o
   desenho daquela ligação; emenda por dois toques, com a bandeja escolhida ou criada sozinha.
   Substituiu a tela de bandejas ([design antigo](superpowers/specs/2026-11-20-tela-de-fusoes-design.md)).
-  Etapa 2 (desenho clássico no computador) ainda não feita.
+  Etapa 2 feita como **Fusões e portas por arrastar** (RI-52, 2026-12-04;
+  [design](superpowers/specs/2026-12-04-fusoes-e-portas-design.md),
+  [plano](superpowers/plans/2026-12-04-fusoes-e-portas.md)): duas colunas com arrastar e soltar,
+  aba Portas da CTO com clientes aguardando e Desfazer em toda mudança.
 - **Gerenciar usuários** (`/usuarios`, só administrador; [design](superpowers/specs/2026-11-21-gerenciar-usuarios-design.md),
   [plano](superpowers/plans/2026-11-21-gerenciar-usuarios.md); segurança etapa 2): lista de contas,
   desativar quem saiu, reativar, trocar senha esquecida e cadastrar (RI-39).
+- **Vários provedores** ([design](superpowers/specs/2026-11-24-varios-provedores-design.md),
+  [plano](superpowers/plans/2026-11-24-varios-provedores-front.md); backend RT-16/RT-17): cada provedor
+  tem a própria rede e equipe; uma pessoa pode estar em vários e troca pelo menu da conta. `/plataforma`
+  para o dono da plataforma (RI-44).
+- **Demonstração** ([plano](superpowers/plans/2026-12-03-demonstracao.md); backend `GET /demo`,
+  `POST /demo/sessions`): "Experimentar sem cadastro" em `/entrar` abre uma rede de exemplo só do
+  visitante, com faixa de aviso no mapa (RI-45).
 - **Importação de KMZ/KML** (`/importar`; [design](superpowers/specs/2026-11-20-importar-kmz-design.md),
   [plano](superpowers/plans/2026-11-20-importar-kmz.md)): lê o arquivo no navegador, agrupa os itens
   (pontos por pasta e ícone; linhas por pasta, cor e espessura), a pessoa decide o tipo de cada
@@ -71,9 +81,10 @@ Convenção: **RI** = regra de interface.
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `core/auth/auth-api.ts` | `POST /auth/login`, `/auth/refresh`, `/auth/logout` (refresh e logout sem corpo). |
-| `core/auth/auth-session.ts` | Sessão: `status` (`checking`/`offline`/`signedIn`/`signedOut`), token só em memória, papel lido do JWT, `start()` (refresh ao abrir, uma vez), `login`, `refresh()` único em andamento, renovação em `expiresIn − 60` s (mín. 10 s; sem conexão, de novo em 30 s), `logout()` (limpa mesmo com erro) e `expire()` (login com `?expirou=1&voltar=`). |
-| `core/auth/auth.interceptor.ts` | Só na API: `withCredentials` sempre; Bearer fora de `/auth/*`; 401 → espera o refresh da sessão e repete uma vez; repetição com 401 → `expire()`; refresh sem conexão → o erro de conexão segue para quem chamou. |
+| `core/auth/auth-api.ts` | `POST /auth/login`, `/auth/refresh`, `/auth/logout` (refresh e logout sem corpo), `GET /auth/me`, `POST /auth/switch-tenant`, `GET /demo` (`demoStatus()`) e `POST /demo/sessions` (`startDemo()`, sem corpo; resposta igual à do login). |
+| `core/auth/demo-time.ts` | `demoRemainingText(expiresAt, now)`: "os dados somem em N h" (horas inteiras para cima; "menos de 1 h"). |
+| `core/auth/auth-session.ts` | Sessão: `status` (`checking`/`offline`/`signedIn`/`signedOut`), token só em memória, papel lido do JWT, `start()` (refresh ao abrir, uma vez), `login`, `refresh()` único em andamento, renovação em `expiresIn − 60` s (mín. 10 s; sem conexão, de novo em 30 s), `logout()` (limpa mesmo com erro), `expire()` (login com `?expirou=1&voltar=`; em demonstração, `/entrar?demo=fim`), `startDemo()` (abre a demonstração, guarda o token e recarrega em `/`; erro já interpretado como `ApiError`) e `isDemo`. |
+| `core/auth/auth.interceptor.ts` | Só na API: `withCredentials` sempre; Bearer em tudo, menos `/auth/login`, `/auth/refresh` e `/auth/logout` (`/auth/me` e `/auth/switch-tenant` precisam dele); 401 → espera o refresh da sessão e repete uma vez; repetição com 401 → `expire()`; refresh sem conexão → o erro de conexão segue para quem chamou. |
 | `core/auth/auth-guards.ts` | `authGuard` (todas as telas da rede), `guestGuard` (`/entrar`), `adminGuard` (`/usuarios`; quem não é administrador vai ao mapa; vem depois do `authGuard`) e `safeReturnUrl` (só caminho interno). |
 | `core/auth/jwt.ts`, `roles.ts` | `readTokenClaims` (id e papel, nunca lança) e `roleText` ("Administrador", "Técnico"). |
 | `core/api/resources/user-api.ts` | `GET /users` (lista por nome), `POST /users` (cadastro), `PATCH /users/{id}/active` (`{active}`) e `PUT /users/{id}/password` (`{password}`), só administrador. |
@@ -82,8 +93,9 @@ Convenção: **RI** = regra de interface.
 | `shared/users/password-dialog.ts` | Diálogo "Trocar senha de <nome>": senha nova (≥ 10, mostrar/ocultar); 400 no campo; sucesso "Senha de <nome> trocada. Passe a nova senha para ela." Na própria conta avisa antes, mostra "Sua senha foi trocada. Entre de novo com a senha nova." e sai (o backend encerra as sessões). |
 | `features/users/users-store.ts` | Lista da página: `load()`, `setActive(user, active)` (uma troca por vez em `busyId`; sucesso avisa "Conta de <nome> desativada/reativada." e recarrega; erro só avisa). |
 | `features/users/users-page.ts` | Página `/usuarios`: lista (nome, e-mail, papel · situação), "(você)" na própria linha, Trocar senha, Desativar (com confirmação) / Reativar, Cadastrar. |
-| `shared/map/map-toolbar` | Botão "Conta" no pé da barra: papel e "Sair". |
-| `features/network-map/network-sidebar` | Painel lateral: Modelos de rede, Importar KMZ/KML (quem edita) e Usuários (só administrador, abre `/usuarios`). |
+| `shared/shell/top-bar` | `app-top-bar`: barra superior translúcida sobre o mapa (RI-46) — marca e provedor, busca projetada (`topBarSearch`), Ajuda, Mais (Modelos, Importar com `canEdit`, Usuários para administrador, Provedores para o dono da plataforma), tema e Conta (nome, provedor · papel, trocar de provedor, Sair). |
+| `shared/shell/global-search` | `app-global-search`: busca por nome com `mat-autocomplete`, grupos Clientes/Caixas/OLTs/Cabos, "/" foca (menos dentro de outro campo), emite `picked: SearchHit`. |
+| `core/network/global-search.ts` | `searchNetwork(term, elements, cables, limit = 5)` e `searchKey` (sem acento, caixa e pontuação: "cto 12" acha "CTO-12"); mínimo de 2 caracteres. |
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -187,7 +199,7 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 | Arquivo | Responsabilidade |
 |---|---|
 | `core/network/box-interior.ts` | Nome da fibra para leigos, fibras com ponta livre, pontas padrão, splitters (razões, saídas a partir de 1), origem do sinal da porta e o resumo da caixa. |
-| `box-sheet-store.ts` | Estado da caixa aberta (ficha e tela de fusões): `GET /boxes/{id}/overview` + fibras de cada cabo; escritas de bandeja, fusão, conector, splitter e porta (sempre recarrega, sem apagar a tela). `spliceFibers(choice, sides, done)` cria a bandeja quando preciso e a fusão sem posição; devolve o id ou o erro traduzido para a gaveta. |
+| `box-sheet-store.ts` | Estado da caixa aberta (ficha e tela de fusões): `GET /boxes/{id}/overview` + fibras de cada cabo; escritas de bandeja, fusão, conector, splitter e porta (sempre recarrega, sem apagar a tela). Escritas do diagrama sem snackbar, com `done(erro, resultado)`: `spliceFibersQuiet` (cria a bandeja quando preciso e a fusão sem posição; devolve a emenda), `removeSplice`, `restoreSplice` (mesma bandeja, posição e perda; recria a bandeja de 12 se sumiu), `setSplitterPortFiber`, `assignCustomer` (`PUT /customers/{id}` pelo `NetworkMapRepository`). `addSplitter(ratio, balanced, connectorized)`. |
 | `fiber-link-dialog.ts` | Diálogo único para escolher fibras (conector, splitter, porta); pontas A/B no modo avançado. |
 | `box-sheet.ts` | Painel à direita do mapa; seções conforme o tipo (CTO: splitters e portas; CEO/DIO: fusões, conectores e splitters). Fusões: só o resumo e "Ver fusões" (também no Resumo). |
 
@@ -195,10 +207,18 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `box-splices-page.ts` | Página da rota `caixas/:boxId/fusoes` (provê o `BoxSheetStore`): cabeçalho com voltar, seleção (fibra, splitter ou emenda, pelo id), modo escolher com aviso e Cancelar, fibras bloqueadas (`fiberPick`), confirmação com `spliceFibers`, rodapé das bandejas (Excluir só na vazia), caixa sem cabos e erro com "Tentar novamente"/"Voltar ao mapa". Gaveta à direita ≥ 900px; embaixo até 60dvh no celular. |
-| `fiber-list.ts` | Abas por cabo ("CABO-01 · chega aqui") e "Splitters"; tubos recolhíveis com "1/12 em uso" (só com mais de um tubo); cada fibra com bolinha, número, cor e destino; bloqueadas desabilitadas com o motivo; cabo sem fibras com "Abrir ficha do cabo". |
-| `fiber-drawer.ts` | Gaveta: desenho da ligação (`app-diagram-line`) e a frase por destino (livre, passa direto, conector, porta, splitter, rompida, outra caixa); emenda via `app-splice-detail`; grade de saídas do splitter; "Emendar", "Ver o caminho", confirmação "Nova emenda" com a frase da bandeja e erro no próprio painel. |
-| `splice-detail.ts` | Consulta: posição, de onde chega, para onde sai, perda; "Ver cabo no mapa", "Ver o caminho" e "Excluir emenda". |
+| `box-splices-page.ts` | Página da rota `caixas/:boxId/fusoes` (provê o `BoxSheetStore`), RI-52: abas Fusões \| Portas (só CTO; padrão Portas; `?aba=`), progresso ("N de M fibras emendadas" / "N de M portas ocupadas"), toque e arrasto viram emenda (`spliceSides` + `trayForNewSplice` + `spliceFibersQuiet`) ou ligação de splitter (`setSplitterPortFiber`), cliente arrastado até a porta (`DragTracker` próprio, acerto por `portAt`), aviso com Desfazer, tremor no destino ocupado, rodapé das bandejas, caixa sem cabos e erro. Trocar de caixa volta às colunas padrão. Por link direto na CTO, pede `NetworkMapRepository.load()`. |
+| `splice-board.ts` | Quadro de fusões: seletores nativos de cabo/splitter e tubo, duas colunas com pontos ABNT (24px em alvo 48×34, linhas a cada 34px, `touch-action: none` só nos pontos), SVG com as curvas das ligações visíveis, linha fantasma (`ants`), alvo `is-hover`, livres `is-seeking`, ocupados `is-blocked`, `is-fresh`/`is-dim`/`is-shake`; rolagem automática perto das bordas. Emite `rowTap`, `dropOn` e `dragMiss`. |
+| `port-board.ts` | Portas da CTO: leque do splitter conectorizado (cheio na cor da entrada quando ocupada, tracejado quando livre), portas diretas com a bolinha da fibra, aviso e "+ Splitter" sem splitter; `portAt(x, y)`. |
+| `waiting-list.ts` | "Aguardando instalação": iniciais, nome, endereço e alça; `pick` no `pointerdown`, `tapItem` no toque. |
+| `board-help.ts` | "?" no canto superior direito: a dica de uso (e a legenda 1–12 na aba Fusões) abre com o mouse por cima ou o foco pelo teclado; no toque, abre e fecha. |
+| `board-panel.ts` | Painel de baixo (celular) / coluna de 360px (computador), só com algo escolhido: escolhido com Cancelar, emenda (fibras, perda, lugar, Desfazer fusão, Rastrear sinal, Concluir), porta (cliente, Liberar, Abrir ficha). |
+| `undo-toast.ts` | Aviso com Desfazer por 2,8s (`UNDO_MS`), `role="status"` e `aria-live="polite"`. |
+| `shared/network/splitter-dialog.ts` | "+ Splitter": só a divisão (padrão 1:8); a página cria conectorizado e balanceado. |
+| `core/network/splice-columns.ts` | Opções das colunas (cabos chega → passa → sai, depois splitters; conectorizado só com a entrada), linhas (`BoardRow`: livre, ligada com `linkedKey`/`spliceId`, ocupada com o motivo de `fiberPick`; `awayText` quando a outra ponta não está visível), colunas iniciais. |
+| `core/network/splice-geometry.ts` | `rowY`, `curve`, `hitRow`, `autoScrollStep`, `fanPaths`. |
+| `core/network/port-board.ts` | `isConnectorized` (`connectorized` do backend; se faltar: alguma saída com porta), `ctoPortGroups`, `waitingCustomers` (ACTIVE, sem porta, CTO mais próxima é esta, até 500m). |
+| `shared/common/drag-tracker.ts` | Toque × arrasto (6px), sem Angular. |
 | `core/services/map-return.ts` | Recado em memória para o mapa: selecionar (e centralizar) a caixa ou o cabo quando a rede carregar. |
 
 ### 2.4.2 Importação de rede (`core/import`, `features/network-import`)
@@ -363,7 +383,7 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   o formulário já como "Ativo" para escolher a porta. Mudança rápida reenvia todos os dados atuais.
 - **RI-23 Histórico.** Mais recente primeiro; recarrega sozinho quando a situação, a porta ou a CTO
   do cliente mudam. Excluir o cadastro é só para erro de cadastro (o texto orienta a cancelar).
-- **RI-24 Ajuda contextual.** Os botões "O que estou vendo?" e "Glossário" ficam sempre no mapa, no canto inferior esquerdo (a escala do mapa fica à direita). A
+- **RI-24 Ajuda contextual.** "O que estou vendo?" e "Glossário" ficam no menu **Ajuda** da barra superior (dentro de "Mais" no celular; RI-46). *(Antes: botões no canto inferior esquerdo.)* A
   frase conta OLTs, DIOs, CEOs, CTOs e clientes visíveis e os cabos, com singular/plural, e avisa
   quantos pontos e cabos estão escondidos por filtros, busca ou camadas ocultas.
 - **RI-25 Linguagem.** Nenhum código do backend aparece na tela (papéis, razões, situações e pontas
@@ -386,14 +406,17 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
 - **RI-31 Foco no mapa.** Com um elemento ou cabo selecionado, os outros marcadores ficam a 45% e
   os outros cabos a 35% (selecionados e destacados ficam normais). O tema não troca a camada base:
   só há ruas (OpenStreetMap) e satélite (Esri); camada salva que não existe mais volta para ruas.
-- **RI-32 Diagrama de fusões.** Endereço próprio `/caixas/:boxId/fusoes` ("Ver fusões" na ficha da
+  As duas camadas vão até o zoom máximo do mapa (20); acima do último zoom com tiles reais
+  (`maxNativeZoom`: ruas 19, satélite 17) o Leaflet amplia o último tile, para o fundo não sumir
+  nem mostrar "Map data not yet available".
+- **RI-32 Diagrama de fusões.** *(Lista e gaveta substituídas pela RI-52 em 2026-12-04; endereço, voltar, rodapé das bandejas e `canEdit` continuam.)* Endereço próprio `/caixas/:boxId/fusoes` ("Ver fusões" na ficha da
   caixa, também em CTO sem bandeja). Uma aba por cabo, na ordem chega → passa → sai, e "Splitters"
   se houver; abre no primeiro cabo que chega. Cada fibra mostra o destino em frase curta, sem código
   do backend. Tocar numa fibra ou splitter abre a gaveta com o desenho só daquela ligação. O rodapé
   lista as bandejas ("Bandeja 1 · 3/12"); Excluir só na vazia. Caixa sem cabos: frase e "Voltar ao
   mapa". Voltar leva ao mapa com a caixa selecionada na mesma posição/zoom; se a caixa não estava
   selecionada (link direto), o mapa centraliza nela. Sem `canEdit`: sem Emendar e sem exclusões.
-- **RI-33 Emendar por dois toques.** "Emendar" na gaveta de uma fibra livre (ou que passa) entra no
+- **RI-33 Emendar por dois toques.** *(Substituída pela RI-52: o toque na origem e no destino continua, sem a confirmação "Nova emenda".)* "Emendar" na gaveta de uma fibra livre (ou que passa) entra no
   modo escolher: aviso fixo "Escolha a fibra que vai emendar com …" com Cancelar, a lista abre no
   cabo do outro lado e as fibras em uso ficam desabilitadas com o motivo (`fiberPick`). Escolhida a
   segunda, a gaveta mostra "Nova emenda", o desenho e onde ela vai ("Vai para a bandeja N, na
@@ -403,15 +426,16 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   da fusão, que vai sem posição (o backend usa a próxima livre). Erro aparece na gaveta e mantém a
   escolha; sucesso mostra a emenda nova na gaveta e a tela recarrega sem sumir.
 - **RI-34 Espaço do mapa.** A barra de ferramentas é uma coluna fina de 40px sobre o mapa (botões
-  de 34px, ícones de 20px, dicas à direita). O painel lateral expandido tem 232px (até 64% da
-  largura em telas < 820px) e recolhido 56px (48px no celular). A escolha do tipo (elemento ou
+  de 34px, ícones de 20px, dicas à direita), logo abaixo da barra superior e sem o botão de conta;
+  desde a RI-49 ela tem só as 5 ferramentas de edição. O
+  painel lateral saiu (RI-46): o mapa ocupa a tela inteira. A escolha do tipo (elemento ou
   função do cabo) é um popup de 216px ao lado da barra, em grade de 2 colunas com rolagem própria.
-- **RI-40 Mapa no celular e excluir pela ficha.** (a) O painel lateral começa sempre recolhido; recolhido
+- **RI-40 Mapa no celular e excluir pela ficha.** (a) *(Substituído pela RI-46: o painel lateral saiu.)* O painel lateral começa sempre recolhido; recolhido
   ele mostra também os ícones de Importar (com `canEdit`) e Usuários (administrador). (b) Fichas da
   caixa, da OLT e do cabo têm "Mais ações" (⋮, só com `canEdit`) → "Excluir", com a mesma confirmação
   da Legenda. (c) O balão do elemento e do cabo tem o botão "Toque aqui para editar"
   (`data-popup-action="edit"`, `popupEdit`); tocar de novo no item também edita. (d) Abaixo de 900px:
-  com qualquer ficha aberta, "O que estou vendo?" e "Glossário" somem; a ficha abre com 35% da
+  com qualquer ficha aberta, "O que estou vendo?" e "Glossário" somem *(obsoleto: a ajuda foi para a barra superior, RI-46)*; a ficha abre com 35% da
   altura, a alça leva livremente até 90% e soltar abaixo de 20% fecha a ficha (tira a seleção); ao focar um item,
   o mapa o centraliza na parte visível acima da gaveta. (e) Ao escolher o tipo (elemento ou função do
   cabo), a escolha fecha e aparece a faixa "Criar CTO" / "Criar cabo de distribuição" no topo; tocar
@@ -467,7 +491,7 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   caminho interno). Erros 401/403 usam o texto em português do backend; 403 de dono ("Só o criador
   pode alterar este elemento.") vira aviso e o formulário continua aberto. Editar e excluir aparecem
   para todos que entraram (`canEdit` segue `true`): o backend decide o dono. Papéis na tela como
-  "Administrador" e "Técnico"; só o administrador vê "Usuários" no painel lateral. Login bloqueado
+  "Administrador" e "Técnico"; só o administrador vê "Usuários" no menu "Mais" da barra superior (RI-46). Login bloqueado
   pelo backend (`429`, 5 erros em 15 min) mostra "Muitas tentativas de entrar. Espere 15 minutos e
   tente de novo."; sem `detail`, "Muitas tentativas. Espere alguns minutos e tente de novo.".
 - **RI-42 Publicação segura.** Todo texto que entra em HTML do Leaflet (balões, dicas, ícones)
@@ -475,10 +499,58 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   do rastreio) usam `plainPopup`. Nomes vêm de quem cadastra ou de um KMZ importado: nunca vão crus
   para `innerHTML`. O build de produção usa `environment.prod.ts` (`/api/v1` no mesmo endereço) e
   não gera source maps.
-- **RI-43 Painel lateral no celular.** Abaixo de 900px o painel lateral não ocupa largura do mapa:
+- **RI-43 Painel lateral no celular.** *(Substituída pela RI-46: o painel lateral saiu; no celular a
+  barra superior tem 56px e o menu "Mais" faz o papel do ☰.)* Texto original: Abaixo de 900px o painel lateral não ocupa largura do mapa:
   recolhido, é só o botão ☰ (`menu`) flutuando no canto de cima à esquerda, e a barra de ferramentas
   do mapa desce para baixo dele. Aberto, fica por cima do mapa (até 260px / 82% da tela) com um fundo
   escurecido, e tocar no fundo recolhe. No computador, nada muda: coluna de ícones de 56px.
+- **RI-44 Vários provedores.** O token traz o provedor (`tid`), o papel nele (`role`) e o dono da
+  plataforma (`pa`); `readTokenClaims` os lê só para a tela. Ao entrar (login ou recuperar a sessão)
+  a `AuthSession` busca `GET /auth/me` uma vez (renovar o token não busca de novo); se falhar, entra
+  assim mesmo, sem nome. O menu da conta mostra o nome, "Provedor · Papel" e, com mais de um provedor,
+  "Trocar de provedor" com os outros. Trocar chama `POST /auth/switch-tenant` e recarrega o app do
+  zero (`AppReload.to('/')`, `location.assign`): nenhum store, cache ou mapa do provedor anterior
+  sobrevive; com erro, fica onde está e mostra a mensagem. Sem tela de escolha no login (o backend
+  entra no último provedor usado). Guardas: `tenantGuard` nas telas da rede (o dono da plataforma sem
+  provedor vai para `/plataforma`); `platformGuard` em `/plataforma`; `adminGuard` usa o papel **no
+  provedor**. `/usuarios` lista os membros do provedor; cadastrar e-mail que já tinha conta avisa
+  "Usuário já existia e foi adicionado a este provedor."; "Tornar administrador"/"Tornar técnico" nas
+  linhas ativas que não são a própria (sem confirmação; reversível). `/plataforma`: lista com
+  "N membros · M elementos", "Demonstração" e "Desativado"; "Novo provedor" (nome + primeiro
+  administrador: nome, e-mail, senha inicial ≥ 10); "Equipe" por linha; "Renomear" (só o nome);
+  "Desativar" pede confirmação, "Reativar" não; "Pessoas" no topo. Fora de um provedor a página não tem
+  "Voltar ao mapa", e sim "Sair". **Equipe** (`/plataforma/provedores/:tenantId`, `TenantTeamPage`): a
+  própria `UsersPage` com título "Equipe de <nome>" (só "Equipe" se o nome não carregar), volta a
+  `/plataforma` e a `MembersApi` da plataforma (`TenantMembersApi`, `/platform/tenants/{id}/members`);
+  desativar = remover a pessoa deste provedor. A `UsersPage` recebe `title`, `description`, `backLink`,
+  `backLabel` e abre os diálogos com o próprio `injector`, para que `UsersStore`, `UserFormDialogComponent`
+  e `PasswordDialogComponent` usem a `MembersApi`/`PasswordResetApi` de quem a mostra (padrão: `/users`).
+  **Pessoas** (`/plataforma/pessoas`, `PeoplePage`, `PeopleStore`): todas as contas por nome, com "(você)",
+  "Dono da plataforma", "Ativa"/"Bloqueada" e os provedores ("Fibra Norte · Técnico · desativado",
+  "· Demonstração"; "Sem provedor"); busca na tela por nome ou e-mail sem maiúsculas/acentos; "Bloquear"
+  (confirma; não aparece na própria linha) tira o acesso a todos os provedores; "Desbloquear" sem
+  confirmação; "Trocar senha" de qualquer conta (`/platform/users/{id}/password`).
+  Entrada "Provedores" no menu "Mais" da barra superior só para o dono da plataforma (RI-46). As frases novas do backend em
+  português passam direto (`BACKEND_PT_DETAILS`).
+- **RI-45 Demonstração.** `GET /demo` (público, `AuthApi.demoStatus()`) diz se a demonstração está
+  ligada; em `/entrar` o botão "Experimentar sem cadastro" só aparece quando `enabled` é verdadeiro (erro
+  na consulta = sem botão). Ao tocar, `AuthSession.startDemo()` chama `POST /demo/sessions`, guarda o
+  token em memória e recarrega o app em `/` (`AppReload.to('/')`, como na troca de provedor); durante o
+  pedido o botão mostra "Preparando a demonstração…" e fica desligado. `AuthSession.isDemo` é verdadeiro
+  quando o provedor atual é do tipo demonstração. `app-demo-banner` (`shared/demo/`) mostra no topo do
+  **mapa** "Demonstração · os dados somem em N h" (`demoRemainingText`, atualizada a cada minuto) e
+  "Começar de novo": confirma ("Os dados desta demonstração serão perdidos.") e cria outro sandbox; o
+  pedido leva o Bearer do visitante e o backend apaga o sandbox antigo depois que o novo abre. Erro ao
+  começar de novo: `startDemo()` já entrega o `ApiError`, então a faixa mostra `error.message` com
+  `notifications.error` (não `apiError`, que trataria o erro de novo como "Erro inesperado"). A faixa usa o mesmo lugar e estilo da faixa "Criar …", some enquanto ela está
+  aberta e quebra em duas linhas em tela estreita; não fica no shell do app porque as páginas usam
+  `100dvh`. Sessão de demonstração que cai (401 sem refresh) vai para `/entrar?demo=fim`, com o aviso
+  "A demonstração terminou. Comece outra." (as outras sessões seguem para `?expirou=1`). Mensagens: 429
+  "Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo."; 503 "A demonstração
+  está cheia agora. Tente de novo mais tarde."; cadastrar usuário no sandbox: "Na demonstração só dá para
+  cadastrar e-mails novos."; cadastrar num provedor de verdade um e-mail que só existe em demonstrações:
+  "Este e-mail é de uma conta de demonstração. Use outro e-mail." (as duas na lista `BACKEND_PT_DETAILS`). Limites e limpeza são do backend (24 h, 5 por endereço por hora, 50 ativas,
+  limpeza de hora em hora).
 
 - **RI-39 Gerenciar usuários.** `/usuarios` só abre para administrador (`authGuard` e depois
   `adminGuard`; técnico vai ao mapa, sem sessão vai a `/entrar?voltar=%2Fusuarios`). A lista vem de
@@ -490,6 +562,135 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   linhas e encerra as sessões da pessoa no backend; na própria conta o administrador sai em seguida
   e entra com a senha nova. Só a recarga mais recente da lista vale. "Cadastrar" recarrega a lista quando alguém foi
   criado.
+
+- **RI-46 Interface principal.** (design `docs/superpowers/specs/2026-12-03-interface-principal-design.md`)
+  (a) **Barra superior** `app-top-bar` translúcida sobre o mapa em tela cheia: 64px (56px abaixo de
+  900px). Com mouse e ≥ 900px (`hover: hover`) fica **fina, 28px**: uma linha só com ícones (logo, lupa no
+  lugar da busca, ajuda, menu, tema, conta; sem textos; a busca fica invisível, mas focável pelo "/") e cresce para `--gf-topbar-expanded` (64px) com o mouse em cima (espera 80ms
+  para crescer e 250ms para encolher), com foco de teclado (`:focus-visible`, inclusive a busca) ou
+  com um menu dela aberto (classe `top-bar--expanded`); cresce por cima do mapa, sem empurrar fichas e
+  ferramentas, que se alinham à altura fina. Sem animação com `prefers-reduced-motion`. Fundo `--gf-chrome-bg` com `backdrop-filter: --gf-chrome-blur`; sem suporte ou com
+  `prefers-reduced-transparency`, `--gf-chrome-bg-solid`. Busca, menus, fichas e botões são opacos.
+  Esquerda: logo e nome do provedor; centro: busca; direita: **Ajuda** (O que estou vendo?, Glossário),
+  **Mais** (Modelos de rede; Importar KMZ/KML com `canEdit`; Usuários para administrador; Provedores para
+  o dono da plataforma), tema e conta. No celular, Ajuda e tema ficam dentro de "Mais". Os botões de
+  ajuda do canto inferior esquerdo saíram. Faixas, ferramentas e fichas começam em
+  `--gf-topbar-height + 12px`.
+  (b) **Busca global** (`searchNetwork`): pelo nome, sem acento, caixa ou pontuação; a partir de 2
+  caracteres; grupos Clientes, Caixas, OLTs, Cabos (vazios somem); começa-com antes de contém; até 5 por
+  grupo. Escolher sai da criação (`setTool('select')`), centraliza e abre a ficha; se o item sumiu:
+  "Esse item não está mais no mapa." Durante "Escolher no mapa", um elemento escolhido entra na lista e
+  um cabo mostra "Salve ou cancele a lista antes de abrir outro cabo." (`search-pick.ts`). Ao escolher,
+  o campo perde o foco (fecha o teclado do celular); no celular, o campo em foco cobre a barra. Não filtra o mapa; a busca da legenda virou **"Filtrar a lista"**.
+  Tecla "/" foca a busca, menos quando já se digita noutro campo.
+  (c) **Fileira de ações** (`.sheet__quick-actions`) entre a linha Unifilar e as abas, com ícone e texto,
+  quebrando linha (nunca rola na horizontal): caixa **Ver clientes afetados** · **Ver fusões** ·
+  **Rastrear sinal**; cabo e OLT **Ver clientes afetados**; cliente com caixa e não cancelado **Ver
+  clientes afetados nesta caixa** (`impactBox` → impacto da caixa) · **Ver a CTO**. O cabeçalho das
+  fichas ficou com Editar, ⋮ e Fechar.
+  (d) **Rótulos:** no rastreio, "Voltar ao passo anterior" (com saída aberta) ou "Voltar à ficha"; ao
+  cancelar contrato, o botão que desiste diz "Manter contrato".
+  (e) **Barra de situação:** sempre "Elementos" e "Cabos"; cursor, centro, zoom, ferramenta e CRS só
+  com **Detalhes técnicos** (no celular o botão não aparece).
+  (f) **Tokens:** `--gf-chrome-*`, `--gf-topbar-height`, escala `--gf-brand-1…7` (por ora o verde atual;
+  a Etapa 2 troca pelo Petróleo) e `--gf-unifilar-*` congelados (linha do topo das fichas, diagrama por
+  emenda, bolinhas ABNT) — a troca de paleta não mexe no Unifilar.
+  Backend pronto (2026-12-04): `cables` (cabos entre o alvo e os clientes, com traçado) e
+  `GET /impact/olt-ports/{id}` (`OLT_PORT`); o front ainda não usa (botão na porta da OLT e traçado).
+
+- **RI-47 Identidade visual Petróleo.** (design `docs/superpowers/specs/2026-12-04-identidade-visual-petroleo-design.md`)
+  (a) Escala `--gf-brand-1…7` com os 7 tons do Petróleo; `--gf-accent` = `brand-3` (claro) / `brand-5`
+  (escuro), `--gf-on-accent`, `--gf-accent-soft`, `--gf-on-accent-soft` apontam para a escala; o tema
+  Material usa `mat.$cyan-palette`. `--gf-status-*`, `--gf-fiber-*` e `--gf-unifilar-*` não mudam.
+  (b) Botões: cantos de 8px; `mat-flat-button` = principal (peso 600); `mat-stroked-button` = secundário
+  tonal (fundo `--gf-accent-soft`, sem borda; desabilitado neutro); `mat-button` = terciário. Classe
+  global `gf-danger` dá tom de alerta ao secundário perigoso (Desativar, Bloquear).
+  (c) Tipografia: sobrescreve `--mat-sys-headline-small` e `title-large` (20/28 600), `title-medium`
+  (17/24 600), `title-small` (14/20 600), `body-small` (13/18) e o espaçamento de `label-medium` (0.2px).
+  (d) Seleção de texto, cursor e barra de rolagem com as cores da interface; casca com `--gf-chrome-tint`.
+
+- **RI-48 Animações (Etapa 3).** (design `docs/superpowers/specs/2026-12-04-animacoes-design.md`)
+  (a) Tokens `--gf-ease-out` e `--gf-ease-drawer`. (b) Fichas (caixa, cabo, OLT, cliente, rastreio,
+  impacto), legenda e painel de camadas entram com `@starting-style` (regra pela tag em `styles.scss`):
+  opacidade 0 e `translate: 12px 0` → no lugar em 200ms; abaixo de 900px `translate: 0 32px`, 260ms,
+  curva de gaveta; saída instantânea. Faixa "Criar …": `translate: 0 -8px`, 180ms. (c) Gaveta
+  (`appSheetDrag`): `dragEnd(fraction, velocity)` fecha também com puxão para baixo acima de
+  `SHEET_FLICK` (0,11 px/ms, medido nos últimos 100ms); ao fechar, `translate: 0 100%` em 220ms e só
+  então `sheetDismiss`. (d) Com `prefers-reduced-motion`: só opacidade; a gaveta fecha na hora. Não animam:
+  busca, marcadores e cabos, listas de impacto e rastreio. (e) Barra superior fina (computador com mouse,
+  pedido do dono em 2026-12-04): ao crescer de 28px para 64px, logo, ícones e botões mudam de tamanho junto,
+  "Ajuda"/"Mais" e o nome do provedor deslizam (`max-width` + opacidade, em vez de `display: none`) e a busca
+  desce e aparece; 200ms, atraso de 80ms para crescer e 250ms para encolher, tudo pela tag em `styles.scss`
+  (orçamento de 4 kB do componente). (f) Menus (`mat-menu`: Ajuda, Mais, conta, ⋮ das fichas): entrada
+  própria `gf-menu-in` (opacidade, `scale` 0,92 e 6px, 180ms, a partir do canto do botão); o fechamento é o
+  do Material. O Material desliga a animação dele com `prefers-reduced-motion`; a nossa vale nos dois casos
+  (no reduzido só esmaece, `gf-menu-fade`). A barra anima igual com `prefers-reduced-motion` (pedido do dono):
+  sem a transição de tamanho, a espera de 250ms também sumia e a barra encolhia por um quadro ao abrir um menu
+  (a camada do menu tira o hover antes de `top-bar--expanded` chegar). Por isso apertar a barra
+  (`pointerdown`) a segura cheia por 500ms, e os botões do Material na barra recuperam a transição que o
+  `_mat-animation-noopable` tira no modo reduzido (sem isso os botões "davam um tilt" ao abrir um menu).
+
+- **RI-49 Controles do mapa e cabos limpos (entrega 2).** (design
+  `docs/superpowers/specs/2026-12-04-controles-e-cabos-design.md`) (a) `app-map-toolbar` (esquerda) só
+  com Selecionar, Novo elemento, Traçar cabo, Mover e Editar traçado. (b) `app-map-controls`: barra
+  horizontal de 40px no canto inferior esquerdo, acima da barra de situação (`aria-orientation`
+  horizontal): Camadas, Legenda | Minha localização, Enquadrar | Aproximar, Afastar; dicas acima;
+  `aria-pressed` em Camadas e Legenda; Enquadrar desabilitado sem elementos. Como a ficha fica à direita,
+  a barra não se move quando uma ficha abre (pedido do dono, 2026-12-04). (c) Legenda e camadas abrem
+  acima da barra, alinhadas à esquerda, uma de cada vez, com altura limitada para não passar da coluna de
+  ferramentas (`--gf-panel-max`); a barra fica abaixo das fichas (z-index 1050), então no celular a
+  gaveta passa por cima. (d) No celular a legenda começa fechada
+  (`initialLegendOpen`); no computador vale a preferência salva. "Filtrar a lista" com 40px. (e) Escala
+  do Leaflet no canto inferior direito. (f) Cabos: espessuras 5 (Backbone, Alimentação), 4
+  (Distribuição, Interconexão) e 2,5 (Drop); contorno branco +3px, opacidade 0,85, no painel
+  `gf-cable-halo` (abaixo das linhas, sem clique); pontinhos (raio 3, fundo branco, borda na cor do
+  cabo) onde um vértice cai a ≤ 1 m de uma caixa ou OLT (`cableStops`), só com zoom ≥ 16, no painel
+  `gf-cable-stops`. Os dois painéis têm `pointer-events: none`: o canvas deles cobre o mapa inteiro e,
+  acima das linhas, tomaria o clique dos cabos. Cores por tipo, tracejado por situação e foco do selecionado não mudam.
+
+- **RI-52 Fusões e portas por arrastar.** (design `docs/superpowers/specs/2026-12-04-fusoes-e-portas-design.md`,
+  plano `docs/superpowers/plans/2026-12-04-fusoes-e-portas.md`) (a) `/caixas/:boxId/fusoes` tem abas
+  Fusões | Portas só na CTO (padrão Portas, `?aba=fusoes`); nas outras caixas, só Fusões. (b) **Fusões:** duas
+  colunas, cada uma com um cabo (e tubo) ou splitter; arrastar de uma coluna para a outra, em qualquer sentido,
+  ou tocar na origem e no destino, emenda. Entrada e saída seguem o papel do cabo (`spliceSides`), a bandeja
+  segue `trayForNewSplice`. Fibra com splitter usa `setSplitterPortFiber`; splitter conectorizado aparece só
+  com a entrada. Destino emendado ou ocupado treme (±5px, 360ms) e o aviso diz o motivo, sem gravar.
+  Emendas com as duas pontas visíveis viram curvas na cor da fibra de origem; a ponta fora da vista vira
+  "→ Cabo 03, Azul 4" ao lado do ponto. Tocar numa emendada mostra fibras, perda ("Perda não informada"),
+  "Bandeja N, posição P", Desfazer fusão, Rastrear sinal e Concluir. (c) **Portas:** splitter conectorizado
+  em leque até P1…PN; sem splitter, cada porta com a bolinha da fibra direta, o aviso "Esta CTO atende direto
+  pelas fibras do cabo." e "+ Splitter" (conectorizado). Porta sem origem: "Sem sinal". "Aguardando
+  instalação": clientes ativos sem porta cuja CTO mais próxima é esta, até 500m, por distância. Arrastar o
+  cliente (ou tocar nele e na porta) liga pelo `PUT /customers/{id}`; porta ocupada mostra o cliente com
+  Liberar e Abrir ficha. (d) Toda mudança mostra o aviso com **Desfazer** por 2,8s (inverso no backend:
+  apagar/recriar a emenda com bandeja, posição e perda; liberar/religar). Desfazer que falha mostra o erro e
+  recarrega. (e) Escritas pessimistas: linha pontilhada enquanto grava. (f) Movimento em `styles.scss` pela
+  tag: desenho 550ms, formigas, alvo 1,35×, pulso 1,4s, tremor 360ms, painel e aviso sobem 10px em 320ms;
+  `prefers-reduced-motion` desliga. (h) A dica de uso fica num "?" no canto superior direito (abre com o
+  mouse por cima; no toque, ao tocar); sem nada escolhido não há painel e o quadro ocupa a tela inteira (pedido
+  do dono, 2026-12-04). O aviso com Desfazer fica embaixo, no meio. (g) Ficha da caixa: "Conectorizado (cada saída vira uma porta)" (só CTO)
+  envia `connectorized`; o nome do splitter ganha "· conectorizado". O campo `connectorized` vem do backend
+  (RN-24/RN-25 lá; saída de splitter conectorizado não recebe fibra: "Este splitter é conectorizado…").
+
+- **RI-51 Balão centralizado.** Ao selecionar um elemento ou cabo, o mapa desliza (`panBy`, 0,35s) até o
+  balão ficar no centro da área livre: o mapa menos `mapInsets` (`core/network/map-panels`): barra superior
+  (76px no computador, 68px no celular), ferramentas (60px à esquerda), controles (56px embaixo) e a ficha
+  (424px à direita no computador; a gaveta, `SHEET_OPEN` da altura, no celular). Balão maior que a área:
+  alinha pelo topo. Só ao trocar de item (atualizações do mesmo item não mexem o mapa). **Um movimento
+  só:** a página pede o foco (`MapViewportService.focusSelection`/`fitSelection`) sem voar; o mapa abre o
+  balão, mede e voa uma vez até o alvo já corrigido (`takePendingTarget`). Sem balão em 300ms, o serviço
+  voa sozinho. Sem pedido de foco, o mapa só desliza o que falta. Conta em `popupPan` (`core/network/popup-pan`).
+  Pedido do dono (2026-12-04): balões grandes perto da borda ficavam fora da tela.
+
+- **RI-50 Telas de apoio (entrega 3).** (design `docs/superpowers/specs/2026-12-04-telas-de-apoio-design.md`)
+  (a) `/modelos`, `/importar`, `/usuarios`, `/plataforma`, `/plataforma/pessoas` e
+  `/plataforma/provedores/:tenantId` são filhas do layout `SupportShell` (`features/shell/`): a mesma
+  `app-top-bar` com `solid` (opaca, `sticky`, sem a linha fina) e `mapHelp = false` (Ajuda só com o
+  Glossário), e a tela numa coluna de 960px sobre `--gf-surface-2`. A rota do mapa usa `pathMatch: 'full'`;
+  fusões fica fora. (b) "Voltar ao mapa" com texto ao lado da marca (no celular, "Mapa"), só com provedor.
+  (c) `app-page-header` (`shared/shell/`): título, frase, ações projetadas e volta com texto só em
+  subníveis ("Voltar aos provedores" em Pessoas e na Equipe). (d) Modelos sem botão de tema próprio;
+  Importar com botões do Material; Provedores sem "Sair" próprio (fica no menu da conta).
 
 ## 4. Testes
 

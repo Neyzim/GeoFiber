@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, OnInit, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../shared/shell/page-header';
 import { UserResponse } from '../../core/api/api-types';
 import { AuthSession } from '../../core/auth/auth-session';
 import { roleText } from '../../core/auth/roles';
@@ -12,10 +12,13 @@ import { UserFormDialogComponent } from '../../shared/users/user-form-dialog';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/ui/confirm-dialog';
 import { UsersStore } from './users-store';
 
-/** `/usuarios`: o administrador vê as contas, desativa quem saiu e troca senhas esquecidas. */
+/**
+ * `/usuarios`: o administrador vê as contas, desativa quem saiu e troca senhas esquecidas. A mesma tela
+ * mostra a equipe de um provedor na plataforma: quem a usa fornece a `MembersApi` e muda título e volta.
+ */
 @Component({
   selector: 'app-users-page',
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, PageHeaderComponent],
   providers: [UsersStore],
   templateUrl: './users-page.html',
   styleUrl: './users-page.scss',
@@ -25,6 +28,14 @@ export class UsersPage implements OnInit {
   protected readonly store = inject(UsersStore);
   private readonly session = inject(AuthSession);
   private readonly dialog = inject(MatDialog);
+  /** Os diálogos usam este injetor para enxergar a `MembersApi` de quem mostra a página. */
+  private readonly injector = inject(Injector);
+
+  readonly title = input('Usuários');
+  readonly description = input('Desative a conta de quem saiu da equipe e troque a senha de quem esqueceu.');
+  /** Volta de subnível (Equipe → "Voltar aos provedores"); a volta ao mapa fica na barra (RI-50). */
+  readonly backLink = input<string | null>(null);
+  readonly backLabel = input('Voltar');
 
   ngOnInit(): void {
     this.store.load();
@@ -41,7 +52,7 @@ export class UsersPage implements OnInit {
   protected deactivate(user: UserResponse): void {
     const data: ConfirmDialogData = {
       title: `Desativar ${user.name}?`,
-      message: 'Ela sai do sistema em até 15 minutos e não consegue entrar de novo até ser reativada.',
+      message: 'Ela perde o acesso a este provedor na hora. Se trabalha para outro provedor, lá continua normal.',
       confirmLabel: 'Desativar',
       danger: true,
     };
@@ -50,6 +61,7 @@ export class UsersPage implements OnInit {
         data,
         width: '440px',
         maxWidth: '92vw',
+        injector: this.injector,
       })
       .afterClosed()
       .subscribe((confirmed) => {
@@ -66,6 +78,7 @@ export class UsersPage implements OnInit {
       data: { user },
       width: '440px',
       maxWidth: '92vw',
+      injector: this.injector,
     });
   }
 
@@ -74,6 +87,7 @@ export class UsersPage implements OnInit {
       .open<UserFormDialogComponent, unknown, UserResponse>(UserFormDialogComponent, {
         width: '440px',
         maxWidth: '92vw',
+        injector: this.injector,
       })
       .afterClosed()
       .subscribe((created) => {

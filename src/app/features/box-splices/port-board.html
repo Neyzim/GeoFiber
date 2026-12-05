@@ -1,0 +1,60 @@
+@if (direct()) {
+  <div class="ports__notice">
+    <p>Esta CTO atende direto pelas fibras do cabo.</p>
+    <button mat-stroked-button type="button" class="ports__add" data-action="add-splitter" (click)="addSplitter.emit()">
+      + Splitter
+    </button>
+  </div>
+}
+
+@for (view of views(); track view.group.label + $index) {
+  <section class="ports__group" [attr.aria-label]="view.group.label">
+    <header class="ports__head">
+      <strong>{{ view.group.label }}</strong>
+      @if (view.group.splitter) {
+        <span class="ports__input" [class.ports__input--none]="!view.inputColor && !view.group.inputFiber">
+          <i class="ports__feed" [style.--feed]="view.inputColor"></i>
+          {{ view.inputText }}
+        </span>
+      }
+    </header>
+
+    <div class="ports__body" [class.ports__body--fan]="!!view.group.splitter" [style.--h.px]="view.height">
+      @if (view.group.splitter) {
+        <svg class="ports__svg" width="96" [attr.height]="view.height" aria-hidden="true">
+          @for (line of view.fan; track line.port.id) {
+            <path [attr.data-fan]="line.port.id" [attr.d]="line.d" class="ports__fan"
+              [class.is-free]="line.port.state !== 'occupied'"
+              [style.stroke]="line.port.state === 'occupied' ? view.inputColor : null" />
+          }
+          <rect class="ports__block" x="8" [attr.y]="view.blockY - 16" width="44" height="32" rx="6" />
+          <text class="ports__ratio" x="30" [attr.y]="view.blockY + 4" text-anchor="middle">{{ view.ratio }}</text>
+        </svg>
+      }
+      <div class="ports__list">
+        @for (port of view.group.ports; track port.id) {
+          <button type="button" class="ports__port" [attr.data-port]="port.id"
+            [attr.aria-label]="ariaLabel(port)"
+            [attr.aria-disabled]="off(port) ? 'true' : null"
+            [class.is-occupied]="port.state === 'occupied'"
+            [class.is-off]="off(port)"
+            [class.is-seeking]="seeking() && port.state === 'free'"
+            [class.is-hover]="hoverPortId() === port.id"
+            [class.is-selected]="selectedPortId() === port.id"
+            [class.is-shake]="shakePortId() === port.id"
+            [class.is-fresh]="freshPortId() === port.id"
+            (click)="portTap.emit(port)">
+            <span class="ports__num">P{{ port.number }}</span>
+            @if (port.source.kind === 'fiber') {
+              <app-fiber-dot [color]="port.source.color" [number]="port.source.number" />
+            }
+            <span class="ports__text">
+              {{ text(port) }}
+              @if (port.customer?.contractCode; as code) { <small>{{ code }}</small> }
+            </span>
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+}

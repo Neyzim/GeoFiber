@@ -1,8 +1,9 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { NEVER, Observable, of, throwError } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
+import { AuthApi } from '../../core/auth/auth-api';
 import { AuthSession, SessionStatus } from '../../core/auth/auth-session';
 import { SignInPage } from './sign-in-page';
 
@@ -10,17 +11,24 @@ function apiError(partial: Partial<ApiError>): ApiError {
   return { status: 400, message: '', fieldErrors: {}, original: null, ...partial };
 }
 
-function render(query: Record<string, string> = {}, status: SessionStatus = 'signedOut') {
+function render(
+  query: Record<string, string> = {},
+  status: SessionStatus = 'signedOut',
+  demo: Observable<{ enabled?: boolean }> = of({ enabled: false }),
+) {
   const session = {
     status: signal<SessionStatus>(status),
     login: vi.fn((): Observable<void> => of(undefined)),
     start: vi.fn(() => Promise.resolve<SessionStatus>('signedOut')),
+    startDemo: vi.fn((): Observable<void> => NEVER),
   };
+  const api = { demoStatus: vi.fn(() => demo) };
   const router = { navigateByUrl: vi.fn(() => Promise.resolve(true)) };
   TestBed.configureTestingModule({
     imports: [SignInPage],
     providers: [
       { provide: AuthSession, useValue: session },
+      { provide: AuthApi, useValue: api },
       { provide: Router, useValue: router },
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap(query) } } },
     ],
@@ -46,6 +54,11 @@ function submit(fixture: Fixture) {
 }
 
 describe('SignInPage', { timeout: 20000 }, () => {
+  it('mostra o nome do site separado: Geo Fiber', () => {
+    const { fixture } = render({});
+    expect(root(fixture).querySelector('#sign-in-title')?.textContent?.trim()).toBe('Geo Fiber');
+  });
+
   it('avisa que a sessão expirou', () => {
     const { fixture } = render({ expirou: '1' });
     expect(root(fixture).querySelector('[role="status"]')?.textContent).toContain(
@@ -108,10 +121,64 @@ describe('SignInPage', { timeout: 20000 }, () => {
 
   it('sem conexão: frase e Tentar novamente', () => {
     const { fixture, session } = render({}, 'offline');
-    expect(text(fixture)).toContain('Não foi possível conectar ao servidor do GeoFiber.');
+    expect(text(fixture)).toContain('Não foi possível conectar ao servidor do Geo Fiber.');
     expect(root(fixture).querySelector('form')).toBeNull();
     root(fixture).querySelector<HTMLElement>('[data-action="tentar-de-novo"]')!.click();
     expect(session.start).toHaveBeenCalled();
+  });
+
+  describe('demonstração', () => {
+    const button = (fixture: Fixture) =>
+      root(fixture).querySelector<HTMLButtonElement>('[data-action="experimentar"]');
+
+    it('botão some com enabled:false', () => {
+      const { fixture } = render();
+      expect(button(fixture)).toBeNull();
+    });
+
+    it('botão some quando a consulta falha', () => {
+      const { fixture } = render({}, 'signedOut', throwError(() => apiError({ status: 500 })));
+      expect(button(fixture)).toBeNull();
+    });
+
+    it('botão aparece com enabled:true', () => {
+      const { fixture } = render({}, 'signedOut', of({ enabled: true }));
+      expect(button(fixture)?.textContent).toContain('Experimentar sem cadastro');
+      expect(text(fixture)).toContain('ou');
+    });
+
+    it('botão não aparece sem conexão', () => {
+      const { fixture } = render({}, 'offline', of({ enabled: true }));
+      expect(button(fixture)).toBeNull();
+    });
+
+    it('clicar chama startDemo uma vez e desabilita', () => {
+      const { fixture, session } = render({}, 'signedOut', of({ enabled: true }));
+      button(fixture)!.click();
+      fixture.detectChanges();
+      expect(session.startDemo).toHaveBeenCalledTimes(1);
+      expect(button(fixture)!.disabled).toBe(true);
+      expect(text(fixture)).toContain('Preparando a demonstração…');
+      button(fixture)!.click();
+      expect(session.startDemo).toHaveBeenCalledTimes(1);
+    });
+
+    it('erro 503 mostra a mensagem e reabilita', () => {
+      const { fixture, session } = render({}, 'signedOut', of({ enabled: true }));
+      session.startDemo.mockReturnValueOnce(
+        throwError(() => apiError({ status: 503, message: 'A demonstração está cheia agora. Tente de novo mais tarde.' })),
+      );
+      button(fixture)!.click();
+      fixture.detectChanges();
+      expect(root(fixture).querySelector('[role="alert"]')?.textContent).toContain('A demonstração está cheia agora.');
+      expect(button(fixture)!.disabled).toBe(false);
+    });
+
+    it('?demo=fim mostra o aviso no lugar do de sessão expirada', () => {
+      const { fixture } = render({ demo: 'fim', expirou: '1' });
+      expect(text(fixture)).toContain('A demonstração terminou. Comece outra.');
+      expect(text(fixture)).not.toContain('Sua sessão expirou');
+    });
   });
 
   it('nenhum código do backend na tela', () => {

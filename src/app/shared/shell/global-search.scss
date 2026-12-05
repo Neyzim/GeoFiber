@@ -1,0 +1,88 @@
+// Campo opaco sobre a barra translúcida: a transparência fica só no fundo da barra (spec §5.3).
+:host {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+}
+
+.search {
+  width: 100%;
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-form-field-outlined-container-shape: var(--gf-radius-panel);
+
+  ::ng-deep .mdc-text-field--outlined {
+    background: var(--gf-surface);
+    box-shadow: var(--gf-shadow-float);
+    border-radius: var(--gf-radius-panel);
+  }
+
+  mat-icon {
+    color: var(--gf-text-2);
+  }
+}
+
+.search__key {
+  margin-right: 10px;
+  padding: 1px 6px;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-control);
+  color: var(--gf-text-2);
+  font: 500 11px var(--gf-font-data);
+}
+
+@media (max-width: 899.98px) {
+  .search__key {
+    display: none;
+  }
+
+  // Em foco, o campo cobre a barra inteira (spec §6.6): a lista de resultados tem a largura do
+  // campo, então fica larga o bastante para nome e dica. A barra (app-top-bar) é o bloco de referência.
+  :host(:focus-within) {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    left: 8px;
+    z-index: 1;
+    max-width: none;
+  }
+}
+
+.search__option {
+  --mat-option-label-text-size: 14px;
+}
+
+.search__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  margin-right: 10px;
+  border-radius: var(--gf-radius-panel);
+  color: var(--gf-ink-light);
+  vertical-align: middle;
+
+  mat-icon {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    font-size: 16px;
+    color: inherit;
+  }
+}
+
+.search__text {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  line-height: 1.25;
+}
+
+.search__name {
+  font-weight: 500;
+}
+
+.search__hint {
+  color: var(--gf-text-2);
+  font-size: 12px;
+}

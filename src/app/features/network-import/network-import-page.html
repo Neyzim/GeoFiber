@@ -1,15 +1,6 @@
 <main class="import">
-  <header class="import__head">
-    <a class="import__back" routerLink="/" aria-label="Voltar ao mapa" title="Voltar ao mapa">
-      <mat-icon>arrow_back</mat-icon>
-    </a>
-    <div class="import__titles">
-      <h1>Importar rede</h1>
-      @if (store.fileName()) {
-        <p class="import__file">{{ store.fileName() }}</p>
-      }
-    </div>
-  </header>
+  <app-page-header title="Importar rede"
+    [description]="store.fileName() || 'Traga a rede de outro sistema a partir de um arquivo KMZ ou KML.'" />
 
   @if (!canEdit()) {
     <p class="import__notice">Sem permissão para importar.</p>
@@ -17,8 +8,8 @@
     <section class="import__done">
       <p>{{ resultText() }}</p>
       <div class="import__actions">
-        <button type="button" class="btn btn--primary" (click)="viewOnMap(store.importedPoints())">Ver no mapa</button>
-        <button type="button" class="btn" (click)="store.reset()">Importar outro arquivo</button>
+        <button mat-flat-button type="button" (click)="viewOnMap(store.importedPoints())">Ver no mapa</button>
+        <button mat-stroked-button type="button" (click)="store.reset()">Importar outro arquivo</button>
       </div>
     </section>
   } @else if (store.state() === 'empty' || store.state() === 'reading') {
@@ -26,7 +17,7 @@
       <mat-icon>upload_file</mat-icon>
       <p>Solte aqui um arquivo .kmz ou .kml</p>
       <p class="drop__or">ou</p>
-      <button type="button" class="btn btn--primary" (click)="chooseFile()">Escolher arquivo</button>
+      <button mat-flat-button type="button" (click)="chooseFile()">Escolher arquivo</button>
       <input #fileInput hidden type="file" accept=".kmz,.kml" (change)="onFile($event)" />
       @if (store.state() === 'reading') {
         <p class="drop__reading">Lendo o arquivo…</p>
@@ -58,7 +49,7 @@
     <section class="import__preview">
       <header class="import__preview-head">
         <h2>Prévia no mapa</h2>
-        <button type="button" class="btn" (click)="viewOnMap(store.preview().points)">Ver no mapa</button>
+        <button mat-stroked-button type="button" (click)="viewOnMap(store.preview().points)">Ver no mapa</button>
       </header>
       <app-geo-map
         class="import__map"
@@ -88,8 +79,8 @@
     </section>
 
     <footer class="import__actions">
-      <button type="button" class="btn" (click)="store.reset()">Cancelar</button>
-      <button type="button" class="btn btn--primary" [disabled]="!canImport()" (click)="store.submit()">
+      <button mat-stroked-button type="button" (click)="store.reset()">Cancelar</button>
+      <button mat-flat-button type="button" [disabled]="!canImport()" (click)="store.submit()">
         {{ importLabel() }}
       </button>
     </footer>

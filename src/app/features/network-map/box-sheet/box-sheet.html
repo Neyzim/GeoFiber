@@ -10,10 +10,6 @@
           {{ group().label }} · {{ status().label }}
         </p>
       </div>
-      <button mat-icon-button type="button" matTooltip="Rastrear o caminho" aria-label="Rastrear o caminho"
-        data-trace-box (click)="trace.emit()">
-        <mat-icon>route</mat-icon>
-      </button>
       @if (canEdit()) {
         <button mat-icon-button type="button" matTooltip="Editar dados" aria-label="Editar dados" (click)="editData.emit()">
           <mat-icon>edit</mat-icon>
@@ -28,15 +24,25 @@
           </button>
         </mat-menu>
       }
-      <button mat-icon-button type="button" matTooltip="Ver impacto de manutenção" aria-label="Ver impacto de manutenção"
-        data-impact (click)="impact.emit()">
-        <mat-icon>warning_amber</mat-icon>
-      </button>
       <button mat-icon-button type="button" matTooltip="Fechar ficha" aria-label="Fechar ficha" (click)="closed.emit()">
         <mat-icon>close</mat-icon>
       </button>
     </header>
     <app-unifilar-summary [sides]="sides()" [code]="group().code" [color]="group().color" [state]="lineState()" />
+    <div class="sheet__quick-actions" role="group" aria-label="Ações">
+      <button mat-flat-button type="button" data-impact (click)="impact.emit()">
+        <mat-icon>groups</mat-icon>
+        Ver clientes afetados
+      </button>
+      <button mat-stroked-button type="button" data-action="ver-fusoes-topo" (click)="openSplices.emit()">
+        <mat-icon>merge</mat-icon>
+        Ver fusões
+      </button>
+      <button mat-stroked-button type="button" data-trace-box (click)="trace.emit()">
+        <mat-icon>route</mat-icon>
+        Rastrear sinal
+      </button>
+    </div>
     <app-sheet-tabs [tabs]="tabs()" [(active)]="tab" />
   </div>
 
@@ -278,8 +284,8 @@
           Balanceado (mesmo sinal em todas as saídas)
         </mat-slide-toggle>
         @if (isCto()) {
-          <mat-slide-toggle [checked]="newWithPorts()" (change)="newWithPorts.set($event.checked)">
-            Criar uma porta de atendimento por saída
+          <mat-slide-toggle [checked]="newConnectorized()" (change)="newConnectorized.set($event.checked)">
+            Conectorizado (cada saída vira uma porta)
           </mat-slide-toggle>
         }
       </div>

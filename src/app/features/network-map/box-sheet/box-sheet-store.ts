@@ -4,7 +4,11 @@ import { SpliceSides, TrayChoice, trayChoiceText } from '../../../core/network/s
 import {
   BoxOverviewResponse,
   ConnectionRequest,
+  CustomerResponse,
   FiberEnd,
+  SpliceRequest,
+  SpliceResponse,
+  SplitterRequest,
   ServicePortRequest,
   ServicePortResponse,
   SplitterPortResponse,
@@ -25,8 +29,15 @@ import {
   indexFibers,
   nextNumber,
 } from '../../../core/network/box-interior';
+import { customerRequest } from '../../../core/network/customer-rules';
+import { NetworkMapRepository } from '../../../core/network/network-map-repository';
 import { NotificationService } from '../../../core/services/notification';
 import { loadCableFibers } from '../sheet-support';
+
+/** Retorno das escritas do diagrama: a frase do erro, ou `null` e o resultado. */
+export type Done<T = void> = (error: string | null, result?: T) => void;
+
+const WAIT_SAVING = 'Aguarde a gravação anterior.';
 
 export type BoxSheetState = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -53,6 +64,7 @@ export class BoxSheetStore {
   private readonly splitterApi = inject(SplitterApi);
   private readonly servicePortApi = inject(ServicePortApi);
   private readonly notifications = inject(NotificationService);
+  private readonly repository = inject(NetworkMapRepository);
 
   private readonly _boxId = signal<string | null>(null);
   private readonly _state = signal<BoxSheetState>('idle');
@@ -137,44 +149,99 @@ export class BoxSheetStore {
   }
 
   /**
-   * Emenda do diagrama: cria a bandeja quando a escolha pede, depois a fusão sem posição (o backend
-   * usa a próxima livre). `done` recebe `null` e o id da emenda nova, ou a frase do erro.
+   * Emenda do diagrama, sem snackbar: cria a bandeja quando a escolha pede, depois a fusão sem
+   * posição (o backend usa a próxima livre). `done` recebe a emenda inteira (para o Desfazer).
    */
-  spliceFibers(choice: TrayChoice, sides: SpliceSides, done: (error: string | null, spliceId?: string) => void): void {
+  spliceFibersQuiet(choice: TrayChoice, sides: SpliceSides, done: Done<SpliceResponse>): void {
     const id = this._boxId();
-    if (!id || this._saving()) return;
+    if (!id) return;
     if (choice.kind === 'full') {
       done(trayChoiceText(choice));
       return;
     }
-    this._saving.set(true);
-    let trayCreated = false;
-    const tray$: Observable<unknown> =
-      choice.kind === 'create'
-        ? this.trayApi
-            .create(id, { trayNumber: choice.trayNumber, capacity: choice.capacity })
-            .pipe(tap(() => (trayCreated = true)))
-        : of(null);
-    tray$
-      .pipe(concatMap(() => this.spliceApi.create(id, { trayNumber: choice.trayNumber, ...sides })))
-      .subscribe({
-        next: (splice) => {
-          this._saving.set(false);
-          this.notifications.success('Emenda registrada.');
-          done(null, splice.id);
-          this.reload();
-        },
-        error: (error: unknown) => {
-          this._saving.set(false);
-          done(parseApiError(error).message);
-          if (trayCreated) this.reload();
-        },
-      });
+    const tray = choice.kind === 'create' ? { trayNumber: choice.trayNumber, capacity: choice.capacity } : null;
+    this.createSplice(id, tray, { trayNumber: choice.trayNumber, ...sides }, done);
   }
 
-  deleteSplice(spliceId: string): void {
+  /** Recria uma emenda apagada (Desfazer): mesma bandeja, posição, perda, fibras e pontas. */
+  restoreSplice(splice: SpliceResponse, done: Done<SpliceResponse>): void {
     const id = this._boxId();
-    if (id) this.run(this.spliceApi.delete(id, spliceId), 'Fusão excluída.');
+    if (!id) return;
+    const trayNumber = splice.trayNumber ?? 1;
+    const exists = this.trays().some((tray) => tray.trayNumber === trayNumber);
+    const body: SpliceRequest = {
+      trayNumber,
+      ...(splice.positionNumber !== undefined ? { positionNumber: splice.positionNumber } : {}),
+      ...(splice.attenuationDb !== undefined ? { attenuationDb: splice.attenuationDb } : {}),
+      inputFiberId: splice.inputFiberId ?? '',
+      ...(splice.inputFiberEnd ? { inputFiberEnd: splice.inputFiberEnd } : {}),
+      outputFiberId: splice.outputFiberId ?? '',
+      ...(splice.outputFiberEnd ? { outputFiberEnd: splice.outputFiberEnd } : {}),
+    };
+    this.createSplice(id, exists ? null : { trayNumber, capacity: 12 }, body, done);
+  }
+
+  removeSplice(splice: SpliceResponse, done: Done): void {
+    const id = this._boxId();
+    if (id && splice.id) this.runQuiet(this.spliceApi.delete(id, splice.id), done);
+  }
+
+  private createSplice(
+    boxId: string,
+    tray: { trayNumber: number; capacity: number } | null,
+    body: SpliceRequest,
+    done: Done<SpliceResponse>,
+  ): void {
+    if (this._saving()) {
+      done(WAIT_SAVING);
+      return;
+    }
+    this._saving.set(true);
+    let trayCreated = false;
+    const tray$: Observable<unknown> = tray
+      ? this.trayApi.create(boxId, tray).pipe(tap(() => (trayCreated = true)))
+      : of(null);
+    tray$.pipe(concatMap(() => this.spliceApi.create(boxId, body))).subscribe({
+      next: (splice) => {
+        this._saving.set(false);
+        done(null, splice);
+        this.reload();
+      },
+      error: (error: unknown) => {
+        this._saving.set(false);
+        done(parseApiError(error).message);
+        if (trayCreated) this.reload();
+      },
+    });
+  }
+
+  /** Escrita sem snackbar: `done` recebe o erro traduzido ou o resultado; o sucesso recarrega. */
+  private runQuiet<T>(request: Observable<T>, done: Done<T>): void {
+    if (this._saving()) {
+      done(WAIT_SAVING);
+      return;
+    }
+    this._saving.set(true);
+    request.subscribe({
+      next: (result) => {
+        this._saving.set(false);
+        done(null, result);
+        this.reload();
+      },
+      error: (error: unknown) => {
+        this._saving.set(false);
+        done(parseApiError(error).message);
+      },
+    });
+  }
+
+  // --- Clientes nas portas ------------------------------------------------------
+
+  /** Liga o cliente à porta (ou libera, com `null`); o cliente continua com a mesma situação. */
+  assignCustomer(customer: CustomerResponse, servicePortId: string | null, done: Done<CustomerResponse>): void {
+    if (!customer.id) return;
+    const body = customerRequest(customer, { servicePortId: servicePortId ?? undefined });
+    this.runQuiet(this.repository.updateCustomer(customer.id, body), done);
   }
 
   // --- Conectores -------------------------------------------------------------
@@ -191,13 +258,12 @@ export class BoxSheetStore {
 
   // --- Splitters --------------------------------------------------------------
 
-  addSplitter(ratio: SplitterRatio, balanced: boolean, createServicePorts: boolean): void {
+  /** Conectorizado: cada saída vira uma porta de atendimento (`createServicePorts` para o backend antigo). */
+  addSplitter(ratio: SplitterRatio, balanced: boolean, connectorized: boolean): void {
     const id = this._boxId();
     if (!id) return;
-    this.run(
-      this.splitterApi.create(id, { ratio, balanced, createServicePorts }),
-      'Splitter criado.',
-    );
+    const body: SplitterRequest = { ratio, balanced, connectorized };
+    this.run(this.splitterApi.create(id, body), 'Splitter criado.');
   }
 
   deleteSplitter(splitterId: string): void {
@@ -208,15 +274,17 @@ export class BoxSheetStore {
   /** Liga (ou desliga, com `null`) uma fibra numa porta do splitter, mantendo a atenuação. */
   linkSplitterPort(splitterId: string, port: SplitterPortResponse, choice: FiberChoice | null): void {
     if (!port.id) return;
-    const body: SplitterPortUpdateRequest = {};
-    if (port.attenuationDb !== undefined) body.attenuationDb = port.attenuationDb;
-    if (choice) {
-      body.fiberId = choice.fiberId;
-      if (choice.fiberEnd) body.fiberEnd = choice.fiberEnd;
-    }
     this.run(
-      this.splitterApi.updatePort(splitterId, port.id, body),
+      this.splitterApi.updatePort(splitterId, port.id, splitterPortBody(port, choice)),
       choice ? 'Fibra ligada ao splitter.' : 'Fibra desligada do splitter.',
+    );
+  }
+
+  /** Como `linkSplitterPort`, sem snackbar (diagrama com Desfazer). */
+  setSplitterPortFiber(splitterId: string, port: SplitterPortResponse, choice: FiberChoice | null, done: Done): void {
+    if (!port.id) return;
+    this.runQuiet(this.splitterApi.updatePort(splitterId, port.id, splitterPortBody(port, choice)), (error) =>
+      done(error),
     );
   }
 
@@ -263,6 +331,17 @@ export class BoxSheetStore {
       },
     });
   }
+}
+
+/** `PUT` da porta do splitter substitui a atenuação: reenvia a atual. Sem fibra = desliga. */
+function splitterPortBody(port: SplitterPortResponse, choice: FiberChoice | null): SplitterPortUpdateRequest {
+  const body: SplitterPortUpdateRequest = {};
+  if (port.attenuationDb !== undefined) body.attenuationDb = port.attenuationDb;
+  if (choice) {
+    body.fiberId = choice.fiberId;
+    if (choice.fiberEnd) body.fiberEnd = choice.fiberEnd;
+  }
+  return body;
 }
 
 function withLabel(label: string | undefined): { label?: string } {

@@ -27,7 +27,7 @@ import { OPTICAL_COLORS } from '../../core/network/optical-catalog';
       box-sizing: border-box;
       border-radius: 50%;
       border: 1px solid var(--gf-fiber-edge);
-      font: 600 11px/1 var(--gf-font-data);
+      font: 600 11px/1 var(--gf-unifilar-font-data);
     }
     .fiber-dot--sm {
       width: 14px;
@@ -42,8 +42,8 @@ import { OPTICAL_COLORS } from '../../core/network/optical-catalog';
     .fiber-dot--unknown {
       background: transparent;
       border-style: dashed;
-      border-color: var(--gf-text-2);
-      color: var(--gf-text-2);
+      border-color: var(--gf-unifilar-muted);
+      color: var(--gf-unifilar-muted);
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,

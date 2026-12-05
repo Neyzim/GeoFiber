@@ -41,6 +41,8 @@ export interface GeoPath {
   emphasis?: boolean;
   /** Desenha um marcador em cada vértice (usado na pré-visualização). */
   showVertices?: boolean;
+  /** "Paradas": pontos onde o cabo passa por uma caixa ou OLT (pontinhos discretos, RI-49). */
+  stops?: GeoPoint[];
   /** HTML do balão de informações exibido quando o cabo é selecionado. */
   popupHtml?: string;
 }

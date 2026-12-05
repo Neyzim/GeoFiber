@@ -8,6 +8,14 @@ const FOCUS_ZOOM = 17;
 const FIT_MAX_ZOOM = 17;
 /** Folga em volta ao enquadrar vários pontos. */
 const FIT_PADDING = 56;
+/** Sem balão para pegar o alvo da seleção nesse tempo, o mapa voa sozinho. */
+const PENDING_FALLBACK_MS = 300;
+
+/** Para onde o mapa vai ao focar uma seleção (antes de ajustar pelo balão). */
+export interface ViewTarget {
+  center: L.LatLng;
+  zoom: number;
+}
 
 /**
  * Serviço reutilizável de navegação do mapa.
@@ -20,6 +28,8 @@ const FIT_PADDING = 56;
 @Injectable({ providedIn: 'root' })
 export class MapViewportService {
   private readonly map = signal<L.Map | null>(null);
+  private pending: ViewTarget | null = null;
+  private pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Registra (ou limpa, com `null`) o mapa ativo. */
   register(map: L.Map | null): void {
@@ -46,6 +56,63 @@ export class MapViewportService {
     }
     map.flyTo(target, zoom, { duration: 0.6 });
     return true;
+  }
+
+  /**
+   * Foco de uma seleção (clique, busca, legenda), RI-51: não voa na hora. O mapa abre o balão, pega o
+   * alvo (`takePendingTarget`) e faz um movimento só, já com o balão no centro da área livre. Se nenhum
+   * balão pegar o alvo em 300ms, voa até ele mesmo assim.
+   */
+  focusSelection(point: GeoPoint, zoom = FOCUS_ZOOM): boolean {
+    if (!this.map()) {
+      return false;
+    }
+    this.setPending({ center: L.latLng(point.lat, point.lng), zoom });
+    return true;
+  }
+
+  /** Como `focusSelection`, para um cabo: o zoom em que os pontos cabem (até `maxZoom`), no meio deles. */
+  fitSelection(points: readonly GeoPoint[], maxZoom = FIT_MAX_ZOOM): boolean {
+    const map = this.map();
+    if (!map || points.length === 0) {
+      return false;
+    }
+    if (points.length === 1) {
+      return this.focusSelection(points[0], maxZoom);
+    }
+    const bounds = L.latLngBounds(points.map((point) => L.latLng(point.lat, point.lng)));
+    if (!bounds.isValid()) {
+      return false;
+    }
+    const zoom = Math.min(map.getBoundsZoom(bounds, false, L.point(FIT_PADDING * 2, FIT_PADDING * 2)), maxZoom);
+    this.setPending({ center: bounds.getCenter(), zoom });
+    return true;
+  }
+
+  /** Alvo da seleção ainda não usado (o mapa o pega ao abrir o balão); `null` se não há. */
+  takePendingTarget(): ViewTarget | null {
+    const target = this.pending;
+    this.clearPending();
+    return target;
+  }
+
+  private setPending(target: ViewTarget): void {
+    this.clearPending();
+    this.pending = target;
+    this.pendingTimer = setTimeout(() => {
+      const fallback = this.takePendingTarget();
+      if (fallback) {
+        this.map()?.flyTo(fallback.center, fallback.zoom, { duration: 0.6 });
+      }
+    }, PENDING_FALLBACK_MS);
+  }
+
+  private clearPending(): void {
+    if (this.pendingTimer) {
+      clearTimeout(this.pendingTimer);
+      this.pendingTimer = null;
+    }
+    this.pending = null;
   }
 
   /** Enquadra um conjunto de pontos (ex.: vértices de um cabo), reservando `bottomInset` px embaixo. */

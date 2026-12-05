@@ -1,0 +1,144 @@
+// Movimento (pulso, tremor, porta nova) fica em styles.scss, pela tag (RI-48).
+:host {
+  display: block;
+  font-family: var(--gf-font-ui);
+}
+
+.ports__notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border-radius: var(--gf-radius-control);
+  background: var(--gf-surface-2);
+
+  p {
+    margin: 0;
+  }
+}
+
+.ports__add {
+  min-height: 48px;
+}
+
+.ports__group {
+  margin: 12px 0;
+}
+
+.ports__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+
+.ports__input {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--gf-text-2);
+}
+
+.ports__feed {
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--feed, transparent);
+
+  .ports__input--none & {
+    border-left: 2px dashed var(--gf-text-2);
+  }
+}
+
+.ports__body {
+  position: relative;
+
+  &--fan {
+    padding-left: 96px;
+  }
+}
+
+.ports__svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+
+.ports__fan {
+  fill: none;
+  stroke: var(--gf-text-2);
+  stroke-width: 2.5;
+
+  &.is-free {
+    stroke: var(--gf-unifilar-muted, var(--gf-border));
+    stroke-dasharray: 4 5;
+  }
+}
+
+.ports__block {
+  fill: var(--gf-surface-2);
+  stroke: var(--gf-text);
+  stroke-width: 1.5;
+}
+
+.ports__ratio {
+  font: 600 12px var(--gf-font-data);
+  fill: var(--gf-text);
+}
+
+.ports__list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ports__port {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px dashed var(--gf-border);
+  border-radius: var(--gf-radius-control);
+  background: var(--gf-surface);
+  color: var(--gf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &.is-occupied {
+    border-style: solid;
+    background: var(--gf-surface-2);
+  }
+
+  &.is-off {
+    color: var(--gf-text-2);
+    opacity: 0.7;
+  }
+
+  &.is-hover,
+  &.is-selected {
+    border: 2px solid var(--gf-accent);
+  }
+}
+
+.ports__num {
+  min-width: 28px;
+  font: 600 13px var(--gf-font-data);
+}
+
+.ports__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  small {
+    font-size: 12px;
+    color: var(--gf-text-2);
+  }
+}

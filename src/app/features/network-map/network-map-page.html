@@ -1,6 +1,27 @@
 <div class="project">
-  <!-- Painel lateral: área reservada para os cadastros do sistema -->
-  <app-network-sidebar class="project__sidebar" [activeTool]="activeTool()" />
+  <!-- Barra superior translúcida sobre o mapa (RI-46) -->
+  <app-top-bar
+    [tenantName]="session.tenant()?.name ?? ''"
+    [accountName]="session.userName() ?? ''"
+    [roleLabel]="roleLabel()"
+    [otherTenants]="session.otherTenants()"
+    [canEdit]="editable()"
+    [isAdmin]="session.isAdmin()"
+    [isPlatformAdmin]="session.isPlatformAdmin()"
+    [isDark]="theme.isDark()"
+    (switchTenant)="switchTenant($event)"
+    (signOut)="session.logout()"
+    (toggleTheme)="theme.toggle()"
+    (viewHelp)="openViewHelp()"
+    (glossary)="openGlossary()"
+  >
+    <app-global-search
+      topBarSearch
+      [elements]="searchElements()"
+      [cables]="searchCables()"
+      (picked)="onSearchPicked($event)"
+    />
+  </app-top-bar>
 
   <!-- Área do mapa com barras flutuantes -->
   <main class="project__map-area">
@@ -17,6 +38,7 @@
       [traceFocus]="!!trace.query() || !!impact.query()"
       [impactMarkers]="impactMarkerList()"
       [selectedPathId]="selectedCableId()"
+      [popupInsets]="popupInsets()"
       [draftOrigin]="draftOrigin()"
       [previewColor]="previewColor()"
       [activeTool]="activeTool()"
@@ -55,22 +77,15 @@
       />
     }
 
+    @if (!createLabel()) {
+      <app-demo-banner class="project__demo" />
+    }
+
     <div class="project__overlay project__overlay--left">
       <app-map-toolbar
         [activeTool]="activeTool()"
-        [showLayerPanel]="showLayerPanel()"
-        [showLegend]="preferencesState.showLegend()"
-        [visibleCount]="visibleCount()"
         [editable]="editable()"
         (toolChange)="setTool($event)"
-        (zoomIn)="zoomIn()"
-        (zoomOut)="zoomOut()"
-        (locate)="locate()"
-        (fitToPins)="fitToElements()"
-        (toggleLayerPanel)="toggleLayerPanel()"
-        (toggleLegend)="toggleLegend()"
-        [roleLabel]="roleLabel()"
-        (signOut)="session.logout()"
       />
 
       @if (showPicker()) {
@@ -134,6 +149,7 @@
           (editData)="editSelectedElement()"
           (reactivate)="reactivateCustomer()"
           (openBox)="openBoxFromSheet($event)"
+          (impactBox)="openImpact('boxes', $event)"
         />
       } @else if (selectedOlt(); as olt) {
         <app-olt-sheet
@@ -157,6 +173,11 @@
       @if (impactSheetOpen()) {
         <app-impact-sheet (closed)="impact.close()" (focusBox)="focusImpactBox($event)" />
       }
+    </div>
+
+
+    <!-- Controles do mapa: barra horizontal no canto inferior esquerdo; legenda e camadas abrem acima (RI-49) -->
+    <div class="project__controls">
       @if (showLayerPanel()) {
         <app-map-layer-panel
           [layers]="baseLayers"
@@ -167,7 +188,7 @@
           (close)="toggleLayerPanel()"
         />
       }
-      @if (preferencesState.showLegend()) {
+      @if (legendOpen()) {
         <app-map-legend
           [sections]="legendSections()"
           [search]="search()"
@@ -183,18 +204,17 @@
           (close)="toggleLegend()"
         />
       }
-    </div>
-
-    <!-- Ajuda para quem não é técnico: canto inferior esquerdo -->
-    <div class="project__help" role="group" aria-label="Ajuda" [class.project__help--behind-sheet]="anySheetOpen()">
-      <button mat-stroked-button type="button" (click)="openViewHelp()">
-        <mat-icon>help</mat-icon>
-        O que estou vendo?
-      </button>
-      <button mat-stroked-button type="button" (click)="openGlossary()">
-        <mat-icon>menu_book</mat-icon>
-        Glossário
-      </button>
+      <app-map-controls
+        [showLayerPanel]="showLayerPanel()"
+        [showLegend]="legendOpen()"
+        [visibleCount]="visibleCount()"
+        (toggleLayerPanel)="toggleLayerPanel()"
+        (toggleLegend)="toggleLegend()"
+        (locate)="locate()"
+        (fitToPins)="fitToElements()"
+        (zoomIn)="zoomIn()"
+        (zoomOut)="zoomOut()"
+      />
     </div>
 
     <app-map-status-bar

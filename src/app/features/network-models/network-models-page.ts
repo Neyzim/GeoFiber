@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../shared/shell/page-header';
 import { Observable, map } from 'rxjs';
 import {
   NETWORK_MODEL_KINDS,
@@ -14,7 +14,6 @@ import {
 } from '../../core/models/network-model.model';
 import { NetworkModelStoreService } from '../../core/services/network-model-store';
 import { NotificationService } from '../../core/services/notification';
-import { ThemeService } from '../../core/services/theme';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../shared/ui/confirm-dialog';
 import { ModelFormDialogComponent, ModelFormDialogData } from './model-form-dialog';
 
@@ -26,7 +25,7 @@ import { ModelFormDialogComponent, ModelFormDialogData } from './model-form-dial
  */
 @Component({
   selector: 'app-network-models-page',
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, PageHeaderComponent],
   templateUrl: './network-models-page.html',
   styleUrl: './network-models-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,9 +34,6 @@ export class NetworkModelsPage {
   private readonly store = inject(NetworkModelStoreService);
   private readonly dialog = inject(MatDialog);
   private readonly notifications = inject(NotificationService);
-  private readonly theme = inject(ThemeService);
-
-  protected readonly isDark = this.theme.isDark;
   protected readonly total = this.store.total;
   protected readonly sections = computed(() =>
     NETWORK_MODEL_KINDS.map((definition) => ({
@@ -45,10 +41,6 @@ export class NetworkModelsPage {
       models: this.store.byKind(definition.kind)(),
     })),
   );
-
-  protected toggleTheme(): void {
-    this.theme.toggle();
-  }
 
   protected summary(model: NetworkModel): string {
     return networkModelSummary(model);

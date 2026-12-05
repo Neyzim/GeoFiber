@@ -1,0 +1,64 @@
+<div class="users">
+  <app-page-header title="Pessoas" backLink="/plataforma" backLabel="Voltar aos provedores"
+    description="Todas as contas, com os provedores de cada uma. Bloquear tira o acesso a todos os provedores; para tirar alguém de um provedor só, use a equipe dele." />
+
+  <label class="people__search">
+    <mat-icon aria-hidden="true">search</mat-icon>
+    <input type="search" placeholder="Buscar por nome ou e-mail" aria-label="Buscar por nome ou e-mail"
+      [value]="store.query()" (input)="onSearch($event)" />
+  </label>
+
+  @if (store.loadError(); as message) {
+    <div class="users__state users__state--error" role="alert">
+      <p>{{ message }}</p>
+      <button mat-stroked-button type="button" data-action="tentar-novamente" (click)="store.load()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (store.loading() && store.visible().length === 0) {
+    <p class="users__state" role="status">Carregando contas...</p>
+  } @else if (store.visible().length === 0) {
+    <p class="users__state" role="status">Nenhuma conta encontrada.</p>
+  } @else {
+    <ul class="users__list" aria-label="Pessoas">
+      @for (account of store.visible(); track account.id) {
+        <li class="users__row" [class.users__row--inactive]="!account.active" [attr.data-user-id]="account.id">
+          <div class="users__who">
+            <span class="users__name">
+              {{ account.name }}@if (isMe(account)) {<span class="users__me"> (você)</span>}
+            </span>
+            <span class="users__email">{{ account.email }}</span>
+            <ul class="people__tenants" aria-label="Provedores">
+              @for (membership of account.memberships ?? []; track membership.tenantId) {
+                <li [class.people__tenant--inactive]="!membership.active">{{ membershipText(membership) }}</li>
+              } @empty {
+                <li class="people__tenant--inactive">Sem provedor</li>
+              }
+            </ul>
+          </div>
+          <span class="users__summary">{{ tags(account) }}</span>
+          <div class="users__actions">
+            <button mat-stroked-button type="button" data-action="trocar-senha"
+              [disabled]="store.busyId() === account.id" (click)="changePassword(account)">
+              <mat-icon>key</mat-icon>
+              Trocar senha
+            </button>
+            @if (account.active) {
+              @if (!isMe(account)) {
+                <button mat-stroked-button type="button" data-action="bloquear" class="users__danger gf-danger"
+                  [disabled]="store.busyId() === account.id" (click)="block(account)">
+                  Bloquear
+                </button>
+              }
+            } @else {
+              <button mat-stroked-button type="button" data-action="desbloquear"
+                [disabled]="store.busyId() === account.id" (click)="unblock(account)">
+                Desbloquear
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</div>

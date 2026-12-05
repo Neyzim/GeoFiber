@@ -8,7 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { UserResponse, UserRole } from '../../core/api/api-types';
 import { applyFieldErrors } from '../../core/api/form-errors';
-import { UserApi } from '../../core/api/resources/user-api';
+import { MembersApi } from '../../core/api/resources/members-api';
 import { roleText } from '../../core/auth/roles';
 import { NotificationService } from '../../core/services/notification';
 
@@ -32,7 +32,7 @@ export const MIN_PASSWORD = 10;
 })
 export class UserFormDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<UserFormDialogComponent, UserResponse>);
-  private readonly users = inject(UserApi);
+  private readonly users = inject(MembersApi);
   private readonly notifications = inject(NotificationService);
 
   protected readonly roles: readonly { value: UserRole; label: string }[] = [
@@ -70,9 +70,11 @@ export class UserFormDialogComponent {
     this.dialogRef.disableClose = true;
     this.extraErrors.set([]);
     this.users.create({ name, email: value.email.trim(), password: value.password, role: value.role }).subscribe({
-      next: (user) => {
+      next: ({ user, existingUser }) => {
         this.saving.set(false);
-        this.notifications.success(`Usuário ${user.name ?? name} cadastrado.`);
+        this.notifications.success(
+          existingUser ? 'Usuário já existia e foi adicionado a este provedor.' : `Usuário ${user?.name ?? name} cadastrado.`,
+        );
         this.dialogRef.close(user);
       },
       error: (error: unknown) => {

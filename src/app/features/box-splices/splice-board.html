@@ -1,0 +1,76 @@
+@let sides = [
+  { side: 'left', option: leftOption(), rows: leftRows() },
+  { side: 'right', option: rightOption(), rows: rightRows() }
+];
+<div class="board">
+  <div class="board__heads">
+    @for (col of sides; track col.side) {
+      <div class="board__head" [class.board__head--right]="col.side === 'right'">
+        <select class="board__select" [attr.data-source-select]="col.side"
+          [attr.aria-label]="col.side === 'left' ? 'Coluna da esquerda' : 'Coluna da direita'"
+          [value]="col.option?.key ?? ''" (change)="chooseSource($any(col.side), $any($event.target).value)">
+          @for (option of options(); track option.key) {
+            <option [value]="option.key" [selected]="option.key === col.option?.key">{{ option.label }}</option>
+          }
+        </select>
+        @if (col.option && col.option.tubes.length > 1) {
+          <select class="board__select board__select--tube" [attr.data-tube-select]="col.side" aria-label="Tubo"
+            (change)="chooseTube($any(col.side), $any($event.target).value)">
+            @for (tube of col.option.tubes; track tube.number) {
+              <option [value]="tube.number"
+                [selected]="col.option.source.kind === 'cable' && (col.side === 'left' ? left() : right())?.kind === 'cable' && $any(col.side === 'left' ? left() : right()).tube === tube.number">
+                {{ tube.label }}
+              </option>
+            }
+          </select>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="board__scroll" #scroller>
+    <div class="board__canvas" #canvas data-canvas [style.height.px]="height()">
+      <svg class="board__svg" width="100%" [attr.height]="height()" aria-hidden="true">
+        @for (line of lines(); track line.id) {
+          <path class="board__under" [attr.d]="line.d" [class.is-dim]="!!selectedSpliceId() && selectedSpliceId() !== line.id" />
+          <path class="board__line" pathLength="1" [attr.data-splice]="line.id" [attr.d]="line.d" [attr.stroke]="line.color"
+            [class.is-fresh]="freshSpliceId() === line.id"
+            [class.is-dim]="!!selectedSpliceId() && selectedSpliceId() !== line.id" />
+        }
+        @if (pendingLine(); as d) {
+          <path class="board__line ants is-pending" [attr.d]="d" />
+        }
+        @if (ghost(); as g) {
+          <path class="board__line ants" [attr.d]="g.d" [attr.stroke]="g.color" />
+        }
+      </svg>
+
+      @for (col of sides; track col.side) {
+        <div class="board__col" [class.board__col--right]="col.side === 'right'">
+          @for (row of col.rows; track row.key; let i = $index) {
+            <div class="board__row" [style.top.px]="top(i)" [class.is-busy]="row.state === 'busy'">
+              <b class="board__num" aria-hidden="true">{{ row.number || 'E' }}</b>
+              <button type="button" class="board__dot" [attr.data-row]="row.key"
+                [attr.aria-label]="ariaLabel($any(col.side), row)" [attr.title]="ariaLabel($any(col.side), row)"
+                [style.--dot]="dotColor(row.color)"
+                [class.is-linked]="row.state === 'linked'"
+                [class.is-armed]="armedKey() === row.key"
+                [class.is-shake]="shakeKey() === row.key"
+                [class.is-hover]="drag()?.hover === row.key"
+                [class.is-seeking]="seeking($any(col.side), row)"
+                [class.is-blocked]="blocked($any(col.side), row)"
+                (pointerdown)="onDown($event, row, $any(col.side))"
+                (pointermove)="onMove($event)"
+                (pointerup)="onUp($event)"
+                (pointercancel)="onCancel()"
+                (click)="onKey($event, row)">
+                <span class="board__ball" aria-hidden="true"></span>
+              </button>
+              @if (row.awayText) { <small class="board__away">{{ row.awayText }}</small> }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+@if (isDemo()) {
+  <div class="demo-banner" role="status">
+    <span class="demo-banner__text">{{ text() }}</span>
+    <button
+      mat-button
+      type="button"
+      class="demo-banner__action"
+      data-action="recomecar"
+      [disabled]="restarting()"
+      (click)="restart()"
+    >
+      Começar de novo
+    </button>
+  </div>
+}

@@ -1,36 +1,34 @@
 import { TestBed } from '@angular/core/testing';
 import { MapToolbarComponent } from './map-toolbar';
 
-function render(inputs: { roleLabel?: string } = {}) {
-  TestBed.configureTestingModule({ imports: [MapToolbarComponent] });
-  const fixture = TestBed.createComponent(MapToolbarComponent);
-  fixture.componentRef.setInput('roleLabel', inputs.roleLabel ?? 'Técnico');
-  fixture.detectChanges();
-  const component = fixture.componentInstance;
-  const openMenu = () => {
-    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-action="conta"]')!.click();
+describe('MapToolbarComponent', { timeout: 20000 }, () => {
+  it('não tem mais a conta: ela fica na barra superior (RI-46)', () => {
+    TestBed.configureTestingModule({ imports: [MapToolbarComponent] });
+    const fixture = TestBed.createComponent(MapToolbarComponent);
     fixture.detectChanges();
-  };
-  const overlay = () => document.querySelector('.cdk-overlay-container') as HTMLElement;
-  return { fixture, component, openMenu, overlay };
-}
-
-describe('MapToolbarComponent — conta', { timeout: 20000 }, () => {
-  it('mostra o papel e Sair', () => {
-    const { openMenu, overlay } = render();
-    openMenu();
-    expect(overlay().textContent).toContain('Técnico');
-    expect(overlay().querySelector('[data-action="sair"]')).toBeTruthy();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-action="conta"]')).toBeNull();
+    expect(root.querySelectorAll('button').length).toBeGreaterThan(0);
   });
 
-  it('Sair emite; usuários ficam no painel lateral, não no menu', () => {
-    const { component, openMenu, overlay } = render({ roleLabel: 'Administrador' });
-    const signedOut = vi.fn();
-    component.signOut.subscribe(signedOut);
-    openMenu();
-    expect(overlay().textContent).toContain('Administrador');
-    expect(overlay().textContent).not.toContain('usuários');
-    overlay().querySelector<HTMLElement>('[data-action="sair"]')!.click();
-    expect(signedOut).toHaveBeenCalled();
+  it('escolher uma ferramenta emite a troca', () => {
+    TestBed.configureTestingModule({ imports: [MapToolbarComponent] });
+    const fixture = TestBed.createComponent(MapToolbarComponent);
+    fixture.detectChanges();
+    const changed = vi.fn();
+    fixture.componentInstance.toolChange.subscribe(changed);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[aria-pressed="false"]')!.click();
+    expect(changed).toHaveBeenCalledWith('addElement');
+  });
+
+  it('fica só com as ferramentas de edição: zoom, camadas e legenda foram para a pilha do canto (RI-49)', () => {
+    TestBed.configureTestingModule({ imports: [MapToolbarComponent] });
+    const fixture = TestBed.createComponent(MapToolbarComponent);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('button').length).toBe(5);
+    const labels = [...root.querySelectorAll('button')].map((button) => button.getAttribute('aria-label'));
+    expect(labels).not.toContain('Aproximar');
+    expect(labels).not.toContain('Legenda');
   });
 });

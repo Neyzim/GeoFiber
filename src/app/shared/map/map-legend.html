@@ -15,13 +15,13 @@
   <div class="map-legend__tools">
     <mat-form-field class="map-legend__search" appearance="outline" subscriptSizing="dynamic">
       <mat-icon matPrefix>search</mat-icon>
-      <mat-label>Buscar</mat-label>
+      <mat-label>Filtrar a lista</mat-label>
       <input
         matInput
         type="search"
         [value]="search()"
         (input)="onSearchInput($event)"
-        placeholder="Nome, descrição ou tag"
+        placeholder="Nome do item"
       />
     </mat-form-field>
 

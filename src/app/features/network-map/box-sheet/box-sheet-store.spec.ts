@@ -10,6 +10,8 @@ import { SpliceApi } from '../../../core/api/resources/splice-api';
 import { SplitterApi } from '../../../core/api/resources/splitter-api';
 import { TrayApi } from '../../../core/api/resources/tray-api';
 import { NotificationService } from '../../../core/services/notification';
+import { NetworkMapRepository } from '../../../core/network/network-map-repository';
+import { parseApiError } from '../../../core/api/api-error';
 import { BoxSheetStore } from './box-sheet-store';
 
 const overview: BoxOverviewResponse = {
@@ -40,7 +42,13 @@ function setup() {
   const connectionApi = { create: ok(), delete: ok() };
   const splitterApi = { create: ok(), delete: ok(), updatePort: ok() };
   const servicePortApi = { create: ok(), update: ok(), delete: ok() };
-  const notifications = { apiError: vi.fn(), success: vi.fn(), warning: vi.fn(), info: vi.fn() };
+  const notifications = {
+    apiError: vi.fn((error: unknown) => parseApiError(error)),
+    success: vi.fn(),
+    warning: vi.fn(),
+    info: vi.fn(),
+  };
+  const repository = { updateCustomer: vi.fn((_id: string, body: object) => of({ id: 'k1', ...body })) };
   TestBed.configureTestingModule({
     providers: [
       BoxSheetStore,
@@ -52,6 +60,7 @@ function setup() {
       { provide: SplitterApi, useValue: splitterApi },
       { provide: ServicePortApi, useValue: servicePortApi },
       { provide: NotificationService, useValue: notifications },
+      { provide: NetworkMapRepository, useValue: repository },
     ],
   });
   return {
@@ -62,6 +71,8 @@ function setup() {
     spliceApi,
     splitterApi,
     servicePortApi,
+    notifications,
+    repository,
   };
 }
 
@@ -94,7 +105,7 @@ describe('BoxSheetStore', () => {
     expect(store.overview()?.box?.name).toBe('CTO-01');
   });
 
-  describe('spliceFibers', () => {
+  describe('spliceFibersQuiet', () => {
     const sides = { inputFiberId: 'f1', inputFiberEnd: 'B' as const, outputFiberId: 'f2', outputFiberEnd: 'A' as const };
 
     it('cria a bandeja e depois a fusão, sem posição, e devolve o id', () => {
@@ -102,10 +113,10 @@ describe('BoxSheetStore', () => {
       store.open('b1');
       spliceApi.create.mockReturnValueOnce(of({ id: 's9' }));
       const done = vi.fn();
-      store.spliceFibers({ kind: 'create', trayNumber: 2, capacity: 12 }, sides, done);
+      store.spliceFibersQuiet({ kind: 'create', trayNumber: 2, capacity: 12 }, sides, done);
       expect(trayApi.create).toHaveBeenCalledWith('b1', { trayNumber: 2, capacity: 12 });
       expect(spliceApi.create).toHaveBeenCalledWith('b1', { trayNumber: 2, ...sides });
-      expect(done).toHaveBeenCalledWith(null, 's9');
+      expect(done).toHaveBeenCalledWith(null, { id: 's9' });
       expect(boxApi.overview).toHaveBeenCalledTimes(2);
       expect(store.saving()).toBe(false);
     });
@@ -113,7 +124,7 @@ describe('BoxSheetStore', () => {
     it('bandeja existente: só a fusão', () => {
       const { store, trayApi, spliceApi } = setup();
       store.open('b1');
-      store.spliceFibers({ kind: 'existing', trayNumber: 1 }, sides, vi.fn());
+      store.spliceFibersQuiet({ kind: 'existing', trayNumber: 1 }, sides, vi.fn());
       expect(trayApi.create).not.toHaveBeenCalled();
       expect(spliceApi.create).toHaveBeenCalledWith('b1', { trayNumber: 1, ...sides });
     });
@@ -122,7 +133,7 @@ describe('BoxSheetStore', () => {
       const { store, trayApi, spliceApi } = setup();
       store.open('b1');
       const done = vi.fn();
-      store.spliceFibers({ kind: 'full' }, sides, done);
+      store.spliceFibersQuiet({ kind: 'full' }, sides, done);
       expect(trayApi.create).not.toHaveBeenCalled();
       expect(spliceApi.create).not.toHaveBeenCalled();
       expect(done).toHaveBeenCalledWith('Esta caixa não comporta mais bandejas.');
@@ -137,7 +148,7 @@ describe('BoxSheetStore', () => {
         ),
       );
       const done = vi.fn();
-      store.spliceFibers({ kind: 'create', trayNumber: 2, capacity: 12 }, sides, done);
+      store.spliceFibersQuiet({ kind: 'create', trayNumber: 2, capacity: 12 }, sides, done);
       expect(done).toHaveBeenCalledWith('A posição 6 desta bandeja já está ocupada.');
       expect(store.saving()).toBe(false);
       expect(boxApi.overview).toHaveBeenCalledTimes(2);
@@ -147,8 +158,8 @@ describe('BoxSheetStore', () => {
       const { store, spliceApi } = setup();
       store.open('b1');
       spliceApi.create.mockReturnValueOnce(new Subject());
-      store.spliceFibers({ kind: 'existing', trayNumber: 1 }, sides, vi.fn());
-      store.spliceFibers({ kind: 'existing', trayNumber: 1 }, sides, vi.fn());
+      store.spliceFibersQuiet({ kind: 'existing', trayNumber: 1 }, sides, vi.fn());
+      store.spliceFibersQuiet({ kind: 'existing', trayNumber: 1 }, sides, vi.fn());
       expect(spliceApi.create).toHaveBeenCalledTimes(1);
     });
   });
@@ -187,6 +198,129 @@ describe('BoxSheetStore', () => {
       label: 'P3',
       fiberId: 'f1',
       fiberEnd: 'B',
+    });
+  });
+
+  describe('escritas do diagrama (com retorno, sem snackbar)', () => {
+    const splice = {
+      id: 's1',
+      trayNumber: 1,
+      positionNumber: 5,
+      attenuationDb: 0.05,
+      inputFiberId: 'f1',
+      inputFiberEnd: 'B' as const,
+      outputFiberId: 'f2',
+      outputFiberEnd: 'A' as const,
+    };
+
+    it('restoreSplice recria na mesma bandeja, posição e perda', () => {
+      const { store, spliceApi, trayApi, notifications } = setup();
+      store.open('b1');
+      spliceApi.create.mockReturnValueOnce(of({ ...splice, id: 's2' }));
+      const done = vi.fn();
+      store.restoreSplice(splice, done);
+      expect(trayApi.create).not.toHaveBeenCalled();
+      expect(spliceApi.create).toHaveBeenCalledWith('b1', {
+        trayNumber: 1,
+        positionNumber: 5,
+        attenuationDb: 0.05,
+        inputFiberId: 'f1',
+        inputFiberEnd: 'B',
+        outputFiberId: 'f2',
+        outputFiberEnd: 'A',
+      });
+      expect(done).toHaveBeenCalledWith(null, expect.objectContaining({ id: 's2' }));
+      expect(notifications.success).not.toHaveBeenCalled();
+    });
+
+    it('restoreSplice cria a bandeja antes quando ela sumiu', () => {
+      const { store, spliceApi, trayApi } = setup();
+      store.open('b1');
+      store.restoreSplice({ ...splice, trayNumber: 4 }, vi.fn());
+      expect(trayApi.create).toHaveBeenCalledWith('b1', { trayNumber: 4, capacity: 12 });
+      expect(spliceApi.create).toHaveBeenCalledWith('b1', expect.objectContaining({ trayNumber: 4 }));
+    });
+
+    it('assignCustomer liga e libera a porta pelo repositório', () => {
+      const { store, repository, boxApi } = setup();
+      store.open('b1');
+      const customer = {
+        id: 'k1',
+        name: 'Maria',
+        contractCode: 'C1',
+        status: 'ACTIVE' as const,
+        location: { longitude: 1, latitude: 2 },
+      };
+      const done = vi.fn();
+      store.assignCustomer(customer, 'p1', done);
+      expect(repository.updateCustomer).toHaveBeenCalledWith('k1', expect.objectContaining({ servicePortId: 'p1' }));
+      expect(done).toHaveBeenCalledWith(null, expect.objectContaining({ id: 'k1' }));
+      expect(boxApi.overview).toHaveBeenCalledTimes(2);
+
+      store.assignCustomer({ ...customer, servicePortId: 'p1' }, null, vi.fn());
+      const body = repository.updateCustomer.mock.calls[1][1] as Record<string, unknown>;
+      expect('servicePortId' in body).toBe(false);
+      expect(body['name']).toBe('Maria');
+    });
+
+    it('removeSplice com erro 409 devolve a frase e não avisa sucesso', () => {
+      const { store, spliceApi, notifications } = setup();
+      store.open('b1');
+      spliceApi.delete.mockReturnValueOnce(
+        throwError(() => new HttpErrorResponse({ status: 409, error: { detail: 'qualquer' } })),
+      );
+      const done = vi.fn();
+      store.removeSplice(splice, done);
+      expect(done).toHaveBeenCalledTimes(1);
+      expect(done.mock.calls[0][0]).toEqual(expect.any(String));
+      expect(notifications.success).not.toHaveBeenCalled();
+      expect(store.saving()).toBe(false);
+    });
+
+    it('com gravação em andamento, done recebe o pedido de espera', () => {
+      const { store, spliceApi } = setup();
+      store.open('b1');
+      spliceApi.delete.mockReturnValueOnce(new Subject());
+      store.removeSplice(splice, vi.fn());
+      const done = vi.fn();
+      store.removeSplice(splice, done);
+      expect(done).toHaveBeenCalledWith('Aguarde a gravação anterior.');
+    });
+
+    it('spliceFibersQuiet devolve a emenda inteira sem snackbar', () => {
+      const { store, spliceApi, notifications } = setup();
+      store.open('b1');
+      spliceApi.create.mockReturnValueOnce(of(splice));
+      const done = vi.fn();
+      store.spliceFibersQuiet(
+        { kind: 'existing', trayNumber: 1 },
+        { inputFiberId: 'f1', inputFiberEnd: 'B', outputFiberId: 'f2', outputFiberEnd: 'A' },
+        done,
+      );
+      expect(done).toHaveBeenCalledWith(null, splice);
+      expect(notifications.success).not.toHaveBeenCalled();
+    });
+
+    it('setSplitterPortFiber liga a fibra mantendo a atenuação e avisa pelo done', () => {
+      const { store, splitterApi, notifications } = setup();
+      store.open('b1');
+      const input = store.overview()!.splitters![0].ports![0];
+      const done = vi.fn();
+      store.setSplitterPortFiber('sp1', input, { fiberId: 'f1', fiberEnd: 'B' }, done);
+      expect(splitterApi.updatePort).toHaveBeenCalledWith('sp1', 'in', { attenuationDb: 0.3, fiberId: 'f1', fiberEnd: 'B' });
+      expect(done).toHaveBeenCalledWith(null);
+      expect(notifications.success).not.toHaveBeenCalled();
+    });
+
+    it('addSplitter envia connectorized (o backend já não precisa de createServicePorts)', () => {
+      const { store, splitterApi } = setup();
+      store.open('b1');
+      store.addSplitter('RATIO_1_8', true, false);
+      expect(splitterApi.create).toHaveBeenCalledWith('b1', {
+        ratio: 'RATIO_1_8',
+        balanced: true,
+        connectorized: false,
+      });
     });
   });
 });

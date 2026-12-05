@@ -96,8 +96,23 @@ describe('TraceSheetComponent', { timeout: 20000 }, () => {
     let left = 0;
     fixture.componentInstance.leave.subscribe(() => left++);
 
+    expect(el().querySelector('[data-back]')?.textContent?.trim()).toBe('Voltar à ficha');
     el().querySelector<HTMLButtonElement>('[data-back]')?.click();
     expect(left).toBe(1);
+  });
+
+  it('com uma saída aberta, o botão diz Voltar ao passo anterior', () => {
+    render({
+      status: 'REACHED_CUSTOMERS',
+      steps: [],
+      breaks: [],
+      branches: [{ outputNumber: 1, status: 'CUSTOMERS', customerCount: 4, traceRef: 'porta-1' }],
+    });
+    fixture.componentInstance.store.open('SPLITTER', 's1', 'DOWNSTREAM');
+    fixture.detectChanges();
+    el().querySelector<HTMLButtonElement>('[data-branch-open]')?.click();
+    fixture.detectChanges();
+    expect(el().querySelector('[data-back]')?.textContent?.trim()).toBe('Voltar ao passo anterior');
   });
 
   it('sem origem e sem saída aberta, o botão Voltar não aparece', () => {

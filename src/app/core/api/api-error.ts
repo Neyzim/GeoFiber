@@ -14,7 +14,7 @@ export interface ApiError {
 }
 
 const OFFLINE_MESSAGE =
-  'Não foi possível conectar ao servidor do GeoFiber. Verifique se o backend está rodando.';
+  'Não foi possível conectar ao servidor do Geo Fiber. Verifique se o backend está rodando.';
 const SERVER_MESSAGE = 'Erro inesperado no servidor. Tente novamente.';
 const FIELDS_MESSAGE = 'Verifique os campos destacados.';
 
@@ -27,10 +27,18 @@ const BACKEND_PT_DETAILS = new Set([
   'Só o criador pode alterar este elemento.',
   'Só o dono de um dos elementos pode alterar esta ligação.',
   'Você não pode desativar a própria conta.',
+  'Você não pode mudar o próprio papel.',
+  'Seu usuário não está em nenhum provedor ativo.',
+  'Este usuário já está neste provedor.',
+  'Na demonstração só dá para cadastrar e-mails novos.',
+  'Este e-mail é de uma conta de demonstração. Use outro e-mail.',
+  'Este usuário também trabalha para outro provedor; só ele pode trocar a própria senha.',
   'E-mail já cadastrado.',
   'A senha precisa ter pelo menos 10 caracteres.',
   'Usuário não encontrado.',
   'Muitas tentativas de entrar. Espere 15 minutos e tente de novo.',
+  'Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo.',
+  'A demonstração está cheia agora. Tente de novo mais tarde.',
 ]);
 
 /** Frases do backend técnicas demais para quem está no meio do uso. */

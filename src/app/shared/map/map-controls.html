@@ -1,0 +1,38 @@
+<div class="map-controls" role="toolbar" aria-label="Controles do mapa" aria-orientation="horizontal">
+  <button mat-icon-button type="button" class="map-controls__button" data-action="camadas"
+    aria-label="Camadas do mapa" matTooltip="Camadas do mapa" matTooltipPosition="above"
+    [class.is-active]="showLayerPanel()" [attr.aria-pressed]="showLayerPanel()"
+    (click)="toggleLayerPanel.emit()">
+    <mat-icon>layers</mat-icon>
+  </button>
+  <button mat-icon-button type="button" class="map-controls__button" data-action="legenda"
+    aria-label="Legenda" matTooltip="Legenda" matTooltipPosition="above"
+    [class.is-active]="showLegend()" [attr.aria-pressed]="showLegend()"
+    (click)="toggleLegend.emit()">
+    <mat-icon>legend_toggle</mat-icon>
+  </button>
+
+  <mat-divider vertical />
+
+  <button mat-icon-button type="button" class="map-controls__button" data-action="localizacao"
+    aria-label="Minha localização" matTooltip="Minha localização" matTooltipPosition="above"
+    (click)="locate.emit()">
+    <mat-icon>my_location</mat-icon>
+  </button>
+  <button mat-icon-button type="button" class="map-controls__button" data-action="enquadrar"
+    aria-label="Enquadrar todos os elementos" matTooltip="Enquadrar todos os elementos" matTooltipPosition="above"
+    [disabled]="visibleCount() === 0" (click)="fitToPins.emit()">
+    <mat-icon>center_focus_strong</mat-icon>
+  </button>
+
+  <mat-divider vertical />
+
+  <button mat-icon-button type="button" class="map-controls__button" data-action="aproximar"
+    aria-label="Aproximar" matTooltip="Aproximar" matTooltipPosition="above" (click)="zoomIn.emit()">
+    <mat-icon>add</mat-icon>
+  </button>
+  <button mat-icon-button type="button" class="map-controls__button" data-action="afastar"
+    aria-label="Afastar" matTooltip="Afastar" matTooltipPosition="above" (click)="zoomOut.emit()">
+    <mat-icon>remove</mat-icon>
+  </button>
+</div>

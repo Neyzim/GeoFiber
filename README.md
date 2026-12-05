@@ -51,6 +51,13 @@ No backend de produção: `API_DOCS_ENABLED` sem valor (Swagger desligado), `GEO
 forte e, atrás de proxy, `server.forward-headers-strategy=native` (o limite de tentativas de login
 usa o IP do cliente). O build de produção não gera source maps.
 
+**Demonstração.** Para mostrar o sistema sem cadastro (portfólio), ligue `DEMO_ENABLED=true` no backend:
+`/entrar` passa a mostrar "Experimentar sem cadastro". Cada visitante ganha uma rede de exemplo própria por
+24 h (5 por endereço por hora, 50 ativas ao mesmo tempo, limpeza de hora em hora). Sem a variável (padrão
+`false`) o botão não aparece. "Começar de novo" apaga a demonstração anterior no servidor. Antes de ligar
+atrás da Netlify, confira o endereço do visitante (aviso em `geofiber-backend/docs/PUBLICAR-GRATUITO.md`).
+Detalhes em `geofiber-backend/API.md` ("Demonstração").
+
 **Teste gratuito na Netlify.** O arquivo `public/_redirects` (copiado para o `dist` no build) faz a
 Netlify encaminhar `/api/*` para o backend no Render e devolver `index.html` para as rotas do app. Na
 Netlify: build `npm run build`, pasta publicada `dist/geofiber/browser`. Se o serviço no Render tiver
@@ -63,7 +70,7 @@ Toda chamada à API envia `Accept-Language: pt-BR`, para as mensagens de valida�
 
 Os tipos TypeScript das requisições e respostas são gerados a partir do OpenAPI do backend e
 ficam em `src/app/core/api/generated/schema.d.ts` (não edite à mão). Quando o backend mudar,
-com ele rodando:
+com ele rodando (e `API_DOCS_ENABLED=true` no `.env` do backend):
 
 ```bash
 npm run api:types
@@ -82,7 +89,7 @@ Use os tipos pelos aliases de `src/app/core/api/api-types.ts` (ex.: `BoxResponse
 | `src/app/core/network/` | Camada do mapa: catálogo visual, conversão para marcadores/linhas, repositório (fala com a API) e estado da tela. |
 | `src/app/features/network-map/cable-sheet/` | Ficha do cabo: por onde passa (lista editável), tubos e fibras. |
 | `src/app/features/network-map/box-sheet/` | Ficha da caixa: resumo das fusões, conectores, splitters e portas de atendimento. |
-| `src/app/features/box-splices/` | Diagrama de fusões (`/caixas/:boxId/fusoes`): uma aba por cabo com o destino de cada fibra, gaveta com o desenho da ligação e emenda por dois toques (a bandeja é escolhida ou criada sozinha). |
+| `src/app/features/box-splices/` | Fusões e portas (`/caixas/:boxId/fusoes`, RI-52): duas colunas de fibras com arrastar e soltar para emendar (a bandeja é escolhida ou criada sozinha), aba Portas da CTO com o leque do splitter e os clientes aguardando instalação, e Desfazer em toda mudança. |
 | `src/app/core/import/` | Importação de KMZ/KML: leitura do arquivo e do KML, agrupamento, reconhecimento de duplicados, prévia e montagem do pedido. |
 | `src/app/features/impact/` | Impacto de manutenção: ficha com os clientes, caixas e OLTs que ficam sem sinal se um cabo, caixa ou OLT sair (só leitura). |
 | `src/app/features/trace/` | Rastreio da fibra: ficha com o caminho até a OLT ou até os clientes, quebras e saídas do splitter (só leitura). |
@@ -112,4 +119,10 @@ cookie httpOnly `Secure`, aceito pelo navegador só em HTTPS ou em `http://local
 front precisa estar em `CORS_ALLOWED_ORIGINS` no backend (padrão `http://localhost:4200`). O primeiro
 usuário administrador é criado pelo backend na primeira subida (variáveis `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`).
 Os demais usuários são cadastrados, desativados e têm a senha trocada pelo administrador em
-**Usuários**, no painel lateral do mapa (`/usuarios`).
+**Usuários**, no menu **Mais** da barra de cima do mapa (`/usuarios`).
+
+**Vários provedores:** cada provedor tem a própria rede e equipe; o token vale para um provedor e a
+troca é pelo menu da conta (recarrega o app). O administrador inicial (`ADMIN_EMAIL`) também é o dono
+da plataforma e cuida dos provedores em **Provedores** (`/plataforma`): a equipe de cada um
+(`/plataforma/provedores/:id`) e todas as contas em **Pessoas** (`/plataforma/pessoas`). Detalhes em `docs/SPECS.md`
+(RI-44) e, no backend, `API.md`.

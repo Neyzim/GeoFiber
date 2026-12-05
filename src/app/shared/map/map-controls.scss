@@ -1,0 +1,45 @@
+// Barra horizontal no canto inferior esquerdo do mapa (RI-49): fica fora da ficha (direita), então não
+// precisa se mover quando uma ficha abre.
+:host { display: block; }
+
+.map-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 2px;
+  height: 40px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-panel);
+  background: var(--gf-surface);
+  box-shadow: var(--gf-shadow-float);
+}
+
+.map-controls__button {
+  --mat-icon-button-state-layer-shape: var(--gf-radius-control);
+  --mat-icon-button-state-layer-size: 34px;
+  --mat-icon-button-icon-size: 20px;
+  --mat-icon-button-touch-target-display: none;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: var(--gf-radius-control);
+  color: var(--gf-text-2);
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  &.is-active {
+    background: var(--gf-accent-soft);
+    color: var(--gf-on-accent-soft);
+  }
+}
+
+mat-divider {
+  height: 24px;
+  margin: 0 2px;
+}

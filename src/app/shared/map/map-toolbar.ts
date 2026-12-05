@@ -1,8 +1,6 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TOOL_LABELS } from '../../core/constants/map.constants';
 import { MapTool } from '../../core/models/geo.model';
@@ -15,34 +13,20 @@ interface ToolOption {
   creates: boolean;
 }
 
-/** Barra flutuante de ferramentas do mapa (seleção, criação e navegação). */
+/** Barra flutuante de ferramentas de edição (seleção, criação e ajuste). Zoom, camadas e legenda ficam em `app-map-controls` (RI-49). */
 @Component({
   selector: 'app-map-toolbar',
-  imports: [MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule, MatTooltipModule],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule],
   templateUrl: './map-toolbar.html',
   styleUrl: './map-toolbar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MapToolbarComponent {
   readonly activeTool = input<MapTool>('select');
-  readonly showLayerPanel = input(false);
-  readonly showLegend = input(false);
-  /** Quantidade de elementos visíveis — habilita/desabilita ações dependentes. */
-  readonly visibleCount = input(0);
   /** Libera as ferramentas de criação (rede carregada e permissão de edição). */
   readonly editable = input(true);
 
-  /** Papel de quem entrou, em português ("Técnico", "Administrador"). */
-  readonly roleLabel = input('');
-
   readonly toolChange = output<MapTool>();
-  readonly zoomIn = output<void>();
-  readonly zoomOut = output<void>();
-  readonly locate = output<void>();
-  readonly fitToPins = output<void>();
-  readonly toggleLayerPanel = output<void>();
-  readonly toggleLegend = output<void>();
-  readonly signOut = output<void>();
 
   /** Ferramentas de seleção, criação e ajuste de posição (as de edição exigem `editable`). */
   protected readonly tools: readonly ToolOption[] = [

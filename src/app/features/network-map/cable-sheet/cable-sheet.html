@@ -27,16 +27,18 @@
           </button>
         </mat-menu>
       }
-      <button mat-icon-button type="button" matTooltip="Ver impacto de manutenção" aria-label="Ver impacto de manutenção"
-        data-impact (click)="impact.emit()">
-        <mat-icon>warning_amber</mat-icon>
-      </button>
       <button mat-icon-button type="button" matTooltip="Fechar ficha" aria-label="Fechar ficha" (click)="closed.emit()">
         <mat-icon>close</mat-icon>
       </button>
     </header>
     <app-unifilar-summary [sides]="sides()" [code]="role().code" [color]="role().color" [state]="lineState()"
       emptyIncoming="Sem início na lista" emptyOutgoing="Sem fim na lista" />
+    <div class="sheet__quick-actions" role="group" aria-label="Ações">
+      <button mat-flat-button type="button" data-impact (click)="impact.emit()">
+        <mat-icon>groups</mat-icon>
+        Ver clientes afetados
+      </button>
+    </div>
     <app-sheet-tabs [tabs]="tabs" [(active)]="tab" />
   </div>
 

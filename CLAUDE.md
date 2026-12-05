@@ -44,18 +44,20 @@ leaflet.markercluster (CommonJS liberado no `angular.json`), Vitest via `ng test
 | Caminho | O quê |
 |---|---|
 | `src/app/core/api/` | Cliente HTTP por recurso (`resources/*-api.ts`), tipos gerados, tradução de erros (`error-messages.ts`). |
-| `src/app/core/auth/` | `auth-session` (sessão, refresh único, renovação), `auth.interceptor`, `auth-guards` (`authGuard`, `guestGuard`, `safeReturnUrl`), `auth-api`, `jwt`, `roles`. `adminGuard`. Página `/entrar` em `features/auth/`; `/usuarios` em `features/users/` (`users-store`, `users-page`); diálogos de cadastro e troca de senha em `shared/users/`. |
+| `src/app/core/auth/` | `auth-session` (sessão, refresh único, renovação, `/auth/me`, trocar de provedor), `auth.interceptor`, `auth-guards` (`authGuard`, `guestGuard`, `adminGuard`, `tenantGuard`, `platformGuard`, `safeReturnUrl`), `auth-api` (inclui `demoStatus`/`startDemo`), `demo-time`, `jwt` (`tid`, `pa`), `roles`. `core/services/app-reload` recarrega o app na troca. `/plataforma` em `features/platform/` (`platform-store`, `platform-page`, `tenant-form-dialog`; equipe `tenant-team-page` + `tenant-members-api`; `people-page`/`people-store` em `/plataforma/pessoas`). A tela de usuários usa `core/api/resources/members-api` (`MembersApi`/`PasswordResetApi`, padrão `UserApi`). Página `/entrar` em `features/auth/`; `/usuarios` em `features/users/` (`users-store`, `users-page`); diálogos de cadastro e troca de senha em `shared/users/`. |
 | `src/app/core/network/` | Regras puras e estado do mapa: `network-catalog` (grupos, funções, situações, estilo das linhas), `map-element`, `network-map-repository` (único ponto que fala com a API para o mapa), `network-map-state` (seleção, busca, filtros), `optical-catalog`, `cable-route`, `box-interior`, `olt-ports`, `customer-rules`, `glossary`, `view-summary`. |
 | `src/app/features/network-map/` | Página do mapa e as fichas laterais: `cable-sheet/`, `box-sheet/` (com `fiber-link-dialog`), `olt-sheet/`, `customer-sheet/`; `sheet-support.ts`. |
 | `src/app/core/import/` | Importação de KMZ/KML: `network-file` (zip e encoding), `kml-reader`, `import-groups`, `import-match` (duplicados), `import-request` (pedido e ligação de pontas), `import-preview`. |
 | `src/app/features/trace/` | Rastreio da fibra: `trace-store` (consulta, sentido, "Voltar"), `trace-sheet`. Regras em `core/network/trace-view` e `trace-map`. |
 | `src/app/features/impact/` | Impacto de manutenção: `impact-store` (consulta), `impact-sheet` (clientes por caixa). Regras em `core/network/impact-view`. |
 | `src/app/features/network-import/` | Tela `/importar`: `network-import-store` (estado), `network-import-page`, `import-group-row`. |
-| `src/app/features/box-splices/` | Diagrama de fusões `/caixas/:boxId/fusoes`: `box-splices-page`, `fiber-list` (abas por cabo), `fiber-drawer` (gaveta), `splice-detail`. Regras em `core/network/{fiber-destinations,splice-plan,splice-board}.ts`; volta ao mapa por `core/services/map-return.ts`. |
-| `src/app/shared/map/` | `geo-map` (Leaflet), marcadores, barra de ferramentas, legenda, barra de status. |
+| `src/app/features/box-splices/` | Fusões e portas `/caixas/:boxId/fusoes` (RI-52): `box-splices-page`, `splice-board` (duas colunas, SVG, arrasto), `port-board` (leque e portas), `waiting-list`, `board-panel` (painel, só com algo escolhido), `board-help` ("?" com a dica), `undo-toast`. Regras em `core/network/{splice-columns,splice-geometry,port-board,fiber-destinations,splice-plan,splice-board}.ts`; arrasto em `shared/common/drag-tracker`; "+ Splitter" em `shared/network/splitter-dialog`; volta ao mapa por `core/services/map-return.ts`. |
+| `src/app/shared/map/` | `geo-map` (Leaflet), marcadores, barra de ferramentas, legenda, barra de status ("Detalhes técnicos"). |
+| `src/app/shared/shell/` | `app-top-bar` (barra superior translúcida: provedor, busca, Ajuda, Mais, tema, conta; `solid` nas telas de apoio), `app-global-search` (busca por nome; regras em `core/network/global-search.ts`) e `app-page-header` (cabeçalho das telas de apoio). RI-46, RI-50. `features/shell/support-shell` é o layout das telas de apoio. |
 | `src/app/shared/network/` | Formulários de OLT, caixa e cliente (`form-support.ts` compartilhado). |
 | `src/app/shared/cable/` | Formulário do cabo. |
 | `src/app/shared/help/` | Glossário, "?" nos termos, "O que estou vendo?". |
+| `src/app/shared/demo/` | `app-demo-banner`: faixa da demonstração no topo do mapa (tempo restante, "Começar de novo"). Tempo em `core/auth/demo-time`. |
 | `src/app/shared/common/` | `app-fiber-dot` (bolinha ABNT), `app-occupancy-badge` ("3/12"), `app-sheet-tabs`. |
 | `src/app/shared/diagram/` | `app-unifilar-summary` (linha do topo da ficha), `app-diagram-line` (uma emenda). |
 | `src/theme/_tokens.scss` | Tokens `--gf-*` (cores `light-dark()`, raios, sombra, fontes) e ponte para `--mat-sys-*`. Nunca `prefers-color-scheme` em estilo. |
@@ -159,23 +161,103 @@ commitado pelo dono.
 plano `docs/superpowers/plans/2026-11-22-ajustes-finais-teste.md`, RI-41): "Escolher no mapa" não perde a
 lista ao clicar noutro cabo, ficha da caixa recarrega após "Editar dados", trocar a ponta limpa a fibra,
 vértice a ≤ 6px conta como o mesmo, progresso do lote de portas PON, reclicar o cabo em "Mover cabo" não
-busca de novo. Roteiro do teste: `docs/ROTEIRO-TESTE-USABILIDADE.md`. Não commitado. Próximo passo: o dono
+busca de novo. Roteiro do teste: `docs/ROTEIRO-TESTE-USABILIDADE.md`. Commitado (`a34c007`). Próximo passo: o dono
 testa com um técnico; as anotações viram a próxima rodada de ajustes.
 
 **Revisão de vazamentos antes de publicar** (2026-11-22, RI-42, README "Publicar"): balões de impacto e de
 quebra do rastreio escapam o texto (`plainPopup`); build de produção com `environment.prod.ts` (`/api/v1`
 no mesmo endereço) e sem source maps; mensagem do `429` no login. No backend (a pedido do dono): Swagger
 desligado por padrão (`API_DOCS_ENABLED`) e limite de 5 logins errados em 15 min (`LoginAttemptLimiter`).
-Não commitado.
+Commitado (`a34c007`).
 
 **Painel lateral no celular** (2026-11-23, design `docs/superpowers/specs/2026-11-23-painel-lateral-celular-design.md`,
 plano `docs/superpowers/plans/2026-11-23-painel-lateral-celular.md`, RI-43): abaixo de 900px, recolhido é só o
 ☰ flutuante (a barra de ferramentas desce para `top: 60px`); aberto fica por cima do mapa e tocar fora fecha.
-Não commitado.
+Commitado (`a34c007`).
 
-Testes: 104 arquivos / 614 passando; build ok.
+**Zoom alto do mapa** (2026-11-24, RI-31): camadas com `maxZoom` 20 e `maxNativeZoom` (ruas 19, satélite 17); o fundo não some nem mostra "Map data not yet available". Commitado (`bed9af8`).
+
+**Vários provedores** (2026-11-25, design `docs/superpowers/specs/2026-11-24-varios-provedores-design.md`,
+planos `geofiber-backend/docs/superpowers/plans/2026-11-24-varios-provedores.md` e
+`docs/superpowers/plans/2026-11-24-varios-provedores-front.md`, RI-44, GUIA "Provedores"; branch
+`feature/multi-tenant` nos dois repositórios): backend com `tenant`/`tenant_membership`, `@TenantId` +
+Row Level Security, `/auth/me`, `/auth/switch-tenant`, usuários por provedor, `/platform/tenants`.
+Front: sessão com provedor, troca pelo menu da conta, mudar papel, `/plataforma` com a equipe de
+cada provedor e Pessoas (todas as contas: bloquear, trocar senha) — design
+`docs/superpowers/specs/2026-11-25-equipes-e-pessoas-design.md`, plano `docs/superpowers/plans/2026-11-25-equipes-e-pessoas.md`. Commitado (front `a34c007`, back
+`a690b71`; enviados na branch `feature/multi-tenant`, PR para `develop` feito pelo dono).
+
+**Demonstração** (2026-12-03, plano `docs/superpowers/plans/2026-12-03-demonstracao.md`, design
+`docs/superpowers/specs/2026-11-24-varios-provedores-design.md`, RI-45, GUIA "Demonstração", README
+"Publicar"): `GET /demo` e `POST /demo/sessions`; "Experimentar sem cadastro" em `/entrar` (só com
+`DEMO_ENABLED=true` no backend), faixa "Demonstração · os dados somem em N h" no mapa com "Começar de
+novo", sessão vencida cai em `/entrar?demo=fim`. Não commitado. Falta conferir no navegador (dono).
+Próximo: orçamento óptico etapa 1.
+
+**Interface principal, entrega 1** (2026-12-04, origem `Refactor_Interface.md`; design
+`docs/superpowers/specs/2026-12-03-interface-principal-design.md`, plano
+`docs/superpowers/plans/2026-12-04-interface-principal.md`, RI-46, GUIA "Como usar o mapa" e
+"Atendimento"): painel lateral saiu; barra superior translúcida com busca global, Ajuda, Mais e conta;
+mapa em tela cheia; fileira de ações com texto nas fichas ("Ver clientes afetados", "Ver fusões",
+"Rastrear sinal"); "Voltar ao passo anterior"/"Voltar à ficha", "Manter contrato", "Filtrar a lista";
+barra de situação com "Detalhes técnicos"; tokens `--gf-chrome-*`, `--gf-brand-*`, `--gf-unifilar-*`
+(congelados). Paleta escolhida para a Etapa 2: **Petróleo**. Não commitado; falta conferir no navegador
+(dono). Backend com cabos afetados no impacto (`cables`, `totals.cables`) e `GET /impact/olt-ports/{id}`
+(`OLT_PORT`) feito a pedido do dono em 2026-12-04 (RT-13 lá; tipos gerados); **falta no front**: "Ver clientes
+afetados" na porta da OLT e desenhar os cabos afetados (design §8).
+Próximas: entrega 2 (controles do mapa, cabos mais limpos, §7.2 do design), entrega 3 (telas de apoio),
+Etapa 2 (Impeccable: paleta, tipografia, identidade dos botões) e Etapa 3 (animações).
+
+**Identidade visual Petróleo — Etapa 2** (2026-12-04, design
+`docs/superpowers/specs/2026-12-04-identidade-visual-petroleo-design.md`, plano
+`docs/superpowers/plans/2026-12-04-identidade-visual-petroleo.md`, RI-47, `DESIGN.md` "Paleta da interface"):
+escala `--gf-brand-*` em Petróleo, botões "Tonal" (escolha do dono entre 3 opções), Plex mantida com
+títulos 600 e dicas de 13px, barra com tom petróleo, `gf-danger`. Não commitado; falta conferir no
+navegador (dono). Próximas: entrega 2, entrega 3 e Etapa 3 (animações).
+
+**Animações — Etapa 3** (2026-12-04, design `docs/superpowers/specs/2026-12-04-animacoes-design.md`, plano
+`docs/superpowers/plans/2026-12-04-animacoes.md`, RI-48): entradas de fichas e painéis por `@starting-style`
+em `styles.scss`, gaveta que desliza ao fechar e fecha com puxão rápido (`SHEET_FLICK`), faixa "Criar …";
+tokens `--gf-ease-*`. `DESIGN.md` reescrito no formato do Impeccable (`/impeccable document`, mesclado) com
+`.impeccable/design.json`. Não commitado; falta conferir no navegador (dono), principalmente no celular.
+
+**Controles do mapa e cabos limpos — entrega 2** (2026-12-04, design
+`docs/superpowers/specs/2026-12-04-controles-e-cabos-design.md`, plano
+`docs/superpowers/plans/2026-12-04-controles-e-cabos.md`, RI-49, GUIA "Como usar o mapa"): ferramentas de
+edição à esquerda; `shared/map/map-controls` (camadas, legenda, localização, enquadrar, zoom) no canto
+inferior direito com legenda/camadas ao lado (uma de cada vez, `core/network/map-panels`); legenda fechada no
+celular; cabos com 3 espessuras, contorno branco e pontinhos nas caixas (`core/network/cable-stops`, zoom ≥ 16).
+Não commitado; falta conferir no navegador (dono), e a captura do celular depois da última correção de altura
+(o limite de demonstrações por hora barrou). Próxima: entrega 3 (telas de apoio).
+
+**Telas de apoio — entrega 3** (2026-12-04, design `docs/superpowers/specs/2026-12-04-telas-de-apoio-design.md`,
+plano `docs/superpowers/plans/2026-12-04-telas-de-apoio.md`, RI-50, GUIA "Como usar o mapa"): layout de rota
+`features/shell/support-shell` (barra `solid`, "Voltar ao mapa", coluna de 960px) como pai de `/modelos`,
+`/importar`, `/usuarios` e `/plataforma/...`; cabeçalho `shared/shell/page-header`. Não commitado; falta
+conferir no navegador (dono), incluindo o dono da plataforma sem provedor (não dá para entrar assim pela
+demonstração).
+
+**Ajustes pedidos depois das entregas** (2026-12-04): barra de controles horizontal no canto inferior
+esquerdo (não se move com a ficha), cliques nos cabos de volta (painéis dos pontinhos e do contorno sem
+`pointer-events`) e balão centralizado na área livre ao selecionar (RI-51, `core/network/popup-pan`,
+`mapInsets`). Não commitado.
+
+**Fusões e portas por arrastar** (2026-12-04, design `docs/superpowers/specs/2026-12-04-fusoes-e-portas-design.md`,
+plano `docs/superpowers/plans/2026-12-04-fusoes-e-portas.md`, RI-52, GUIA "Fusões e portas da CTO"): etapa 2 do
+diagrama de fusões. Duas colunas com arrastar e soltar (ou dois toques), aba Portas da CTO com o leque do splitter
+conectorizado, "Aguardando instalação" e "+ Splitter", aviso com Desfazer em toda mudança; ficha da caixa com
+"Conectorizado". Saíram `fiber-list`, `fiber-drawer`, `splice-detail` e `spliceFibers`/`deleteSplice` do store.
+Backend com `connectorized` no splitter (RN-24/RN-25, migração V13; feito a pedido do dono em 2026-12-04, não
+commitado no backend); `npm run api:types` feito, `SplitterKind` saiu. Conferido no navegador (Edge, demonstração, 390×844 e 1440×900, tema escuro):
+emendar arrastando, Desfazer, leque. Não deu para conferir: arrastar cliente (a demonstração não tem cliente sem
+porta) e rolar a coluna com o dedo (12 fibras cabem sem rolar). Não commitado.
+
+Testes: 135 arquivos / 848 passando; build ok.
 
 ### Decisões tomadas sem o dono (revisar se algo incomodar)
+
+- Nome na tela (pedido do dono, 2026-12-04): **"Geo Fiber"**, separado — títulos das abas, barra superior, tela de entrada,
+  mensagem de servidor fora do ar e `docs/GUIA.md`. Código, pacotes, repositórios, README e o Swagger do backend seguem "GeoFiber".
 
 - Erro do servidor ao salvar a lista do cabo mantém o rascunho aberto.
 - Um único diálogo de fibras serve fusão, conector, splitter e porta; sempre envia a ponta explícita.
@@ -195,9 +277,26 @@ Testes: 104 arquivos / 614 passando; build ok.
 - Fusões: "+ bandeja" mostra as capacidades em botões (6/12/24/36/48), sem menu.
 - Mapa: barra de ferramentas em coluna fina (40px, botões de 34px) e painel lateral expandido com 232px (RI-34).
 - Mapa: listras com zoom do navegador ≠ 100% vinham do `plus-lighter` do Leaflet 1.9.4; `styles.scss` usa blocos de 257px com mistura normal (conferido em 50%, 67%, 100% e 125%).
-- Mapa: ajuda no canto inferior esquerdo; a escala do Leaflet foi para o canto inferior direito; escolha de tipo vira popup de 216px ao lado da barra.
+- Mapa: escolha de tipo vira popup de 216px ao lado da barra. Escala do Leaflet no canto inferior direito; a barra de controles (horizontal, pedido do dono para não se mover com a ficha aberta) fica no canto inferior esquerdo (RI-49).
+- Entrega 2 (2026-12-04): sem o serviço `map-palette` (cores dos cabos não mudam com o tema; seguem em `CABLE_ROLES`); cores dos tipos mantidas; pontinhos deduzidos pela posição (vértice a ≤ 1 m de caixa/OLT).
+- Fusões e portas (2026-12-04): seletores das colunas com `<select>` nativo (como na Importação); com o ponto a
+  56px da borda só o número cabe por fora: o nome da cor vai no `aria-label`/`title` e "→ Cabo 03…" do lado de
+  dentro; "Rastrear sinal" mantido no painel da emenda; toque em fibra ligada a splitter só mostra o aviso com o
+  destino; a rede só é carregada por link direto na CTO.
+- Fusões e portas (pedido do dono, 2026-12-04): a dica foi para um "?" no canto superior direito que abre no
+  hover (no toque, ao tocar); sem nada escolhido não há painel e o quadro usa a tela inteira (sem largura
+  máxima; a coluna cresce até a altura da tela). Aviso com Desfazer fixo embaixo, no meio.
 - Unifilar: `.impecable.md` não foi renomeado nem apagado (regras consolidadas no spec e no `DESIGN.md`).
 
+- Interface (2026-12-04): barra superior fina (28px, só ícones) no computador com mouse, cresce para 64px no hover/foco/menu aberto, por cima do mapa (fichas alinhadas à altura fina). Telas de toque sem mudança.
+- Etapa 2 (2026-12-04): secundário tonal feito por CSS global sobre `mat-stroked-button` (sem trocar templates); dicas (`body-small`) subiram para 13px; logo da barra em `brand-2`.
+- Etapa 3 (2026-12-04): animações pela tag do componente em `styles.scss` (sem editar templates nem estourar o orçamento de 4 kB das fichas); saída das fichas instantânea; legenda também anima ao abrir a página.
+- Barra superior e menus (pedido do dono, 2026-12-04, RI-48 e/f): o conteúdo da barra cresce junto com ela e
+  os menus abrem crescendo a partir do botão (animação própria, pois o Material desliga a dele com "reduzir
+  movimento"). O Windows do dono está com "Efeitos de animação" desligado (liga "reduzir movimento" no
+  navegador): a barra anima igual nesse modo (antes mudava na hora e piscava ao abrir um menu); os menus só
+  esmaecem. Apertar a barra a segura cheia por 500ms (`pressed`) e os botões dela ignoram o
+  `_mat-animation-noopable` do Material, senão davam um "tilt" ao abrir um menu.
 - Usuários: entrada só no painel lateral (como Importar KMZ/KML); saiu do menu de conta para não duplicar. Como o painel agora começa recolhido, Importar e Usuários também aparecem como ícones no painel recolhido.
 - Mapa (2026-11-22): a ajuda ("O que estou vendo?", "Glossário") some com ficha aberta só no celular; no computador fica.
 - Mapa (2026-11-22): menu ⋮ das fichas só com "Excluir"; a faixa "Criar …" vale para elemento e cabo ("Criar cabo de distribuição").

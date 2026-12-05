@@ -86,6 +86,42 @@ function selected(fixture: ComponentFixture<BoxSheetComponent>, id: string): str
 
 // Primeira renderização com Material pode passar de 5 s com a suíte inteira rodando.
 describe('BoxSheetComponent', { timeout: 20000 }, () => {
+  it('Ver clientes afetados tem texto, fica na fileira de ações e emite impact', () => {
+    const fixture = render('CTO');
+    let emitted = 0;
+    fixture.componentInstance.impact.subscribe(() => emitted++);
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.sheet__quick-actions [data-impact]')!;
+    expect(button.textContent).toContain('Ver clientes afetados');
+    button.click();
+    expect(emitted).toBe(1);
+  });
+
+  it('Ver fusões no topo emite openSplices', () => {
+    const fixture = render('CTO');
+    const opened = vi.fn();
+    fixture.componentInstance.openSplices.subscribe(opened);
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-action="ver-fusoes-topo"]')!;
+    expect(button.textContent).toContain('Ver fusões');
+    button.click();
+    expect(opened).toHaveBeenCalled();
+  });
+
+  it('Rastrear sinal tem texto e emite trace', () => {
+    const fixture = render('CTO');
+    const traced = vi.fn();
+    fixture.componentInstance.trace.subscribe(traced);
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.sheet__quick-actions [data-trace-box]')!;
+    expect(button.textContent).toContain('Rastrear sinal');
+    button.click();
+    expect(traced).toHaveBeenCalled();
+  });
+
+  it('o cabeçalho não tem mais os ícones de impacto e rastreio', () => {
+    const root = render('CTO').nativeElement as HTMLElement;
+    expect(root.querySelector('.sheet__header [data-impact]')).toBeNull();
+    expect(root.querySelector('.sheet__header [data-trace-box]')).toBeNull();
+  });
+
   it('Ver impacto no cabeçalho pede o impacto desta caixa', () => {
     const fixture = render('CTO');
     let emitted = 0;
@@ -125,6 +161,31 @@ describe('BoxSheetComponent', { timeout: 20000 }, () => {
     expect(content).toContain('Recebe sinal do Splitter 1:2 (balanceado), saída 2');
     expect(content).toContain('1/2 saídas em uso');
     expect(content).toContain('1/1 ocupadas');
+  });
+
+  it('CTO: "Conectorizado" vem ligado e o novo splitter vai conectorizado; o nome mostra "· conectorizado"', () => {
+    const addSplitter = vi.fn();
+    const fixture = render('CTO', { addSplitter });
+    clickTab(fixture, 'portas');
+    expect(text(fixture)).toContain('Conectorizado (cada saída vira uma porta)');
+    expect(text(fixture)).toContain('Splitter 1:2 (balanceado) · conectorizado');
+    const add = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(
+      (button) => button.textContent?.includes('Novo splitter'),
+    )!;
+    add.click();
+    expect(addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, true);
+  });
+
+  it('CEO: o novo splitter não é conectorizado', () => {
+    const addSplitter = vi.fn();
+    const fixture = render('CEO', { addSplitter });
+    clickTab(fixture, 'splitters');
+    expect(text(fixture)).not.toContain('Conectorizado');
+    const add = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(
+      (button) => button.textContent?.includes('Novo splitter'),
+    )!;
+    add.click();
+    expect(addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, false);
   });
 
   it('gives a CEO Resumo, Fusões and Splitters, and no service ports', () => {

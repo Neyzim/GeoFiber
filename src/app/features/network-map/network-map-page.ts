@@ -1,3 +1,4 @@
+import { DemoBannerComponent } from '../../shared/demo/demo-banner';
 import { CreateBannerComponent } from '../../shared/map/create-banner';
 import { SHEET_OPEN } from '../../core/network/sheet-drag';
 import {
@@ -63,6 +64,9 @@ import { LegendGroup, LegendLeaf, MapLegendComponent } from '../../shared/map/ma
 import { MapLayerPanelComponent } from '../../shared/map/map-layer-panel';
 import { MapStatusBarComponent } from '../../shared/map/map-status-bar';
 import { MapToolbarComponent } from '../../shared/map/map-toolbar';
+import { MapControlsComponent } from '../../shared/map/map-controls';
+import { cableStops } from '../../core/network/cable-stops';
+import { initialLegendOpen, mapInsets } from '../../core/network/map-panels';
 import { pathClickAction } from './path-click';
 import { MapTypePickerComponent, TypePickerOption } from '../../shared/map/map-type-picker';
 import { popupHtml } from '../../shared/map/pin-marker';
@@ -86,7 +90,11 @@ import {
 import { CustomerStatus } from '../../core/api/api-types';
 import { OltSheetComponent } from './olt-sheet/olt-sheet';
 import { OltSheetStore } from './olt-sheet/olt-sheet-store';
-import { NetworkSidebarComponent } from './network-sidebar/network-sidebar';
+import { TopBarComponent } from '../../shared/shell/top-bar';
+import { GlobalSearchComponent } from '../../shared/shell/global-search';
+import { SearchHit } from '../../core/network/global-search';
+import { searchPickAction } from './search-pick';
+import { ThemeService } from '../../core/services/theme';
 import { AuthSession } from '../../core/auth/auth-session';
 import { roleText } from '../../core/auth/roles';
 
@@ -104,6 +112,7 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
   selector: 'app-network-map-page',
   imports: [
     CreateBannerComponent,
+    DemoBannerComponent,
     BoxSheetComponent,
     CableSheetComponent,
     CustomerSheetComponent,
@@ -117,8 +126,10 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
     MapLegendComponent,
     MapStatusBarComponent,
     MapToolbarComponent,
+    MapControlsComponent,
     MapTypePickerComponent,
-    NetworkSidebarComponent,
+    TopBarComponent,
+    GlobalSearchComponent,
   ],
   templateUrl: './network-map-page.html',
   styleUrl: './network-map-page.scss',
@@ -139,6 +150,48 @@ export class NetworkMapPage implements OnInit {
   private readonly dialog = inject(MatDialog);
   protected readonly session = inject(AuthSession);
   protected readonly roleLabel = computed(() => roleText(this.session.role()));
+  protected readonly theme = inject(ThemeService);
+  /** Tudo o que a busca da barra procura (o que o mapa já carregou). */
+  protected readonly searchElements = computed(() => this.repository.elements());
+  protected readonly searchCables = computed(() => this.repository.mapCables());
+
+  /** Resultado da busca da barra: sai da criação, centraliza e abre a ficha (RI-46). */
+  protected onSearchPicked(hit: SearchHit): void {
+    const action = searchPickAction(this.sheet.picking(), hit.target);
+    if (action === 'warnPicking') {
+      this.notifications.info('Salve ou cancele a lista antes de abrir outro cabo.');
+      return;
+    }
+    if (this.activeTool() !== 'select') {
+      this.setTool('select');
+    }
+    if (hit.target.type === 'element') {
+      const element = this.findElement(hit.target.key);
+      if (element && action === 'addToList') {
+        this.pickForCable(element);
+        return;
+      }
+      if (element) {
+        this.focusElement(element);
+        return;
+      }
+    } else {
+      const id = hit.target.id;
+      const cable = this.repository.mapCables().find((item) => item.id === id);
+      if (cable) {
+        this.focusCable(cable);
+        return;
+      }
+    }
+    this.notifications.warning('Esse item não está mais no mapa.');
+  }
+
+  /** Troca de provedor pelo menu da conta; com sucesso, o app recarrega do zero. */
+  protected switchTenant(tenantId: string): void {
+    this.session.switchTenant(tenantId).subscribe({
+      error: (error: { message: string }) => this.notifications.error(error.message),
+    });
+  }
   private readonly viewport = inject(MapViewportService);
   private readonly mapReturn = inject(MapReturnService);
   private readonly router = inject(Router);
@@ -246,11 +299,6 @@ export class NetworkMapPage implements OnInit {
     return element?.kind === 'olt' ? element : null;
   });
 
-  /** Alguma ficha aberta: no celular, a ajuda sai da frente dela. */
-  protected readonly anySheetOpen = computed(
-    () => !!this.state.selectedElement() || !!this.selectedCable() || !!this.trace.query() || !!this.impact.query(),
-  );
-
   /** Início e fim do cabo selecionado para o balão, vindos da ficha. */
   private readonly cableEnds = computed<string | null>(() => {
     const id = this.selectedCableId();
@@ -293,6 +341,8 @@ export class NetworkMapPage implements OnInit {
 
   protected readonly pickerVisible = signal(true);
   protected readonly showLayerPanel = signal(false);
+  /** Legenda aberta. No celular começa fechada (não cobre o mapa); no computador segue a preferência (RI-49). */
+  protected readonly legendOpen = signal(initialLegendOpen(this.preferences.showLegend(), isMobileViewport()));
   protected readonly pointer = signal<GeoPoint | null>(null);
   protected readonly view = signal<MapViewState | null>(null);
 
@@ -337,12 +387,36 @@ export class NetworkMapPage implements OnInit {
     return points.length > 0 ? points[points.length - 1] : null;
   });
 
+  /** Posições de caixas e OLTs: onde um vértice do cabo cai numa delas, o mapa desenha uma "parada". */
+  private readonly stopAnchors = computed(() =>
+    this.repository
+      .elements()
+      .filter((element) => element.group !== 'customer')
+      .map((element) => element.position),
+  );
+
+  /** Bordas cobertas por barras e pela ficha: o balão do item selecionado é centralizado no resto. */
+  protected readonly popupInsets = computed(() =>
+    mapInsets({
+      mobile: isMobileViewport(),
+      sheetOpen:
+        !!this.selectedCable() ||
+        !!this.selectedBox() ||
+        !!this.selectedCustomer() ||
+        !!this.selectedOlt() ||
+        this.traceSheetOpen() ||
+        this.impactSheetOpen(),
+      viewportHeight: typeof window === 'undefined' ? 0 : window.innerHeight,
+    }),
+  );
+
   /** Linhas dos cabos (estilo por função e situação) e a pré-visualização do traçado. */
   protected readonly paths = computed<readonly GeoPath[]>(() => {
     const selectedId = this.selectedCableId();
     const endsText = this.cableEnds();
     const action = this.editable() ? EDIT_ACTION : null;
 
+    const anchors = this.stopAnchors();
     const result: GeoPath[] = this.state.visibleCables().map((cable) => {
       const style = cableLineStyle(cable.role, cable.status);
       const extra = cable.id === selectedId ? endsText : null;
@@ -353,6 +427,7 @@ export class NetworkMapPage implements OnInit {
         weight: style.weight,
         dashArray: style.dashArray,
         opacity: style.opacity,
+        stops: cableStops(cable.points, anchors),
         popupHtml: cablePopupHtml(cable, extra, action),
       };
     });
@@ -522,13 +597,13 @@ export class NetworkMapPage implements OnInit {
       const element = this.findElement(selection.key);
       if (!element) return;
       this.state.select(selection);
-      if (focus) this.viewport.focus(element.position, undefined, sheetInset());
+      if (focus) this.viewport.focusSelection(element.position);
       return;
     }
     const cable = this.repository.mapCables().find((item) => item.id === selection.id);
     if (!cable) return;
     this.state.select(selection);
-    if (focus) this.viewport.focusAll(cable.points, undefined, sheetInset());
+    if (focus) this.viewport.fitSelection(cable.points);
   }
 
   /** "Ver fusões" na ficha da caixa: abre a tela de fusões. */
@@ -731,13 +806,14 @@ export class NetworkMapPage implements OnInit {
     return this.repository.elements().find((item) => item.key === key);
   }
 
+  /** Seleciona e foca: o mapa faz um voo só, já com o balão no centro da área livre (RI-51). */
   private focusElement(element: MapElement): void {
-    this.viewport.focus(element.position, undefined, sheetInset());
+    this.viewport.focusSelection(element.position);
     this.state.select({ type: 'element', key: element.key });
   }
 
   private focusCable(cable: MapCable): void {
-    if (!this.viewport.focusAll(cable.points, undefined, sheetInset())) {
+    if (!this.viewport.fitSelection(cable.points)) {
       this.notifications.warning('Não foi possível enquadrar o cabo.');
       return;
     }
@@ -924,12 +1000,25 @@ export class NetworkMapPage implements OnInit {
 
   // --- Camadas e filtros ---------------------------------------------------
 
+  /** Camadas e legenda dividem o mesmo lugar ao lado da pilha: abrir um fecha o outro (RI-49). */
   protected toggleLayerPanel(): void {
-    this.showLayerPanel.update((visible) => !visible);
+    const open = !this.showLayerPanel();
+    this.showLayerPanel.set(open);
+    if (open) {
+      this.legendOpen.set(false);
+    }
   }
 
   protected toggleLegend(): void {
-    this.preferences.setShowLegend(!this.preferences.showLegend());
+    const open = !this.legendOpen();
+    this.legendOpen.set(open);
+    if (open) {
+      this.showLayerPanel.set(false);
+    }
+    // A preferência salva é a do computador; no celular a legenda sempre começa fechada.
+    if (!isMobileViewport()) {
+      this.preferences.setShowLegend(open);
+    }
   }
 
   protected onBaseLayerChange(key: string): void {
@@ -1146,10 +1235,13 @@ export class NetworkMapPage implements OnInit {
   }
 }
 
+function isMobileViewport(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(max-width: 899.98px)').matches;
+}
+
 /** Altura (px) com que a gaveta da ficha abre no celular; 0 no computador (ficha ao lado). */
 function sheetInset(): number {
-  const mobile = typeof matchMedia === 'function' && matchMedia('(max-width: 899.98px)').matches;
-  return mobile ? Math.round(window.innerHeight * SHEET_OPEN) : 0;
+  return isMobileViewport() ? Math.round(window.innerHeight * SHEET_OPEN) : 0;
 }
 
 /** Balão do cabo selecionado: função, fibras, situação, detalhes e início/fim. */

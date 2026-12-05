@@ -3,7 +3,8 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, share, throwError } from 'rxjs';
 import { parseApiError } from '../api/api-error';
-import { TokenResponse } from '../api/api-types';
+import { MeResponse, TenantSummary, TokenResponse } from '../api/api-types';
+import { AppReload } from '../services/app-reload';
 import { AuthApi } from './auth-api';
 import { readTokenClaims } from './jwt';
 
@@ -23,18 +24,33 @@ const RETRY_OFFLINE_MS = 30_000;
 export class AuthSession {
   private readonly api = inject(AuthApi);
   private readonly router = inject(Router);
+  private readonly reload = inject(AppReload);
 
   private readonly _status = signal<SessionStatus>('checking');
   private readonly _token = signal<string | null>(null);
   private readonly claims = computed(() => {
     const token = this._token();
-    return token ? readTokenClaims(token) : { userId: null, role: null };
+    return token ? readTokenClaims(token) : readTokenClaims('');
   });
+  private readonly _me = signal<MeResponse | null>(null);
 
   readonly status = this._status.asReadonly();
   readonly role = computed(() => this.claims().role);
   readonly userId = computed(() => this.claims().userId);
   readonly isAdmin = computed(() => this.role() === 'ADMIN');
+  /** Provedor do token; `null` para o dono da plataforma fora de um provedor. */
+  readonly tenantId = computed(() => this.claims().tenantId);
+  readonly isPlatformAdmin = computed(() => this.claims().platformAdmin);
+  /** Nome de quem entrou (`null` enquanto `/auth/me` não respondeu). */
+  readonly userName = computed(() => this._me()?.name ?? null);
+  readonly tenant = computed<TenantSummary | null>(() => this._me()?.tenant ?? null);
+  /** Provedor temporário de demonstração (os dados somem em até 24 h). */
+  readonly isDemo = computed(() => this.tenant()?.kind === 'SANDBOX');
+  /** Provedores da pessoa, menos o atual: as opções de "Trocar de provedor". */
+  readonly otherTenants = computed<readonly TenantSummary[]>(() => {
+    const me = this._me();
+    return (me?.tenants ?? []).filter((tenant) => tenant.id !== me?.tenant?.id);
+  });
 
   private starting: Promise<SessionStatus> | null = null;
   private inflight: Observable<string> | null = null;
@@ -56,7 +72,10 @@ export class AuthSession {
     this._status.set('checking');
     this.starting = new Promise<SessionStatus>((resolve) => {
       this.refresh().subscribe({
-        next: () => resolve('signedIn'),
+        next: () => {
+          this.loadMe();
+          resolve('signedIn');
+        },
         error: (error: unknown) => {
           if (statusOf(error) !== 401) this._status.set('offline');
           resolve(this._status());
@@ -68,7 +87,35 @@ export class AuthSession {
 
   login(email: string, password: string): Observable<void> {
     return this.api.login({ email, password }).pipe(
-      map((response) => this.accept(response)),
+      map((response) => {
+        this.accept(response);
+        this.loadMe();
+      }),
+      catchError((error: unknown) => throwError(() => parseApiError(error))),
+    );
+  }
+
+  /**
+   * Troca de provedor e recarrega o app do zero: nada do provedor anterior (stores, cache, mapa)
+   * sobrevive. Com erro, fica onde está e devolve a mensagem.
+   */
+  switchTenant(tenantId: string): Observable<void> {
+    return this.api.switchTenant(tenantId).pipe(
+      map((response) => {
+        this.accept(response);
+        this.reload.to('/');
+      }),
+      catchError((error: unknown) => throwError(() => parseApiError(error))),
+    );
+  }
+
+  /** Abre uma demonstração nova e recarrega o app do zero, como na troca de provedor. */
+  startDemo(): Observable<void> {
+    return this.api.startDemo().pipe(
+      map((response) => {
+        this.accept(response);
+        this.reload.to('/');
+      }),
       catchError((error: unknown) => throwError(() => parseApiError(error))),
     );
   }
@@ -106,7 +153,12 @@ export class AuthSession {
 
   /** Sessão encerrada pelo backend: login com o aviso e a volta para onde estava. */
   expire(): void {
+    const demo = this.isDemo();
     this.clear();
+    if (demo) {
+      void this.router.navigate(['/entrar'], { queryParams: { demo: 'fim' } });
+      return;
+    }
     const url = this.router.url;
     const queryParams = url.startsWith('/entrar') ? { expirou: 1 } : { expirou: 1, voltar: url };
     void this.router.navigate(['/entrar'], { queryParams });
@@ -118,8 +170,14 @@ export class AuthSession {
     this.schedule(response.expiresIn ?? 0);
   }
 
+  /** Nome e provedores, só para a tela. Falhar aqui não impede de usar o app. */
+  private loadMe(): void {
+    this.api.me().subscribe({ next: (me) => this._me.set(me), error: () => this._me.set(null) });
+  }
+
   private clear(): void {
     this.stopTimer();
+    this._me.set(null);
     this._token.set(null);
     this._status.set('signedOut');
   }

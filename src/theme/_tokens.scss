@@ -8,9 +8,12 @@
   --gf-border: light-dark(oklch(88.3% 0.014 233.8), oklch(40.2% 0.034 248.7));
   --gf-text: light-dark(oklch(26.9% 0.023 251.3), oklch(97.2% 0.003 247.9));
   --gf-text-2: light-dark(oklch(52.1% 0.027 246.3), oklch(76% 0.037 247));
-  --gf-accent: light-dark(oklch(51.5% 0.106 161.6), oklch(74.6% 0.181 152.3));
-  --gf-on-accent: light-dark(oklch(100% 0 0), oklch(26.9% 0.023 251.3));
-  --gf-accent-soft: light-dark(oklch(95% 0.03 161.6), oklch(32% 0.05 160));
+  // Marca (Etapa 2, Petróleo): os tokens semânticos apontam para a escala --gf-brand-* (abaixo).
+  // Verde ficou só para situação "normal"; marca e situação não se confundem.
+  --gf-accent: light-dark(var(--gf-brand-3), var(--gf-brand-5));
+  --gf-on-accent: light-dark(oklch(100% 0 0), var(--gf-brand-1));
+  --gf-accent-soft: light-dark(color-mix(in oklch, var(--gf-brand-7) 75%, var(--gf-brand-6)), var(--gf-brand-2));
+  --gf-on-accent-soft: light-dark(var(--gf-brand-2), var(--gf-brand-6));
 
   --gf-status-normal: light-dark(oklch(61.8% 0.13 160.7), oklch(74.6% 0.181 152.3));
   --gf-status-info: light-dark(oklch(53.4% 0.125 252.4), oklch(67.1% 0.109 247.5));
@@ -30,6 +33,43 @@
   --gf-font-ui: 'IBM Plex Sans', system-ui, sans-serif;
   --gf-font-data: 'IBM Plex Mono', ui-monospace, monospace;
   --gf-touch: 44px;
+  // Movimento (Etapa 3, spec 2026-12-04-animacoes): saída suave para entradas; curva de gaveta para o celular.
+  --gf-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --gf-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  // Escala da marca: Petróleo, escuro → claro (spec 2026-12-04-identidade-visual-petroleo). Trocar a paleta =
+  // trocar só estes 7 valores; o contraste foi conferido com 3 no claro e 5 no escuro como destaque.
+  --gf-brand-1: #0b2b2e;
+  --gf-brand-2: #11444a;
+  --gf-brand-3: #165e66;
+  --gf-brand-4: #1c7a83;
+  --gf-brand-5: #4fa3a8;
+  --gf-brand-6: #a9d6d6;
+  --gf-brand-7: #eaf6f5;
+
+  // Casca: barra superior e barra de situação translúcidas sobre o mapa (RI-46).
+  // Leve tom petróleo na casca, para a barra não se confundir com as fichas brancas.
+  --gf-chrome-tint: light-dark(color-mix(in oklch, var(--gf-surface) 85%, var(--gf-brand-7)),
+      color-mix(in oklch, var(--gf-surface) 88%, var(--gf-brand-1)));
+  --gf-chrome-bg: color-mix(in oklch, var(--gf-chrome-tint) 80%, transparent);
+  --gf-chrome-bg-solid: color-mix(in oklch, var(--gf-chrome-tint) 96%, transparent);
+  --gf-chrome-blur: blur(12px) saturate(1.2);
+  --gf-chrome-border: color-mix(in oklch, var(--gf-border) 60%, transparent);
+  // Altura que o layout reserva para a barra superior. Com mouse (>= 900px) a barra fica fina e cresce até
+  // --gf-topbar-expanded ao passar o mouse, por cima do mapa, sem empurrar fichas e ferramentas.
+  --gf-topbar-height: 64px;
+  --gf-topbar-expanded: 64px;
+
+  @media (hover: hover) and (min-width: 900px) {
+    --gf-topbar-height: 28px;
+  }
+
+  // Unifilar congelado — não trocar na mudança de paleta (spec 2026-12-03 §7.1). Valores literais de propósito.
+  --gf-unifilar-muted: light-dark(oklch(52.1% 0.027 246.3), oklch(76% 0.037 247));
+  --gf-unifilar-track: light-dark(oklch(95.7% 0.005 247.9), oklch(31.1% 0.027 248.7));
+  --gf-unifilar-font-ui: 'IBM Plex Sans', system-ui, sans-serif;
+  --gf-unifilar-font-data: 'IBM Plex Mono', ui-monospace, monospace;
+  --gf-unifilar-radius: 4px;
 }
 
 // Faz os componentes do Angular Material usarem os tokens acima.
@@ -50,7 +90,7 @@
   --mat-sys-primary: var(--gf-accent);
   --mat-sys-on-primary: var(--gf-on-accent);
   --mat-sys-primary-container: var(--gf-accent-soft);
-  --mat-sys-on-primary-container: var(--gf-text);
+  --mat-sys-on-primary-container: var(--gf-on-accent-soft);
   --mat-sys-error: var(--gf-status-critical);
   --mat-sys-error-container: var(--gf-critical-soft);
   --mat-sys-on-error-container: var(--gf-on-critical-soft);
@@ -60,11 +100,42 @@
   --mat-sys-corner-medium: 6px;
   --mat-sys-corner-large: 6px;
   --mat-sys-corner-extra-large: 6px;
-  --mat-button-filled-container-shape: 4px;
-  --mat-button-outlined-container-shape: 4px;
-  --mat-button-protected-container-shape: 4px;
-  --mat-button-text-container-shape: 4px;
-  --mat-button-tonal-container-shape: 4px;
+  // Botões (Etapa 2, opção "Tonal"): principal sólido, secundário (stroked) com fundo petróleo claro e sem
+  // borda (o fundo vem de styles.scss, porque o Material não tem token de fundo para o stroked), terciário texto.
+  --mat-button-filled-container-shape: 8px;
+  --mat-button-outlined-container-shape: 8px;
+  --mat-button-protected-container-shape: 8px;
+  --mat-button-text-container-shape: 8px;
+  --mat-button-tonal-container-shape: 8px;
+  --mat-button-filled-label-text-weight: 600;
+  --mat-button-outlined-label-text-weight: 500;
+  --mat-button-text-label-text-weight: 500;
+  --mat-button-outlined-outline-color: transparent;
+  --mat-button-outlined-label-text-color: var(--gf-on-accent-soft);
+  --mat-button-outlined-state-layer-color: var(--gf-on-accent-soft);
+  --mat-button-outlined-horizontal-padding: 16px;
+  --mat-button-filled-horizontal-padding: 16px;
+
+  // Tipografia: hierarquia mais firme com a Plex (títulos 600, dica de 13px para leitura na rua).
+  --mat-sys-headline-small: 600 20px / 28px var(--gf-font-ui);
+  --mat-sys-headline-small-size: 20px;
+  --mat-sys-headline-small-line-height: 28px;
+  --mat-sys-headline-small-weight: 600;
+  --mat-sys-title-large: 600 20px / 28px var(--gf-font-ui);
+  --mat-sys-title-large-size: 20px;
+  --mat-sys-title-large-weight: 600;
+  --mat-sys-title-medium: 600 17px / 24px var(--gf-font-ui);
+  --mat-sys-title-medium-size: 17px;
+  --mat-sys-title-medium-weight: 600;
+  --mat-sys-title-medium-tracking: 0;
+  --mat-sys-title-small: 600 14px / 20px var(--gf-font-ui);
+  --mat-sys-title-small-weight: 600;
+  --mat-sys-title-small-tracking: 0;
+  --mat-sys-body-small: 400 13px / 18px var(--gf-font-ui);
+  --mat-sys-body-small-size: 13px;
+  --mat-sys-body-small-line-height: 18px;
+  --mat-sys-body-small-tracking: 0;
+  --mat-sys-label-medium-tracking: 0.2px;
   --mat-dialog-container-shape: 6px;
   --mat-menu-container-shape: 4px;
   --mat-tooltip-container-shape: 4px;

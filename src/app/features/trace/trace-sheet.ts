@@ -46,6 +46,11 @@ export class TraceSheetComponent {
     }
   }
 
+  /** O botão diz para onde volta (RI-46): passo anterior do rastreio ou a ficha de onde ele saiu. */
+  protected readonly backLabel = computed(() =>
+    this.store.canGoBack() ? 'Voltar ao passo anterior' : 'Voltar à ficha',
+  );
+
   protected readonly directions = DIRECTIONS;
   protected readonly title = 'Por onde passa o sinal';
   protected readonly headline = computed(() => {

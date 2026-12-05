@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild, ElementRef } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { PageHeaderComponent } from '../../shared/shell/page-header';
 import { MapReturnService } from '../../core/services/map-return';
 import type { GeoPoint } from '../../core/models/geo.model';
 import { GeoMapComponent } from '../../shared/map/geo-map';
@@ -14,7 +16,7 @@ import { NetworkImportStore } from './network-import-store';
 /** Página `/importar`: escolher o KMZ/KML, decidir o que cada grupo vira e importar de uma vez. */
 @Component({
   selector: 'app-network-import-page',
-  imports: [MatIconModule, RouterLink, ImportGroupRowComponent, GeoMapComponent],
+  imports: [MatButtonModule, MatIconModule, PageHeaderComponent, ImportGroupRowComponent, GeoMapComponent],
   templateUrl: './network-import-page.html',
   styleUrl: './network-import-page.scss',
   providers: [NetworkImportStore],

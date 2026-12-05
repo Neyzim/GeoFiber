@@ -1,46 +1,100 @@
-# GeoFiber — Guia de uso
+# Geo Fiber — Guia de uso
 
-Este guia é para quem usa o GeoFiber, seja você **técnico** documentando a rede ou alguém que só
+Este guia é para quem usa o Geo Fiber, seja você **técnico** documentando a rede ou alguém que só
 quer **entender** o que está no mapa. As regras técnicas ficam na [especificação](SPECS.md).
 
-## O que é o GeoFiber
+## O que é o Geo Fiber
 
 Uma rede FTTH (*fiber to the home*, fibra até a casa) leva internet por fibra óptica desde a
-central da operadora até cada cliente. O GeoFiber mostra essa rede no mapa e registra o que existe
+central da operadora até cada cliente. O Geo Fiber mostra essa rede no mapa e registra o que existe
 em cada ponto: por onde passa cada cabo, o que tem dentro de cada caixa e qual cliente está ligado
 em qual porta.
 
 ## Entrar e sair
 
-- **Entrar:** abra o GeoFiber, informe seu e-mail e senha e toque em **Entrar**. Se você abriu um link
+- **Entrar:** abra o Geo Fiber, informe seu e-mail e senha e toque em **Entrar**. Se você abriu um link
   (ex.: as fusões de uma caixa), o sistema leva para ele depois de entrar.
 - **Continuar conectado:** você não precisa entrar de novo a cada vez que abre o sistema; a sessão se
   renova sozinha. Ela termina quando você sai, depois de 14 dias sem uso, ou se o administrador
   desativar sua conta ou trocar sua senha.
 - **"Sua sessão expirou. Entre novamente.":** entre de novo; o sistema volta para a tela em que você
   estava. O que estava sendo digitado e não foi salvo se perde.
-- **"Não foi possível conectar ao servidor do GeoFiber.":** o servidor não respondeu. Confira a
+- **"Não foi possível conectar ao servidor do Geo Fiber.":** o servidor não respondeu. Confira a
   internet e toque em **Tentar novamente**. Isso não encerra a sua sessão.
 - **"Muitas tentativas de entrar.":** depois de 5 senhas erradas seguidas, o sistema espera 15
   minutos antes de aceitar esse e-mail de novo. Se esqueceu a senha, peça ao administrador para
   trocá-la.
 - **Sair:** no mapa, toque no ícone de pessoa (**Conta**), no pé da barra de ferramentas, e em **Sair**.
-  O menu também mostra seu papel: **Técnico** (opera a rede) ou **Administrador** (opera a rede e
-  cuida das contas).
+  O menu também mostra seu nome, o provedor em que você está e seu papel nele: **Técnico** (opera a
+  rede) ou **Administrador** (opera a rede e cuida das contas).
+- **"Seu usuário não está em nenhum provedor ativo.":** sua conta existe, mas nenhum provedor dá acesso
+  a ela agora (o administrador desativou você, ou o provedor foi desativado). Fale com o administrador.
+
+## Provedores
+
+Cada provedor de internet tem a **própria rede** e a **própria equipe** no Geo Fiber: ninguém de um
+provedor vê o que é de outro. Uma pessoa pode trabalhar para mais de um (por exemplo, um técnico
+terceirizado) e usa sempre o mesmo e-mail e senha.
+
+- **Em qual provedor estou?** No menu **Conta**, abaixo do seu nome.
+- **Trocar de provedor:** no menu **Conta**, em **Trocar de provedor**, toque no outro. O sistema
+  recarrega e abre o mapa do outro provedor. Ao entrar, o Geo Fiber abre o último provedor que você usou.
+- **Papel por provedor:** você pode ser administrador num provedor e técnico em outro.
+- **Dono da plataforma** (quem mantém o Geo Fiber): no menu **Mais** da barra de cima, **Provedores** lista todos os
+  provedores com quantas pessoas e quantos elementos cada um tem — sem ver a rede deles. Em
+  **Novo provedor**, informe o nome e o primeiro administrador (nome, e-mail e uma senha inicial com
+  pelo menos 10 caracteres); se o e-mail já tem conta, a pessoa só ganha acesso ao provedor novo e a
+  senha dela não muda. **Renomear** muda o nome. **Desativar** (com confirmação) tira o acesso de toda
+  a equipe na hora; a rede fica guardada e volta ao **Reativar**.
+- **Equipe de um provedor** (dono da plataforma): em **Provedores**, toque em **Equipe** na linha do
+  provedor. É a mesma tela de **Usuários**, só que daquele provedor: cadastrar alguém (por exemplo, um
+  administrador novo quando o antigo saiu), **Tornar administrador**/**Tornar técnico**, **Desativar**
+  (tira a pessoa só deste provedor; ela continua nos outros) e **Reativar**.
+- **Pessoas** (dono da plataforma): em **Provedores**, toque em **Pessoas** para ver todas as contas e os
+  provedores de cada uma. Use a busca para achar alguém pelo nome ou e-mail. **Bloquear** (com
+  confirmação) tira o acesso da pessoa a **todos** os provedores na hora; **Desbloquear** devolve.
+  **Trocar senha** funciona para qualquer conta — é aqui que se ajuda quem trabalha para mais de um
+  provedor e esqueceu a senha.
+
+## Demonstração
+
+Quer conhecer o Geo Fiber sem criar conta? Na tela de entrada, se aparecer o botão **Experimentar sem
+cadastro**, toque nele. Em instantes você entra num mapa com uma rede de exemplo (caixas, cabos e
+clientes) que é só sua: ninguém mais vê o que você mexer.
+
+- Pode mexer à vontade: criar, mover, apagar, ver as fusões e rastrear a fibra.
+- No alto do mapa há um aviso, por exemplo **Demonstração · os dados somem em 23 h**. Passado o prazo,
+  tudo some.
+- **Começar de novo** (no aviso) apaga o que você fez e abre uma rede de exemplo nova. O sistema pede
+  confirmação antes.
+- Quando o tempo acaba, você volta à tela de entrada com o aviso **A demonstração terminou. Comece
+  outra.** É só tocar de novo em **Experimentar sem cadastro**.
+- Se aparecer "Muitas demonstrações abertas deste endereço", espere uma hora; se aparecer "A demonstração
+  está cheia agora", tente mais tarde.
+- Na demonstração só dá para cadastrar pessoas com e-mail novo. Essas contas valem só na demonstração:
+  não dá para usá-las depois num provedor de verdade.
 
 ## Gerenciar usuários (administrador)
 
-No painel lateral do mapa, toque em **Usuários** (abaixo de **Importar KMZ/KML**): aparece a lista de todas as contas, com o papel e a situação
-(**Ativa** ou **Desativada**). A sua conta aparece com "(você)".
+No menu **Mais** da barra de cima, toque em **Usuários**: aparece a lista da
+equipe **deste provedor**, com o papel e a situação (**Ativa** ou **Desativada**). A sua conta aparece
+com "(você)".
 
 - **Alguém entrou na equipe:** toque em **Cadastrar**, informe nome, e-mail, uma senha com pelo menos
-  10 caracteres e o papel. Passe a senha à pessoa por um meio seguro.
-- **Um técnico saiu da equipe:** toque em **Desativar** na linha dele e confirme. Ele sai do sistema em
-  até 15 minutos e não consegue entrar de novo. O que ele cadastrou continua na rede. Se ele voltar,
+  10 caracteres e o papel. Passe a senha à pessoa por um meio seguro. Se o e-mail já tem conta (a
+  pessoa trabalha para outro provedor), aparece "Usuário já existia e foi adicionado a este provedor.":
+  ela entra com a senha que já usa, e a que você digitou é ignorada. Se aparecer "Este e-mail é de uma
+  conta de demonstração. Use outro e-mail.", o e-mail foi usado numa demonstração; cadastre a pessoa com
+  outro e-mail.
+- **Mudar o papel:** toque em **Tornar administrador** ou **Tornar técnico** na linha da pessoa. Vale só
+  para este provedor. Você não pode mudar o seu próprio papel.
+- **Um técnico saiu da equipe:** toque em **Desativar** na linha dele e confirme. Ele perde o acesso a
+  este provedor na hora (se trabalha para outro provedor, lá continua normal). O que ele cadastrou continua na rede. Se ele voltar,
   toque em **Reativar**. Você não pode desativar a sua própria conta.
 - **Alguém esqueceu a senha:** toque em **Trocar senha** na linha da pessoa, defina uma senha
   temporária (pelo menos 10 caracteres) e passe para ela. As sessões abertas dela são encerradas e
   ela entra com a senha nova. Se trocar a sua própria senha, o sistema pede para você entrar de novo.
+  Se a pessoa também trabalha para outro provedor, só ela pode trocar a própria senha.
 - **"Só o criador pode alterar este elemento.":** cada caixa, cabo, OLT e cliente pertence a quem o
   cadastrou. Todos veem tudo, mas só o dono altera ou exclui — nem o administrador altera o que é de
   outra pessoa. O que você digitou continua no formulário; peça a alteração ao dono.
@@ -48,6 +102,15 @@ No painel lateral do mapa, toque em **Usuários** (abaixo de **Importar KMZ/KML*
 ## Como usar o mapa
 
 Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a página não perde nada.
+
+- **Barra de cima:** fica por cima do mapa, um pouco transparente. À esquerda, o nome do provedor em
+  que você está. No meio, a **busca**. À direita: **Ajuda** (O que estou vendo?, Glossário), **Mais**
+  (Modelos de rede, Importar KMZ/KML, Usuários e Provedores, conforme o seu papel), o tema claro/escuro
+  e a sua conta (trocar de provedor, Sair). No celular, Ajuda e tema ficam dentro de **Mais**. No
+  computador ela fica só uma linha fina com ícones, para sobrar mapa, e cresce quando você passa o
+  mouse por cima (ou aperta **/** para buscar).
+- **Buscar:** digite parte do nome de um cliente, caixa, OLT ou cabo (pode ser sem acento: "joao",
+  "cto 12"). Escolha na lista: o mapa vai até o item e abre a ficha. Atalho: tecla **/**.
 
 - **Ver um item:** clique num marcador ou num cabo. Um balão mostra o nome, o tipo, a situação e
   os detalhes. No cabo, o balão também diz **de onde para onde** ele vai (ex.: "De OLT-CENTRO para
@@ -68,10 +131,22 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 - **Excluir:** na ficha da caixa, da OLT ou do cabo, toque em **⋮ (Mais ações) → Excluir** (ou use a
   lixeira do item na legenda). O sistema sempre pede confirmação. O servidor pode recusar (ex.:
   caixa que ainda tem cabos) e a mensagem explica o motivo.
-- **Painel lateral:** começa recolhido, para o mapa ter mais espaço. A seta abre o painel; os ícones
-  dão acesso direto a Modelos, Importar e (para administrador) Usuários. No celular, o painel é só
-  o botão ☰ no canto de cima. Toque nele para abrir e toque fora para fechar.
-- **Legenda:** busque pelo nome, filtre pela situação e use o olho para esconder um tipo do mapa.
+- **Ferramentas e controles:** à esquerda ficam só as ferramentas de edição (selecionar, novo
+  elemento, traçar cabo, mover, editar traçado). No canto inferior esquerdo fica a barra de controles:
+  **Camadas** (ruas ou satélite), **Legenda**, **Minha localização**, **Enquadrar** (mostra tudo) e
+  **+ / −** (zoom). Camadas e legenda abrem acima dessa barra, uma de cada vez; a barra não sai do lugar
+  quando uma ficha abre. No celular a legenda começa fechada.
+- **Legenda:** **Filtrar a lista** pelo nome (esconde do mapa o que não combina), filtre pela
+  situação e use o olho para esconder um tipo do mapa.
+- **Telas de apoio** (Modelos, Importar, Usuários, Provedores): têm a mesma barra do mapa, com
+  **Voltar ao mapa** ao lado do nome do sistema; conta, tema e Glossário continuam no lugar de sempre.
+  Em Pessoas e na equipe de um provedor, **Voltar aos provedores** fica acima do título.
+- **Balão do item:** ao tocar num elemento ou cabo, o mapa desliza para o balão de informações ficar no
+  meio da parte livre da tela (fora da ficha e das barras).
+- **Cabos:** a cor diz o tipo e a espessura a importância (principal mais grosso, drop mais fino); o
+  tracejado diz a situação. De perto, um pontinho branco marca onde o cabo passa por uma caixa.
+- **Barra de baixo:** mostra quantos elementos e cabos estão à vista. **Detalhes técnicos** mostra
+  também a posição do cursor, o centro, o zoom e o sistema de coordenadas.
 - **Muitos itens juntos:** com o mapa afastado, marcadores próximos viram um círculo com o número
   de itens. Aproxime (ou clique no círculo) para vê-los separados.
 - **Modelos:** atalhos que preenchem o formulário (ex.: "CTO 1x8", "Alimentação 12 fibras").
@@ -81,6 +156,8 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
   destacar. Os elementos do cabo aberto continuam normais.
 - **Tema claro/escuro:** o tema muda só os painéis, fichas e janelas. O mapa continua o mesmo
   (ruas ou satélite, à sua escolha no seletor de mapas).
+- **Zoom bem perto:** nos zooms mais altos o fundo fica um pouco borrado, porque o mapa amplia a
+  última imagem disponível. É normal: os elementos e cabos continuam no lugar certo.
 
 ### Como ler as fichas
 
@@ -108,8 +185,8 @@ Toda ficha (cabo, caixa, OLT e cliente) abre com **uma linha só** no alto:
 - No celular (ou janela estreita), a ficha vira uma gaveta que sobe da parte de baixo da tela. Ela
   abre baixa (cerca de um terço da tela) para o item continuar à vista no mapa. Arraste a **alça**
   (o tracinho no alto da gaveta) para cima para ver mais, quase até o alto da tela, ou para baixo para
-  diminuir. Se arrastar até quase o fim, a ficha fecha. Com a ficha aberta, os botões "O que estou
-  vendo?" e "Glossário" saem da frente; eles voltam ao fechar a ficha.
+  diminuir. Se arrastar até quase o fim, a ficha fecha. Os botões de ação da ficha quebram linha
+  quando não cabem.
 
 ### Ficha do cabo
 
@@ -150,37 +227,66 @@ um lado à esquerda, a fibra do outro lado à direita.
 As pontas da fibra (A e B) ficam escondidas; o padrão serve na maioria dos casos. Quem precisar
 pode ligar "Mostrar pontas (avançado)" no diálogo.
 
-### Registrar fusões (diagrama de fusões)
+### Fusões e portas da CTO
 
 O diagrama de fusões mostra, para cada fibra da caixa, para onde ela vai. Ele tem endereço próprio
 (ex.: `/caixas/…/fusoes`): dá para mandar o link para outro técnico ou para o atendimento.
 
-- **Uma aba por cabo:** "CABO-01 · chega aqui", "BACKBONE · passa por aqui", "DROP · sai daqui" e,
-  se a caixa tiver, "Splitters". A tela abre no primeiro cabo que chega.
-- **Cada fibra numa linha:** a bolinha com a cor, o número e o destino em poucas palavras:
-  "→ BACKBONE · Verde 1" (emendada), "→ Splitter 1:8", "→ porta 3 · Maria", "passa direto",
-  "livre", "rompida", "em outra caixa". Em cabos com vários tubos, cada tubo tem um título com a
-  cor e quantas fibras estão em uso ("1/12 em uso"); toque nele para recolher.
-- **Toque numa fibra** para abrir o desenho só daquela ligação: de onde chega, o que tem no meio e
-  para onde vai. Numa emenda dá para ver a posição e a bandeja, ver cada cabo no mapa, **Ver o
-  caminho** da fibra no mapa ou **Excluir emenda**. No splitter aparecem a entrada e as saídas, com o
-  cliente de cada uma.
-- **Para emendar:** toque numa fibra livre e em **Emendar**. Aparece o aviso "Escolha a fibra que vai
-  emendar com …" e a lista abre no cabo do outro lado. Fibras já em uso ficam apagadas, com o motivo.
-  Toque na segunda fibra, confira o desenho e a frase ("Vai para a bandeja 1, na próxima posição
-  livre." ou "Vou criar a bandeja 2 (12 posições).") e toque em **Emendar**. Para desistir, **Cancelar**.
-  Você não precisa escolher bandeja nem posição: o sistema faz isso.
-- **Bandejas:** o rodapé mostra cada bandeja com a ocupação ("Bandeja 1 · 3/12"). Uma bandeja vazia
-  tem **Excluir**. Quando a caixa já tem o máximo de bandejas, o diagrama avisa e não emenda.
-- **Voltar** leva ao mapa com a caixa selecionada, no mesmo lugar em que você estava.
+Na **CTO** a tela tem duas abas, **Fusões** e **Portas**, e abre em Portas. Nas outras caixas há só
+Fusões. No alto, uma barra mostra quanto já está feito ("6 de 12 fibras emendadas" ou "5 de 8
+portas ocupadas").
 
-No celular, o desenho sobe por baixo da tela (até 60% da altura); no computador ele fica à direita
-da lista.
+**Fusões**
+
+- **Duas colunas:** em cada uma você escolhe um cabo (e o tubo, se ele tiver mais de um) ou um
+  splitter. A tela abre com o cabo que chega à esquerda e outro cabo à direita.
+- **Cada fibra é uma bolinha** com a cor e o número (01 a 12). As emendas aparecem como linhas
+  entre as duas colunas, na cor da fibra. Se a outra ponta está num cabo que não está na tela, o
+  ponto mostra para onde vai ("→ Cabo 03, Azul 4").
+- **Para emendar:** arraste a bolinha de uma coluna até a bolinha da outra e solte. Ou toque numa e
+  depois na outra. Não importa o lado: o sistema sabe qual cabo chega e qual sai, e escolhe a
+  bandeja sozinho. Enquanto você arrasta, as fibras livres do outro lado pulsam e as ocupadas ficam
+  apagadas. Se soltar numa fibra que já está emendada ou ocupada, ela treme e o aviso diz por quê.
+- **Toque numa fibra emendada** para ver as duas fibras, a perda ("Perda não informada" quando não
+  foi medida) e o lugar ("Bandeja 1, posição 2"), com **Desfazer fusão**, **Rastrear sinal** e
+  **Concluir**.
+- **Splitter:** um splitter que não é conectorizado aparece no seletor da coluna, com a entrada e as
+  saídas. Arraste uma fibra até ele para ligar. O conectorizado aparece só com a entrada (as saídas
+  estão na aba Portas).
+- **Bandejas:** o rodapé mostra cada bandeja com a ocupação ("Bandeja 1 · 3/12"). Uma bandeja vazia
+  tem **Excluir**. Quando a caixa já tem o máximo de bandejas, o aviso diz e nada é gravado.
+
+**Portas (só na CTO)**
+
+- **Com splitter conectorizado:** o splitter ("1:8") se abre em linhas até as portas P1…P8. Linha
+  cheia é porta ocupada; tracejada, porta livre. Cada porta mostra o cliente e o contrato, ou
+  "Livre".
+- **Sem splitter:** cada porta mostra a bolinha da fibra que a alimenta, ou "Sem sinal". O aviso
+  "Esta CTO atende direto pelas fibras do cabo." tem o botão **+ Splitter** (cria um conectorizado:
+  cada saída vira uma porta).
+- **Aguardando instalação:** lista os clientes ativos, ainda sem porta, cuja CTO mais próxima é esta
+  (até 500 m). Arraste o cliente até uma porta livre, ou toque nele e depois na porta.
+- **Toque numa porta ocupada** para ver o cliente, o endereço, o contrato e a situação, com
+  **Liberar porta** e **Abrir ficha do cliente**.
+
+**Desfazer:** toda mudança (emendar, desfazer fusão, ligar cliente, liberar porta) mostra um aviso
+por alguns segundos com **Desfazer**. Se algo mudou nesse meio-tempo (outra pessoa mexeu na caixa),
+o aviso mostra o erro e a tela recarrega.
+
+**Voltar** leva ao mapa com a caixa selecionada, no mesmo lugar em que você estava.
+
+**Ajuda:** o **?** no canto superior direito explica como emendar (com as cores das fibras de 1 a 12)
+ou como ligar clientes. Ele abre quando você passa o mouse por cima; no celular, toque nele.
+O diagrama ocupa a tela inteira. Quando você escolhe uma fibra, uma emenda ou uma porta, os detalhes
+aparecem à direita (no computador) ou embaixo (no celular).
+
+Na ficha da caixa, ao criar um splitter numa CTO, a opção **Conectorizado (cada saída vira uma
+porta)** já vem ligada. Desligue para um splitter cujas saídas vão ser emendadas em fibras.
 
 ### Importar a rede de um KMZ ou KML
 
 Use quando a rede já está desenhada em outro sistema (OZMap, Google Earth). Abra **Importar KMZ/KML**
-no painel lateral.
+no menu **Mais** da barra de cima.
 
 1. **Escolha o arquivo** (.kmz ou .kml), arrastando ou pelo botão.
 2. **Veja os grupos.** Itens com o mesmo ícone e pasta ficam juntos. Cada grupo mostra quantos itens
@@ -209,7 +315,8 @@ Para saber por onde o sinal passa, toque no ícone de rota (**Rastrear**):
 - na **caixa**, no cabeçalho: mostra o caminho desta caixa;
 - num **splitter**, na lista de splitters da caixa: mostra o caminho desse splitter;
 - numa **fibra**, dentro da ficha do cabo (abra o tubo): mostra o caminho dessa fibra;
-- numa **emenda**, na tela de fusões ("Rastrear esta emenda"): volta ao mapa com o caminho dela.
+- numa **emenda**, na tela de fusões (toque na fibra emendada e em **Rastrear sinal**): volta ao
+  mapa com o caminho dela.
 - numa **porta PON** da OLT, na aba Portas: o ícone de rota mostra o caminho do sinal que sai daquela
   porta, até os clientes.
 
@@ -231,8 +338,8 @@ também vale.
 
 ### Ver o impacto de uma manutenção
 
-Antes de mexer num equipamento, toque no ícone de alerta (**Ver impacto de manutenção**) na ficha do
-cabo, da caixa ou da OLT. A ficha **Impacto de manutenção** mostra:
+Antes de mexer num equipamento, toque em **Ver clientes afetados** na ficha do cabo, da caixa ou da
+OLT. A ficha **Impacto de manutenção** mostra:
 
 - o resumo: "Se este cabo sair, 12 clientes ficam sem sinal, em 3 caixas.";
 - as contagens: clientes, caixas e OLTs que dependem do item;
@@ -242,6 +349,16 @@ No mapa, o cabo aparece em roxo e as caixas, clientes e OLTs afetados aparecem c
 a lista for longa (mais de 2000 clientes), a ficha avisa, e o total continua o real.
 
 Só o caminho gravado conta: se existir outra ligação que não esteja cadastrada, ela não aparece aqui.
+
+**Atendimento (quem não é técnico):** o aviso costuma chegar com o nome de um cliente ou de um
+equipamento.
+1. Digite o nome na **busca** da barra de cima e escolha na lista.
+2. Na ficha da caixa, do cabo ou da OLT, toque em **Ver clientes afetados**. Na ficha de um cliente,
+   toque em **Ver clientes afetados nesta caixa** (mostra todos que dependem da mesma caixa).
+3. Para voltar, toque em **Voltar à ficha** ou no X.
+
+Ainda não dá para ver o impacto de **uma porta** da OLT (só da OLT inteira); use **Rastrear** na porta
+para ver o caminho.
 
 ### Portas PON da OLT
 
@@ -270,7 +387,7 @@ placa mostra quantas portas estão ocupadas, ex.: "6/8 ocupadas").
 
 ### Ajuda dentro do sistema
 
-- **O que estou vendo?** (botão no canto inferior esquerdo do mapa): diz em uma frase o que está na tela ("Você está vendo
+- **O que estou vendo?** (menu **Ajuda** na barra de cima): diz em uma frase o que está na tela ("Você está vendo
   1 OLT, 3 CTOs e 12 clientes, ligados por 5 cabos"), avisa se algum filtro esconde parte da rede e
   explica as cores dos pontos e das linhas.
 - **Glossário:** procure qualquer palavra (OLT, splitter, fusão, porta PON…); não precisa de acento.
@@ -286,7 +403,7 @@ placa mostra quantas portas estão ocupadas, ex.: "6/8 ocupadas").
 
 ### "Não foi possível carregar a rede"
 
-Essa faixa aparece quando o servidor do GeoFiber não respondeu. Confira se ele está ligado (ou
+Essa faixa aparece quando o servidor do Geo Fiber não respondeu. Confira se ele está ligado (ou
 peça a quem cuida dele) e clique em **Tentar novamente**. Enquanto a rede não carrega, as
 ferramentas de edição ficam desligadas.
 
