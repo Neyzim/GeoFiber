@@ -109,6 +109,107 @@ app-create-banner {
   }
 }
 
+// Barra superior fina (computador com mouse): cresce em 200ms e o conteúdo acompanha — logo, ícones e
+// botões mudam de tamanho, "Ajuda"/"Mais" e o nome do provedor deslizam para fora, a busca desce e
+// aparece. Espera 80ms para crescer e 250ms para encolher (o mesmo atraso para tudo, para andarem juntos).
+@media (hover: hover) and (min-width: 900px) {
+  app-top-bar .top-bar__brand-text,
+  app-top-bar .top-bar__label {
+    max-width: 200px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  app-top-bar .top-bar__label {
+    display: inline-block;
+    vertical-align: bottom;
+  }
+
+  app-top-bar .top-bar__search .top-bar__search-hint {
+    display: block;
+    opacity: 0;
+  }
+
+  app-top-bar,
+  app-top-bar .top-bar__logo,
+  app-top-bar .top-bar__avatar,
+  app-top-bar .top-bar__text-button,
+  app-top-bar .top-bar__icon-button,
+  app-top-bar mat-icon,
+  app-top-bar .top-bar__brand-text,
+  app-top-bar .top-bar__label,
+  app-top-bar .top-bar__search-field,
+  app-top-bar .top-bar__search-hint {
+    transition-duration: 200ms;
+    transition-timing-function: var(--gf-ease-out);
+    transition-delay: 80ms;
+  }
+
+  app-top-bar { transition-property: height; }
+  app-top-bar .top-bar__logo,
+  app-top-bar .top-bar__avatar { transition-property: width, height, font-size; }
+  app-top-bar .top-bar__text-button,
+  app-top-bar .top-bar__icon-button { transition-property: height, width, padding, min-width; }
+  app-top-bar mat-icon { transition-property: width, height, font-size, margin; }
+  app-top-bar .top-bar__brand-text,
+  app-top-bar .top-bar__label { transition-property: max-width, opacity; }
+  app-top-bar .top-bar__search-field { transition-property: opacity, translate; }
+  // A lupa da barra fina some depressa ao crescer, para não cruzar com o campo.
+  app-top-bar .top-bar__search-hint { transition-property: opacity; transition-duration: 100ms; }
+
+  app-top-bar:not(:hover):not(:has(:focus-visible)):not(.top-bar--expanded),
+  app-top-bar:not(:hover):not(:has(:focus-visible)):not(.top-bar--expanded) * {
+    transition-delay: 250ms;
+  }
+
+  // Com "reduzir movimento" o Material põe `_mat-animation-noopable` nos botões (`transition: none
+  // !important`): sem isto os botões da barra mudariam de tamanho na hora, fora do compasso do resto.
+  app-top-bar .top-bar__text-button._mat-animation-noopable,
+  app-top-bar .top-bar__icon-button._mat-animation-noopable {
+    transition: height 200ms var(--gf-ease-out) 80ms, width 200ms var(--gf-ease-out) 80ms,
+      padding 200ms var(--gf-ease-out) 80ms, min-width 200ms var(--gf-ease-out) 80ms !important;
+  }
+
+  app-top-bar:not(:hover):not(:has(:focus-visible)):not(.top-bar--expanded) ._mat-animation-noopable {
+    transition-delay: 250ms !important;
+  }
+}
+
+// Menus (Ajuda, Mais, conta e os ⋮ das fichas): abrem crescendo a partir do botão que os abriu. O nome da
+// animação é nosso: o Material só acompanha a dele (`_mat-menu-enter`), então o fechamento segue o dele.
+// O Material desliga a dele quando o sistema pede menos movimento; a nossa vale nos dois casos.
+@keyframes gf-menu-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 -6px;
+  }
+}
+
+@keyframes gf-menu-fade {
+  from { opacity: 0; }
+}
+
+.cdk-overlay-pane .mat-mdc-menu-panel:not(.mat-menu-panel-exit-animation) {
+  transform-origin: top right;
+  animation: gf-menu-in 180ms var(--gf-ease-out);
+}
+
+.cdk-overlay-pane .mat-mdc-menu-panel.mat-menu-after { transform-origin: top left; }
+.cdk-overlay-pane .mat-mdc-menu-panel.mat-menu-above.mat-menu-before { transform-origin: bottom right; }
+.cdk-overlay-pane .mat-mdc-menu-panel.mat-menu-above.mat-menu-after { transform-origin: bottom left; }
+
+// Reduzir movimento: só esmaece, sem deslocamento.
+@media (prefers-reduced-motion: reduce) {
+  .cdk-overlay-pane .mat-mdc-menu-panel:not(.mat-menu-panel-exit-animation) {
+    animation: gf-menu-fade 140ms ease-out;
+  }
+}
+
+// A barra anima igual com "reduzir movimento" (pedido do dono, 2026-12-04): o crescimento é pequeno e vem do
+// próprio usuário. Sem a transição de tamanho, a espera de 250ms também sumia e a barra piscava (encolhia por
+// um quadro) ao abrir um menu, porque a camada do menu tira o hover antes de `top-bar--expanded` chegar.
+
 // Reduzir movimento: só esmaece, sem deslocamento.
 @media (prefers-reduced-motion: reduce) {
   app-box-sheet,

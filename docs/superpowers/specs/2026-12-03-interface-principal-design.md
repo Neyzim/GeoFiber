@@ -281,7 +281,8 @@ OLT → **não existe** (só "Rastrear", que mostra o caminho mas não lista cli
 1. `ImpactResponse` passar a trazer os **cabos afetados** com coordenadas (desenhar o caminho até os clientes).
 2. Novo `GET /api/v1/impact/olt-ports/{id}` com a mesma resposta.
 
-**Fora da entrega 1.** Quando o backend publicar, vira tarefa curta: botão "Ver clientes afetados" na porta
+**Fora da entrega 1.** Backend feito em 2026-12-04 (`cables` só com os cabos entre o alvo e os
+clientes; porta PON com `kind: OLT_PORT`). Falta a tarefa curta do front: botão "Ver clientes afetados" na porta
 da OLT e traçado dos cabos afetados.
 
 ## 9. Tarefas (entrega 1 — interface principal)

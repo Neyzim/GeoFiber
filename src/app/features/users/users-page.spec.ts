@@ -76,9 +76,9 @@ describe('UsersPage', { timeout: 20000 }, () => {
   it('erro ao carregar: mensagem, tentar de novo e nenhuma linha', () => {
     const { fixture, store } = setup();
     store.users.set([]);
-    store.loadError.set('Não foi possível conectar ao servidor do GeoFiber.');
+    store.loadError.set('Não foi possível conectar ao servidor do Geo Fiber.');
     fixture.detectChanges();
-    expect(text(fixture)).toContain('Não foi possível conectar ao servidor do GeoFiber.');
+    expect(text(fixture)).toContain('Não foi possível conectar ao servidor do Geo Fiber.');
     expect(root(fixture).querySelector('[data-user-id]')).toBeNull();
     click(root(fixture), '[data-action="tentar-novamente"]');
     expect(store.load).toHaveBeenCalledTimes(2);

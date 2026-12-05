@@ -1,6 +1,6 @@
 # Fusões e portas da CTO com arrastar e soltar — design
 
-Data: 2026-12-04 · Situação: **implementado** (2026-12-04, plano `2026-12-04-fusoes-e-portas.md`, RI-52); falta conferir no celular com o dono e o campo `connectorized` no backend · Origem: pacote
+Data: 2026-12-04 · Situação: **implementado** (2026-12-04, plano `2026-12-04-fusoes-e-portas.md`, RI-52); falta conferir no celular com o dono; campo `connectorized` feito no backend (RN-24/RN-25, V13) · Origem: pacote
 `Desktop/Referencies/ftth-handoff` (telas `Main`, `Splitter` e `PortasDiretas`). É a "etapa 2" do
 diagrama de fusões (`2026-11-20-diagrama-de-fusoes-design.md`), mais as portas da CTO.
 
@@ -20,7 +20,7 @@ Público: o técnico de campo, no celular e com luva às vezes. O computador usa
 ## Decisões do dono
 
 - Fusões, portas com splitter e portas sem splitter, **numa entrega só** (2026-12-04).
-- **Conectorizado vira campo no backend** (`connectorized` no splitter). O dono implementa.
+- **Conectorizado vira campo no backend** (`connectorized` no splitter). Feito a pedido do dono (2026-12-04).
   Contrato abaixo.
 - **Sem régua de sinal da ONU por enquanto.** Ela entra com o orçamento óptico.
 - **"Aguardando instalação"** lista os clientes ativos sem porta cuja CTO mais próxima é esta, até
@@ -91,7 +91,7 @@ Público: o técnico de campo, no celular e com luva às vezes. O computador usa
 - **C · GSAP Draggable.** É o que a referência cita, mas são ~40 kB de biblioteca externa só para
   esta tela.
 
-## Backend (o dono implementa)
+## Backend (feito em 2026-12-04)
 
 `connectorized: boolean` no splitter:
 

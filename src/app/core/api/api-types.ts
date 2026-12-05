@@ -35,12 +35,6 @@ export type SpliceResponse = Schemas['SpliceResponse'];
 
 export type SplitterRequest = Schemas['SplitterRequest'];
 export type SplitterResponse = Schemas['SplitterResponse'];
-/**
- * Splitter com `connectorized` (conectorizado: cada saída vira uma porta de atendimento). O campo é
- * pedido ao backend (design 2026-12-04-fusoes-e-portas); some daqui quando `npm run api:types` o trouxer.
- */
-export type SplitterKind = SplitterResponse & { connectorized?: boolean };
-export type SplitterKindRequest = SplitterRequest & { connectorized?: boolean };
 export type SplitterPortUpdateRequest = Schemas['SplitterPortUpdateRequest'];
 export type SplitterPortResponse = Schemas['SplitterPortResponse'];
 

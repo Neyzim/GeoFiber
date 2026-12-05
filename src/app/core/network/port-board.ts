@@ -9,7 +9,7 @@ import {
   CustomerResponse,
   OpticalColor,
   ServicePortResponse,
-  SplitterKind,
+  SplitterResponse,
 } from '../api/api-types';
 import { FiberIndex, FiberInfo, outputNumber } from './box-interior';
 import { nearestBoxes } from './customer-rules';
@@ -17,10 +17,10 @@ import { splitterShort } from './fiber-destinations';
 import { portStatusDefinition } from './optical-catalog';
 
 /**
- * Conectorizado: as saídas viram portas de atendimento. Sem o campo do backend (versão antiga),
- * vale a mesma regra da migração: alguma saída já alimenta uma porta.
+ * Conectorizado (`connectorized` do backend, RN-24): as saídas viram portas de atendimento. O campo é
+ * opcional no tipo gerado; se faltar, vale a regra da migração V13: alguma saída já alimenta uma porta.
  */
-export function isConnectorized(splitter: SplitterKind): boolean {
+export function isConnectorized(splitter: SplitterResponse): boolean {
   if (splitter.connectorized !== undefined) return splitter.connectorized;
   return (splitter.ports ?? []).some((port) => port.direction === 'OUTPUT' && !!port.servicePortId);
 }
@@ -44,14 +44,14 @@ export interface PortCell {
 
 export interface PortGroup {
   /** Splitter conectorizado que alimenta as portas; `null` para as portas diretas. */
-  splitter: SplitterKind | null;
+  splitter: SplitterResponse | null;
   label: string;
   inputFiber: FiberInfo | null;
   ports: PortCell[];
 }
 
 export function ctoPortGroups(overview: BoxOverviewResponse, index: FiberIndex): PortGroup[] {
-  const splitters = ((overview.splitters ?? []) as SplitterKind[]).filter(isConnectorized);
+  const splitters = (overview.splitters ?? []).filter(isConnectorized);
   const customers = overview.customers ?? [];
   const ports = [...(overview.servicePorts ?? [])].sort((a, b) => (a.portNumber ?? 0) - (b.portNumber ?? 0));
   const taken = new Set<string>();

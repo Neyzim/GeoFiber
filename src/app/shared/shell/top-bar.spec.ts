@@ -92,6 +92,11 @@ describe('TopBarComponent — conta', { timeout: 20000 }, () => {
 });
 
 describe('TopBarComponent — barra', { timeout: 20000 }, () => {
+  it('mostra o nome do site separado: Geo Fiber', () => {
+    const { root } = render();
+    expect(root.querySelector('.top-bar__brand-text strong')?.textContent?.trim()).toBe('Geo Fiber');
+  });
+
   it('mostra o nome do provedor ao lado do logo', () => {
     const { root } = render({ tenantName: 'Fibra Norte' });
     expect(root.querySelector('.top-bar__brand')?.textContent).toContain('Fibra Norte');
@@ -133,6 +138,21 @@ describe('TopBarComponent — barra', { timeout: 20000 }, () => {
     overlay().querySelector<HTMLElement>('[data-action="glossario"]')!.click();
     expect(help).toHaveBeenCalledTimes(1);
     expect(glossary).toHaveBeenCalledTimes(1);
+  });
+
+  it('apertar um botão da barra já a deixa expandida (o menu abre por cima e tira o hover)', () => {
+    vi.useFakeTimers();
+    try {
+      const { root, fixture } = render();
+      root.querySelector('[data-action="conta"]')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      fixture.detectChanges();
+      expect(root.classList.contains('top-bar--expanded')).toBe(true);
+      vi.advanceTimersByTime(600);
+      fixture.detectChanges();
+      expect(root.classList.contains('top-bar--expanded')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('com um menu aberto a barra fica expandida; ao fechar, volta a ser fina', async () => {

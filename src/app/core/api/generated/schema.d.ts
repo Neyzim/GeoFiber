@@ -457,7 +457,7 @@ export interface paths {
         put?: never;
         /**
          * Abre uma demonstração
-         * @description Cria um provedor de demonstração de 24 h com a rede de exemplo e um visitante administrador, e responde como o login (access token + cookie de refresh). Desligada: 404. Mais de 5 por hora do mesmo endereço: 429. 50 demonstrações ativas: 503.
+         * @description Cria um provedor de demonstração de 24 h com a rede de exemplo e um visitante administrador, e responde como o login (access token + cookie de refresh). Desligada: 404. Mais de 5 por hora do mesmo endereço: 429. 50 demonstrações ativas: 503. Pedido com o token de um visitante ("Começar de novo"): a demonstração anterior é apagada depois que a nova abre.
          */
         post: operations["start"];
         delete?: never;
@@ -918,6 +918,26 @@ export interface paths {
          * @description Clientes atendidos pelas portas PON da OLT.
          */
         get: operations["olt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/impact/olt-ports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Impacto de uma porta PON
+         * @description Clientes atendidos por uma porta PON da OLT, com as caixas e os cabos do caminho.
+         */
+        get: operations["oltPort"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1424,8 +1444,10 @@ export interface components {
             /** @enum {string} */
             ratio: "RATIO_1_2" | "RATIO_1_4" | "RATIO_1_8" | "RATIO_1_16" | "RATIO_1_32" | "RATIO_1_64";
             balanced?: boolean;
-            /** @description Gera uma porta de atendimento por saída. Padrão: true em CTO, false nas demais */
+            /** @description Ignorado quando `connectorized` vier. Gera uma porta de atendimento por saída. Padrão: true em CTO, false nas demais */
             createServicePorts?: boolean;
+            /** @description Conectorizado: cada saída vira uma porta de atendimento e não recebe fibra (só em CTO). Padrão: true em CTO, false nas demais. Não muda depois de criado (ignorado no PUT) */
+            connectorized?: boolean;
         };
         SplitterResponse: {
             /** Format: uuid */
@@ -1435,6 +1457,7 @@ export interface components {
             /** @enum {string} */
             ratio?: "RATIO_1_2" | "RATIO_1_4" | "RATIO_1_8" | "RATIO_1_16" | "RATIO_1_32" | "RATIO_1_64";
             balanced?: boolean;
+            connectorized?: boolean;
             ports?: components["schemas"]["SplitterPortResponse"][];
         };
         ServicePortRequest: {
@@ -1896,6 +1919,12 @@ export interface components {
             coordinates?: components["schemas"]["CoordinateDto"][];
             customers?: components["schemas"]["ImpactCustomer"][];
         };
+        ImpactCable: {
+            /** Format: uuid */
+            id?: string;
+            label?: string;
+            coordinates?: components["schemas"]["CoordinateDto"][];
+        };
         ImpactCustomer: {
             /** Format: uuid */
             id?: string;
@@ -1913,11 +1942,12 @@ export interface components {
             totals?: components["schemas"]["ImpactTotals"];
             boxes?: components["schemas"]["ImpactBox"][];
             olts?: components["schemas"]["ImpactOlt"][];
+            cables?: components["schemas"]["ImpactCable"][];
             truncated?: boolean;
         };
         ImpactTarget: {
             /** @enum {string} */
-            kind?: "CABLE" | "BOX" | "OLT";
+            kind?: "CABLE" | "BOX" | "OLT" | "OLT_PORT";
             /** Format: uuid */
             id?: string;
             label?: string;
@@ -1930,6 +1960,8 @@ export interface components {
             boxes?: number;
             /** Format: int32 */
             olts?: number;
+            /** Format: int32 */
+            cables?: number;
         };
         /** @description Informa se a demonstração está ligada neste servidor. */
         DemoStatusResponse: {
@@ -6002,6 +6034,55 @@ export interface operations {
         };
     };
     olt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImpactResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    oltPort: {
         parameters: {
             query?: never;
             header?: never;
