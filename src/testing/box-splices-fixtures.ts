@@ -3,6 +3,7 @@ import {
   AttachedCableResponse,
   CableFiberResponse,
   SpliceResponse,
+  SplitterResponse,
   TrayResponse,
 } from '../app/core/api/api-types';
 import { indexFibers } from '../app/core/network/box-interior';
@@ -52,7 +53,40 @@ export interface FakeBoxData {
   fibers?: Record<string, CableFiberResponse[]>;
   trays?: TrayResponse[];
   splices?: SpliceResponse[];
+  /** Campos a mais (ou trocados) do overview: `box`, `splitters`, `servicePorts`, `customers`. */
+  overview?: Record<string, unknown>;
 }
+
+/** CTO com splitter 1:2 conectorizado: P1 com a Maria, P2 livre. */
+export const CTO_OVERVIEW: Record<string, unknown> = {
+  box: { id: 'b1', name: 'CTO-42', type: 'CTO', usageStatus: 'ACTIVE', location: { latitude: -5.8, longitude: -35.2 } },
+  splitters: [
+    {
+      id: 'sp1',
+      ratio: 'RATIO_1_2',
+      connectorized: true,
+      ports: [
+        { id: 'in', portNumber: 1, direction: 'INPUT', fiberId: 'a4', fiberEnd: 'B' },
+        { id: 'o1', portNumber: 2, direction: 'OUTPUT', servicePortId: 'p1' },
+        { id: 'o2', portNumber: 3, direction: 'OUTPUT', servicePortId: 'p2' },
+      ],
+    },
+  ],
+  servicePorts: [
+    { id: 'p1', portNumber: 1, splitterPortId: 'o1', status: 'OCCUPIED', customerId: 'k1' },
+    { id: 'p2', portNumber: 2, splitterPortId: 'o2', status: 'FREE' },
+  ],
+  customers: [
+    {
+      id: 'k1',
+      name: 'Maria',
+      contractCode: 'C-1',
+      status: 'ACTIVE',
+      servicePortId: 'p1',
+      location: { latitude: -5.8, longitude: -35.2 },
+    },
+  ],
+};
 
 export const DEFAULT_CABLES: AttachedCableResponse[] = [
   { cableId: 'c2', name: 'CABO-02', attachmentRole: 'START', fiberCapacity: 8 },
@@ -103,6 +137,7 @@ export function fakeBoxStore(data: FakeBoxData = {}) {
     servicePorts: [],
     connections: [],
     customers: [],
+    ...data.overview,
   });
   const trays = signal<TrayResponse[]>(trayList);
   const splices = signal<SpliceResponse[]>(spliceList);
@@ -113,6 +148,7 @@ export function fakeBoxStore(data: FakeBoxData = {}) {
     saving: signal(false),
     cables: signal(cables),
     trays,
+    splitters: computed(() => (overview()?.['splitters'] as SplitterResponse[] | undefined) ?? []),
     splices,
     fiberIndex: signal(
       indexFibers(
@@ -128,8 +164,12 @@ export function fakeBoxStore(data: FakeBoxData = {}) {
     close: vi.fn(),
     reload: vi.fn(),
     deleteTray: vi.fn(),
-    deleteSplice: vi.fn(),
-    spliceFibers: vi.fn(),
+    spliceFibersQuiet: vi.fn(),
+    removeSplice: vi.fn(),
+    restoreSplice: vi.fn(),
+    setSplitterPortFiber: vi.fn(),
+    assignCustomer: vi.fn(),
+    addSplitter: vi.fn(),
   };
 }
 

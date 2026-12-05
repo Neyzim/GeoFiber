@@ -1,0 +1,219 @@
+/**
+ * Colunas do quadro de fusões (RI-52): o que cada coluna pode mostrar (cabo e tubo, ou splitter não
+ * conectorizado / entrada do conectorizado), as linhas com o estado de cada ponta e para onde vai a
+ * ligação. Regra pura; nenhum código do backend sai daqui para a tela.
+ */
+import { AttachmentRole, BoxOverviewResponse, FiberEnd, OpticalColor, SplitterKind } from '../api/api-types';
+import { FiberIndex, FiberInfo, outputNumber } from './box-interior';
+import { CableView, FiberRow, boxFiberMap, splitterShort } from './fiber-destinations';
+import { opticalColor } from './optical-catalog';
+import { isConnectorized } from './port-board';
+import { defaultSpliceCables, fiberPick } from './splice-board';
+
+export type ColumnSource = { kind: 'cable'; cableId: string; tube: number } | { kind: 'splitter'; splitterId: string };
+
+export interface SourceOption {
+  key: string;
+  label: string;
+  source: ColumnSource;
+  tubes: { number: number; label: string }[];
+}
+
+export type BoardEndpoint =
+  | { kind: 'fiber'; fiberId: string; end: FiberEnd }
+  | { kind: 'splitter-port'; splitterId: string; portId: string };
+
+export interface BoardRow {
+  key: string;
+  label: string;
+  /** "01".."12"; vazio na entrada do splitter. */
+  number: string;
+  color?: OpticalColor;
+  endpoint: BoardEndpoint;
+  state: 'free' | 'linked' | 'busy';
+  reason: string | null;
+  spliceId?: string;
+  /** `key` da outra ponta da emenda ou da ligação. */
+  linkedKey?: string;
+  /** "→ Cabo 03, Azul 4" quando a outra ponta não está em nenhuma coluna visível. */
+  awayText?: string;
+}
+
+const ROLE_SHORT: Record<AttachmentRole, string> = { END: 'chega', PASS_THROUGH: 'passa', START: 'sai' };
+
+export function rowKey(endpoint: BoardEndpoint): string {
+  return endpoint.kind === 'fiber' ? `f:${endpoint.fiberId}` : `s:${endpoint.portId}`;
+}
+
+function sourceKey(source: ColumnSource): string {
+  return source.kind === 'cable' ? `c:${source.cableId}` : `s:${source.splitterId}`;
+}
+
+function tubeLabel(number: number, color: OpticalColor | undefined): string {
+  return color ? `Tubo ${opticalColor(color).label}` : `Tubo ${number}`;
+}
+
+function splitters(overview: BoxOverviewResponse): SplitterKind[] {
+  return (overview.splitters ?? []) as SplitterKind[];
+}
+
+/** Opções do seletor das colunas: cabos (chega → passa → sai) e depois os splitters. */
+export function columnOptions(overview: BoxOverviewResponse, index: FiberIndex): SourceOption[] {
+  const cables = boxFiberMap(overview, index)
+    .filter((cable) => !cable.empty)
+    .map((cable): SourceOption => {
+      const source: ColumnSource = { kind: 'cable', cableId: cable.cableId, tube: cable.tubes[0].number };
+      return {
+        key: sourceKey(source),
+        label: cable.role ? `${cable.name} · ${ROLE_SHORT[cable.role]}` : cable.name,
+        source,
+        tubes: cable.tubes.map((tube) => ({ number: tube.number, label: tubeLabel(tube.number, tube.color) })),
+      };
+    });
+  const splitterOptions = splitters(overview).map((splitter): SourceOption => {
+    const source: ColumnSource = { kind: 'splitter', splitterId: splitter.id ?? '' };
+    const name = splitterShort(splitter);
+    return { key: sourceKey(source), label: isConnectorized(splitter) ? `${name} · entrada` : name, source, tubes: [] };
+  });
+  return [...cables, ...splitterOptions];
+}
+
+function two(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+/** "→ CABO-03, Azul 4". */
+function fiberAway(info: FiberInfo | undefined): string {
+  if (!info) return '→ fibra de outro cabo';
+  const color = info.color ? opticalColor(info.color).label : 'fibra';
+  return `→ ${info.cableName}, ${color} ${info.numberInTube}`;
+}
+
+/** "→ Splitter 1:4, entrada" / "→ Splitter 1:4, saída 2". */
+function splitterAway(overview: BoxOverviewResponse, portId: string): string {
+  for (const splitter of splitters(overview)) {
+    const port = (splitter.ports ?? []).find((item) => item.id === portId);
+    if (!port) continue;
+    const place = port.direction === 'INPUT' ? 'entrada' : `saída ${outputNumber(port)}`;
+    return `→ ${splitterShort(splitter)}, ${place}`;
+  }
+  return '→ splitter';
+}
+
+function fiberRow(
+  overview: BoxOverviewResponse,
+  index: FiberIndex,
+  row: FiberRow,
+  visible: ReadonlySet<string>,
+): BoardRow {
+  const info = row.fiber;
+  const endpoint: BoardEndpoint = { kind: 'fiber', fiberId: info.id, end: row.end };
+  const base = {
+    key: rowKey(endpoint),
+    label: info.color ? opticalColor(info.color).label : 'Fibra',
+    number: two(info.numberInTube),
+    color: info.color,
+    endpoint,
+  };
+  const destination = row.destination;
+  if (destination.kind === 'splice') {
+    const linkedKey = `f:${destination.otherFiberId}`;
+    return {
+      ...base,
+      state: 'linked',
+      reason: null,
+      spliceId: destination.spliceId,
+      linkedKey,
+      awayText: visible.has(linkedKey) ? undefined : fiberAway(index.get(destination.otherFiberId ?? '')),
+    };
+  }
+  if (destination.kind === 'splitter-in' || destination.kind === 'splitter-out') {
+    const portId = info.ends.find((item) => item.end === row.end)?.link?.id ?? '';
+    const linkedKey = `s:${portId}`;
+    return {
+      ...base,
+      state: 'linked',
+      reason: null,
+      linkedKey,
+      awayText: visible.has(linkedKey) ? undefined : splitterAway(overview, portId),
+    };
+  }
+  if (destination.kind === 'free' || destination.kind === 'pass-through') {
+    return { ...base, state: 'free', reason: null };
+  }
+  const pick = fiberPick(info, row.end, { boxId: overview.box?.id ?? '', splices: overview.splices ?? [] });
+  return { ...base, state: 'busy', reason: pick.reason ?? destination.text };
+}
+
+function splitterRows(
+  overview: BoxOverviewResponse,
+  index: FiberIndex,
+  splitterId: string,
+  visible: ReadonlySet<string>,
+): BoardRow[] {
+  const splitter = splitters(overview).find((item) => item.id === splitterId);
+  if (!splitter) return [];
+  const connectorized = isConnectorized(splitter);
+  const ports = [...(splitter.ports ?? [])]
+    .filter((port) => port.direction === 'INPUT' || !connectorized)
+    .sort((a, b) => (a.direction === 'INPUT' ? -1 : b.direction === 'INPUT' ? 1 : (a.portNumber ?? 0) - (b.portNumber ?? 0)));
+  return ports.map((port): BoardRow => {
+    const endpoint: BoardEndpoint = { kind: 'splitter-port', splitterId, portId: port.id ?? '' };
+    const input = port.direction === 'INPUT';
+    const base = {
+      key: rowKey(endpoint),
+      label: input ? 'Entrada' : `Saída ${outputNumber(port)}`,
+      number: input ? '' : two(outputNumber(port)),
+      endpoint,
+    };
+    if (port.fiberId) {
+      const linkedKey = `f:${port.fiberId}`;
+      const info = index.get(port.fiberId);
+      return {
+        ...base,
+        color: info?.color,
+        state: 'linked',
+        reason: null,
+        linkedKey,
+        awayText: visible.has(linkedKey) ? undefined : fiberAway(info),
+      };
+    }
+    if (port.servicePortId) return { ...base, state: 'busy', reason: 'ligada a uma porta de atendimento' };
+    return { ...base, state: 'free', reason: null };
+  });
+}
+
+function cableTube(cables: readonly CableView[], source: { cableId: string; tube: number }) {
+  return cables.find((cable) => cable.cableId === source.cableId)?.tubes.find((tube) => tube.number === source.tube);
+}
+
+/** Linhas de uma coluna; `visible` são as keys das duas colunas (para decidir o `awayText`). */
+export function columnRows(
+  overview: BoxOverviewResponse,
+  index: FiberIndex,
+  source: ColumnSource,
+  visible: ReadonlySet<string>,
+): BoardRow[] {
+  if (source.kind === 'splitter') return splitterRows(overview, index, source.splitterId, visible);
+  const tube = cableTube(boxFiberMap(overview, index), source);
+  return (tube?.rows ?? []).map((row) => fiberRow(overview, index, row, visible));
+}
+
+/** Keys das linhas de uma coluna (para montar o `visible` antes das linhas). */
+export function columnKeys(overview: BoxOverviewResponse, index: FiberIndex, source: ColumnSource): string[] {
+  return columnRows(overview, index, source, new Set()).map((row) => row.key);
+}
+
+/** Colunas iniciais: o cabo que chega à esquerda e outro cabo à direita, no primeiro tubo. */
+export function initialSources(
+  overview: BoxOverviewResponse,
+  index: FiberIndex,
+): [ColumnSource | null, ColumnSource | null] {
+  const cables = boxFiberMap(overview, index).filter((cable) => !cable.empty);
+  const [left, right] = defaultSpliceCables(cables.map((cable) => ({ cableId: cable.cableId, attachmentRole: cable.role })));
+  const toSource = (cableId: string | null): ColumnSource | null => {
+    const cable = cables.find((item) => item.cableId === cableId);
+    return cable ? { kind: 'cable', cableId: cable.cableId, tube: cable.tubes[0].number } : null;
+  };
+  return [toSource(left), toSource(right)];
+}

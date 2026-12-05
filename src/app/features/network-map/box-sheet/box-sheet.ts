@@ -56,6 +56,7 @@ import {
   statusDefinition,
 } from '../../../core/network/network-catalog';
 import { portStatusDefinition } from '../../../core/network/optical-catalog';
+import { isConnectorized } from '../../../core/network/port-board';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/ui/confirm-dialog';
 import { boxTabs } from '../sheet-support';
 import { BoxSheetStore, PortSource } from './box-sheet-store';
@@ -128,7 +129,7 @@ export class BoxSheetComponent {
   protected readonly ratios = SPLITTER_RATIOS;
   protected readonly newRatio = signal<SplitterRatio>('RATIO_1_8');
   protected readonly newBalanced = signal(true);
-  protected readonly newWithPorts = signal(true);
+  protected readonly newConnectorized = signal(true);
 
   protected readonly group = computed(() => groupDefinition(this.box().group));
   protected readonly status = computed(() => statusDefinition(this.box().status));
@@ -178,7 +179,7 @@ export class BoxSheetComponent {
   }
 
   protected splitterName(splitter: SplitterResponse): string {
-    return splitterLabel(splitter);
+    return isConnectorized(splitter) ? `${splitterLabel(splitter)} · conectorizado` : splitterLabel(splitter);
   }
 
   protected inputOf(splitter: SplitterResponse): SplitterPortResponse | undefined {
@@ -265,7 +266,7 @@ export class BoxSheetComponent {
   // --- Splitters ----------------------------------------------------------------
 
   protected addSplitter(): void {
-    this.store.addSplitter(this.newRatio(), this.newBalanced(), this.isCto() && this.newWithPorts());
+    this.store.addSplitter(this.newRatio(), this.newBalanced(), this.isCto() && this.newConnectorized());
   }
 
   protected deleteSplitter(splitter: SplitterResponse): void {

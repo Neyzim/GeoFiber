@@ -163,6 +163,31 @@ describe('BoxSheetComponent', { timeout: 20000 }, () => {
     expect(content).toContain('1/1 ocupadas');
   });
 
+  it('CTO: "Conectorizado" vem ligado e o novo splitter vai conectorizado; o nome mostra "· conectorizado"', () => {
+    const addSplitter = vi.fn();
+    const fixture = render('CTO', { addSplitter });
+    clickTab(fixture, 'portas');
+    expect(text(fixture)).toContain('Conectorizado (cada saída vira uma porta)');
+    expect(text(fixture)).toContain('Splitter 1:2 (balanceado) · conectorizado');
+    const add = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(
+      (button) => button.textContent?.includes('Novo splitter'),
+    )!;
+    add.click();
+    expect(addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, true);
+  });
+
+  it('CEO: o novo splitter não é conectorizado', () => {
+    const addSplitter = vi.fn();
+    const fixture = render('CEO', { addSplitter });
+    clickTab(fixture, 'splitters');
+    expect(text(fixture)).not.toContain('Conectorizado');
+    const add = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(
+      (button) => button.textContent?.includes('Novo splitter'),
+    )!;
+    add.click();
+    expect(addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, false);
+  });
+
   it('gives a CEO Resumo, Fusões and Splitters, and no service ports', () => {
     const fixture = render('CEO');
     expect(tabLabels(fixture)).toEqual(['Resumo', 'Fusões', 'Splitters']);

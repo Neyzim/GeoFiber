@@ -1,0 +1,59 @@
+@let v = view();
+<div class="panel" [attr.data-panel]="v.kind">
+  @switch (v.kind) {
+    @case ('armed') {
+      <div class="panel__row">
+        <div>
+          <strong>{{ v.title }}</strong>
+          <p class="panel__muted">{{ v.text }}</p>
+        </div>
+        <button mat-button type="button" data-action="cancelar" (click)="cancel.emit()">Cancelar</button>
+      </div>
+    }
+    @case ('splice') {
+      <strong class="panel__title">Emenda</strong>
+      <p class="panel__link">
+        <span>{{ v.from }}</span>
+        <span aria-hidden="true">→</span>
+        <span>{{ v.to }}</span>
+      </p>
+      <p class="panel__muted">{{ v.loss }} · {{ v.place }}</p>
+      <div class="panel__actions">
+        @if (canEdit()) {
+          <button mat-stroked-button type="button" class="panel__danger" data-action="desfazer-fusao" (click)="undoSplice.emit()">
+            Desfazer fusão
+          </button>
+        }
+        <button mat-button type="button" data-action="rastrear" (click)="trace.emit()">Rastrear sinal</button>
+        <button mat-flat-button type="button" data-action="concluir" (click)="done.emit()">Concluir</button>
+      </div>
+    }
+    @case ('port') {
+      <strong class="panel__title">Porta P{{ v.cell.number }}</strong>
+      @if (v.cell.customer; as customer) {
+        <p class="panel__customer">
+          <span>{{ customer.name }}</span>
+          @if (customer.address) { <small>{{ customer.address }}</small> }
+          <small>
+            @if (customer.contractCode) { Contrato {{ customer.contractCode }} }
+            @if (customerStatus(); as status) { · {{ status }} }
+          </small>
+        </p>
+        <div class="panel__actions">
+          @if (canEdit()) {
+            <button mat-stroked-button type="button" class="panel__danger" data-action="liberar" (click)="release.emit()">
+              Liberar porta
+            </button>
+          }
+          <button mat-button type="button" data-action="abrir-cliente" (click)="openCustomer.emit()">Abrir ficha do cliente</button>
+          <button mat-flat-button type="button" data-action="concluir" (click)="done.emit()">Concluir</button>
+        </div>
+      } @else {
+        <p class="panel__muted">{{ v.cell.reason ?? 'Livre. Arraste um cliente da lista até aqui.' }}</p>
+        <div class="panel__actions">
+          <button mat-flat-button type="button" data-action="concluir" (click)="done.emit()">Concluir</button>
+        </div>
+      }
+    }
+  }
+</div>
