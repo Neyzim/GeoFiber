@@ -1,48 +1,12 @@
+// Coluna, fundo e barra vêm do layout das telas de apoio (SupportShell, RI-50).
 :host {
   display: block;
-  min-height: 100%;
-  background: var(--gf-surface-2);
-  color: var(--gf-text);
-  font-family: var(--gf-font-ui);
 }
 
 .users {
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 24px 16px;
-  box-sizing: border-box;
-}
-
-.users__header {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--gf-border);
-}
-
-.users__back {
-  flex: none;
-}
-
-.users__titles {
-  flex: 1 1 240px;
-  min-width: 0;
-
-  h1 {
-    margin: 0;
-    font: var(--mat-sys-headline-small);
-  }
-
-  p {
-    margin: 4px 0 0;
-    color: var(--gf-text-2);
-    font: var(--mat-sys-body-small);
-  }
 }
 
 .users__state {

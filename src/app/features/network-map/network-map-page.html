@@ -38,6 +38,7 @@
       [traceFocus]="!!trace.query() || !!impact.query()"
       [impactMarkers]="impactMarkerList()"
       [selectedPathId]="selectedCableId()"
+      [popupInsets]="popupInsets()"
       [draftOrigin]="draftOrigin()"
       [previewColor]="previewColor()"
       [activeTool]="activeTool()"
@@ -83,17 +84,8 @@
     <div class="project__overlay project__overlay--left">
       <app-map-toolbar
         [activeTool]="activeTool()"
-        [showLayerPanel]="showLayerPanel()"
-        [showLegend]="preferencesState.showLegend()"
-        [visibleCount]="visibleCount()"
         [editable]="editable()"
         (toolChange)="setTool($event)"
-        (zoomIn)="zoomIn()"
-        (zoomOut)="zoomOut()"
-        (locate)="locate()"
-        (fitToPins)="fitToElements()"
-        (toggleLayerPanel)="toggleLayerPanel()"
-        (toggleLegend)="toggleLegend()"
       />
 
       @if (showPicker()) {
@@ -181,6 +173,11 @@
       @if (impactSheetOpen()) {
         <app-impact-sheet (closed)="impact.close()" (focusBox)="focusImpactBox($event)" />
       }
+    </div>
+
+
+    <!-- Controles do mapa: barra horizontal no canto inferior esquerdo; legenda e camadas abrem acima (RI-49) -->
+    <div class="project__controls">
       @if (showLayerPanel()) {
         <app-map-layer-panel
           [layers]="baseLayers"
@@ -191,7 +188,7 @@
           (close)="toggleLayerPanel()"
         />
       }
-      @if (preferencesState.showLegend()) {
+      @if (legendOpen()) {
         <app-map-legend
           [sections]="legendSections()"
           [search]="search()"
@@ -207,8 +204,18 @@
           (close)="toggleLegend()"
         />
       }
+      <app-map-controls
+        [showLayerPanel]="showLayerPanel()"
+        [showLegend]="legendOpen()"
+        [visibleCount]="visibleCount()"
+        (toggleLayerPanel)="toggleLayerPanel()"
+        (toggleLegend)="toggleLegend()"
+        (locate)="locate()"
+        (fitToPins)="fitToElements()"
+        (zoomIn)="zoomIn()"
+        (zoomOut)="zoomOut()"
+      />
     </div>
-
 
     <app-map-status-bar
       class="project__status-bar"

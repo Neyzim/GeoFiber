@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../shared/shell/page-header';
 import { PlatformMembership, PlatformUserResponse } from '../../core/api/api-types';
 import { PasswordResetApi } from '../../core/api/resources/members-api';
 import { PlatformApi } from '../../core/api/resources/platform-api';
@@ -19,7 +19,7 @@ import { PeopleStore } from './people-store';
  */
 @Component({
   selector: 'app-people-page',
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, PageHeaderComponent],
   providers: [
     PeopleStore,
     {

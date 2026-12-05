@@ -13,6 +13,8 @@ import { NgTemplateOutlet } from '@angular/common';
  * No celular (< 900px) a Ajuda e o tema vão para dentro do "Mais" (só CSS decide qual variante aparece).
  * No computador com mouse a barra fica fina e cresce ao passar o mouse, com foco de teclado ou com um
  * menu aberto (`top-bar--expanded`): o menu sai da barra para a camada do CDK, então o hover não basta.
+ * Nas telas de apoio (`solid`) ela é opaca e fica no topo da página; o encaixe `[topBarNav]` (ao lado
+ * da marca) recebe o "Voltar ao mapa".
  */
 @Component({
   selector: 'app-top-bar',
@@ -20,7 +22,11 @@ import { NgTemplateOutlet } from '@angular/common';
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: 'banner', '[class.top-bar--expanded]': 'menusOpen() > 0' },
+  host: {
+    role: 'banner',
+    '[class.top-bar--expanded]': 'solid() || menusOpen() > 0',
+    '[class.top-bar--solid]': 'solid()',
+  },
 })
 export class TopBarComponent {
   readonly tenantName = input('');
@@ -34,6 +40,10 @@ export class TopBarComponent {
   readonly isAdmin = input(false);
   readonly isPlatformAdmin = input(false);
   readonly isDark = input(false);
+  /** Telas de apoio (RI-50): barra opaca no fluxo da página, sempre no tamanho cheio (sem a linha fina). */
+  readonly solid = input(false);
+  /** "O que estou vendo?" explica o mapa: fora dele (`false`) a Ajuda fica só com o Glossário. */
+  readonly mapHelp = input(true);
 
   readonly switchTenant = output<string>();
   readonly signOut = output<void>();

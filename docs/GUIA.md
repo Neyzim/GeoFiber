@@ -131,8 +131,20 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 - **Excluir:** na ficha da caixa, da OLT ou do cabo, toque em **⋮ (Mais ações) → Excluir** (ou use a
   lixeira do item na legenda). O sistema sempre pede confirmação. O servidor pode recusar (ex.:
   caixa que ainda tem cabos) e a mensagem explica o motivo.
+- **Ferramentas e controles:** à esquerda ficam só as ferramentas de edição (selecionar, novo
+  elemento, traçar cabo, mover, editar traçado). No canto inferior esquerdo fica a barra de controles:
+  **Camadas** (ruas ou satélite), **Legenda**, **Minha localização**, **Enquadrar** (mostra tudo) e
+  **+ / −** (zoom). Camadas e legenda abrem acima dessa barra, uma de cada vez; a barra não sai do lugar
+  quando uma ficha abre. No celular a legenda começa fechada.
 - **Legenda:** **Filtrar a lista** pelo nome (esconde do mapa o que não combina), filtre pela
   situação e use o olho para esconder um tipo do mapa.
+- **Telas de apoio** (Modelos, Importar, Usuários, Provedores): têm a mesma barra do mapa, com
+  **Voltar ao mapa** ao lado do nome do sistema; conta, tema e Glossário continuam no lugar de sempre.
+  Em Pessoas e na equipe de um provedor, **Voltar aos provedores** fica acima do título.
+- **Balão do item:** ao tocar num elemento ou cabo, o mapa desliza para o balão de informações ficar no
+  meio da parte livre da tela (fora da ficha e das barras).
+- **Cabos:** a cor diz o tipo e a espessura a importância (principal mais grosso, drop mais fino); o
+  tracejado diz a situação. De perto, um pontinho branco marca onde o cabo passa por uma caixa.
 - **Barra de baixo:** mostra quantos elementos e cabos estão à vista. **Detalhes técnicos** mostra
   também a posição do cursor, o centro, o zoom e o sistema de coordenadas.
 - **Muitos itens juntos:** com o mapa afastado, marcadores próximos viram um círculo com o número

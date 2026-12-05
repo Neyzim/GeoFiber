@@ -3,7 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { RouterLink } from '@angular/router';
+import { PageHeaderComponent } from '../../shared/shell/page-header';
 import { UserResponse } from '../../core/api/api-types';
 import { AuthSession } from '../../core/auth/auth-session';
 import { roleText } from '../../core/auth/roles';
@@ -18,7 +18,7 @@ import { UsersStore } from './users-store';
  */
 @Component({
   selector: 'app-users-page',
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, RouterLink],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, PageHeaderComponent],
   providers: [UsersStore],
   templateUrl: './users-page.html',
   styleUrl: './users-page.scss',
@@ -33,8 +33,9 @@ export class UsersPage implements OnInit {
 
   readonly title = input('Usuários');
   readonly description = input('Desative a conta de quem saiu da equipe e troque a senha de quem esqueceu.');
-  readonly backLink = input('/');
-  readonly backLabel = input('Voltar ao mapa');
+  /** Volta de subnível (Equipe → "Voltar aos provedores"); a volta ao mapa fica na barra (RI-50). */
+  readonly backLink = input<string | null>(null);
+  readonly backLabel = input('Voltar');
 
   ngOnInit(): void {
     this.store.load();

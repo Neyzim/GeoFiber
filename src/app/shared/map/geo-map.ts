@@ -32,7 +32,7 @@ import {
   PathVertexMoveEvent,
 } from '../../core/models/geo.model';
 import { MapElement } from '../../core/network/map-element';
-import { MapViewportService } from '../../core/services/map-viewport';
+import { MapViewportService, ViewTarget } from '../../core/services/map-viewport';
 import { NotificationService } from '../../core/services/notification';
 import {
   createElementIcon,
@@ -44,6 +44,7 @@ import {
 } from './pin-marker';
 import { bindElementMarker, canDragMarker, elementChanged, pathClickIntent } from './marker-sync';
 import { MAP_FOCUS_CLASS, pathOpacity } from './map-focus';
+import { MapInsets, PixelBox, popupPan } from '../../core/network/popup-pan';
 
 /** Distância (px) dentro da qual um clique no mapa "gruda" em um elemento. */
 const SNAP_DISTANCE_PX = 15;
@@ -67,6 +68,12 @@ const IMPACT_STYLE: Record<ImpactMarker['kind'], { fill: string; radius: number 
 
 /** Texto do botão de editar no balão (elemento e cabo). */
 export const EDIT_ACTION = 'Toque aqui para editar';
+const HALO_PANE = 'gf-cable-halo';
+const STOPS_PANE = 'gf-cable-stops';
+const HALO_OPACITY = 0.85;
+/** Zoom a partir do qual as paradas dos cabos aparecem (RI-49). */
+const STOPS_MIN_ZOOM = 16;
+
 @Component({
   selector: 'app-geo-map',
   templateUrl: './geo-map.html',
@@ -112,6 +119,8 @@ export class GeoMapComponent implements OnDestroy {
   readonly impactMarkers = input<readonly ImpactMarker[]>([]);
   /** Cabo destacado. */
   readonly selectedPathId = input<string | null>(null);
+  /** O que cobre o mapa (barra superior, ferramentas, ficha): o balão é centralizado no resto. */
+  readonly popupInsets = input<MapInsets>({ top: 0, right: 0, bottom: 0, left: 0 });
   /** Âncora do traçado em construção: liga o último vértice ao cursor. */
   readonly draftOrigin = input<GeoPoint | null>(null);
   /** Cor do elemento em criação (usada no marcador fantasma e na linha-guia). */
@@ -150,6 +159,10 @@ export class GeoMapComponent implements OnDestroy {
   private rubberBand: L.Polyline | null = null;
   private snapMarker: L.CircleMarker | null = null;
   private popup: L.Popup | null = null;
+  /** Seleção cujo balão já foi centralizado (só centraliza ao trocar de item). */
+  private centeredFor: string | null = null;
+  /** O mapa está andando (voo da busca/legenda): o balão espera o fim para centralizar. */
+  private moving = false;
   private popupActionBound: HTMLElement | null = null;
   private cursorPoint: GeoPoint | null = null;
   private resizeObserver: ResizeObserver | null = null;
@@ -167,6 +180,13 @@ export class GeoMapComponent implements OnDestroy {
   /** Renderizador canvas compartilhado pelas linhas dos cabos. */
   private readonly cableRenderer = L.canvas({ tolerance: 6 });
   private readonly pathLines = new Map<string, L.Polyline>();
+  /** Contorno claro sob cada cabo (RI-49), num painel abaixo das linhas, sem clique. */
+  private haloRenderer: L.Canvas | null = null;
+  private readonly pathHalos = new Map<string, L.Polyline>();
+  /** "Paradas" (pontinhos onde o cabo passa por uma caixa), num painel acima das linhas; zoom >= STOPS_MIN_ZOOM. */
+  private stopsRenderer: L.Canvas | null = null;
+  private stopsLayer: L.LayerGroup | null = null;
+  private lastPaths: readonly GeoPath[] = [];
   private breakLayer: L.LayerGroup | null = null;
   private impactLayer: L.LayerGroup | null = null;
   private readonly vertexMarkers: L.Marker[] = [];
@@ -288,6 +308,8 @@ export class GeoMapComponent implements OnDestroy {
     this.infraCluster = null;
     this.customerCluster = null;
     this.pathLines.clear();
+    this.pathHalos.clear();
+    this.stopsLayer = null;
     this.vertexMarkers.length = 0;
     this.rubberBand = null;
     this.snapMarker = null;
@@ -356,8 +378,21 @@ export class GeoMapComponent implements OnDestroy {
     });
     this.map = map;
 
-    // Escala à direita: o canto inferior esquerdo é da ajuda ("O que estou vendo?", glossário).
+    // Escala à direita: o canto inferior esquerdo é da barra de controles (RI-49).
     L.control.scale({ imperial: false, position: 'bottomright' }).addTo(map);
+
+    // Cabos limpos (RI-49): contorno claro abaixo das linhas (overlayPane = 400) e paradas acima delas.
+    // Os dois painéis só desenham: o canvas de cada um cobre o mapa inteiro e, com clique, o das paradas
+    // (acima das linhas) roubaria o clique dos cabos.
+    for (const [name, zIndex] of [[HALO_PANE, '395'], [STOPS_PANE, '405']]) {
+      const pane = map.createPane(name);
+      pane.style.zIndex = zIndex;
+      pane.style.pointerEvents = 'none';
+    }
+    this.haloRenderer = L.canvas({ pane: HALO_PANE });
+    this.stopsRenderer = L.canvas({ pane: STOPS_PANE });
+    this.stopsLayer = L.layerGroup().addTo(map);
+    map.on('zoomend', () => this.syncStops());
 
     this.applyBaseLayer(this.baseLayerKey(), this.baseLayerOpacity());
     const clusterOptions: L.MarkerClusterGroupOptions = {
@@ -409,6 +444,8 @@ export class GeoMapComponent implements OnDestroy {
     });
 
     map.on('moveend zoomend', () => this.emitView());
+    map.on('movestart', () => (this.moving = true));
+    map.on('moveend', () => (this.moving = false));
 
     this.observeResize(container);
     this.viewport.register(map);
@@ -626,6 +663,7 @@ export class GeoMapComponent implements OnDestroy {
         elementPopupHtml(element, null, null, canEditIt ? EDIT_ACTION : null),
         -34,
       );
+      this.centerPopupOnce(element.key);
       return;
     }
 
@@ -634,10 +672,95 @@ export class GeoMapComponent implements OnDestroy {
     if (line && path?.popupHtml) {
       const center = line.getCenter();
       this.showPopup([center.lat, center.lng], path.popupHtml, -14);
+      this.centerPopupOnce(`path:${path.id}`);
       return;
     }
 
+    this.centeredFor = null;
     this.hidePopup();
+  }
+
+  /**
+   * Leva o balão ao centro da área livre do mapa quando a seleção muda (um balão grande perto da
+   * borda ficava fora da tela), RI-51. Se a página pediu foco (`focusSelection`/`fitSelection`), é um
+   * voo só até o alvo já corrigido pelo balão; sem pedido, só desliza o que falta.
+   */
+  private centerPopupOnce(target: string): void {
+    const map = this.map;
+    if (!map || this.centeredFor === target) {
+      return;
+    }
+    this.centeredFor = target;
+    const pending = this.viewport.takePendingTarget();
+    requestAnimationFrame(() => {
+      if (pending) {
+        this.flyToWithPopup(pending);
+      } else if (this.moving) {
+        map.once('moveend', () => this.panToPopup());
+      } else {
+        this.panToPopup();
+      }
+    });
+  }
+
+  /** Balão (e área livre) em pixels do contêiner; `null` se o balão não está aberto. */
+  private popupLayout(): { box: PixelBox; view: PixelBox } | null {
+    const map = this.map;
+    const element = this.popup?.getElement();
+    if (!map || !element || !this.popup || !map.hasLayer(this.popup)) {
+      return null;
+    }
+    const container = map.getContainer().getBoundingClientRect();
+    const rect = element.getBoundingClientRect();
+    const insets = this.popupInsets();
+    return {
+      box: { left: rect.left - container.left, top: rect.top - container.top, width: rect.width, height: rect.height },
+      view: {
+        left: insets.left,
+        top: insets.top,
+        width: container.width - insets.left - insets.right,
+        height: container.height - insets.top - insets.bottom,
+      },
+    };
+  }
+
+  private panToPopup(): void {
+    const layout = this.popupLayout();
+    if (!this.map || !layout) {
+      return;
+    }
+    const shift = popupPan(layout.box, layout.view);
+    if (shift.x || shift.y) {
+      this.map.panBy([shift.x, shift.y], { duration: 0.35 });
+    }
+  }
+
+  /**
+   * Um voo só: onde o balão ficaria com o mapa em `target` (a posição dele em relação à ponta não muda
+   * com o zoom) e quanto corrigir para ele cair no centro da área livre.
+   */
+  private flyToWithPopup(target: ViewTarget): void {
+    const map = this.map;
+    const layout = this.popupLayout();
+    const anchor = this.popup?.getLatLng();
+    if (!map || !layout || !anchor) {
+      map?.flyTo(target.center, target.zoom, { duration: 0.6 });
+      return;
+    }
+    const now = map.latLngToContainerPoint(anchor);
+    const size = map.getSize();
+    const centerPx = map.project(target.center, target.zoom);
+    const anchorAt = map.project(anchor, target.zoom).subtract(centerPx).add(size.divideBy(2));
+    const shift = popupPan(
+      {
+        left: anchorAt.x + layout.box.left - now.x,
+        top: anchorAt.y + layout.box.top - now.y,
+        width: layout.box.width,
+        height: layout.box.height,
+      },
+      layout.view,
+    );
+    map.flyTo(map.unproject(centerPx.add([shift.x, shift.y]), target.zoom), target.zoom, { duration: 0.6 });
   }
 
   private showPopup(latlng: L.LatLngExpression, content: string, offsetY: number): void {
@@ -852,8 +975,11 @@ export class GeoMapComponent implements OnDestroy {
       if (!incoming.has(id)) {
         line.remove();
         this.pathLines.delete(id);
+        this.pathHalos.get(id)?.remove();
+        this.pathHalos.delete(id);
       }
     }
+    this.lastPaths = paths;
 
     for (const path of paths) {
       // Destaque (rastreio) conta como selecionado: fica inteiro e um pouco mais grosso.
@@ -867,6 +993,8 @@ export class GeoMapComponent implements OnDestroy {
         lineCap: 'round',
         lineJoin: 'round',
       };
+
+      this.syncHalo(path.id, latlngs, style);
 
       const existing = this.pathLines.get(path.id);
       if (existing) {
@@ -901,6 +1029,57 @@ export class GeoMapComponent implements OnDestroy {
 
     if (selectedPathId) {
       this.pathLines.get(selectedPathId)?.bringToFront();
+    }
+    this.syncStops();
+  }
+
+  /** Contorno branco, 3px mais largo que o cabo, que acompanha o esmaecimento do foco. */
+  private syncHalo(id: string, latlngs: L.LatLng[], style: L.PolylineOptions): void {
+    const map = this.map;
+    if (!map || !this.haloRenderer) {
+      return;
+    }
+    const halo: L.PolylineOptions = {
+      color: '#ffffff',
+      weight: (style.weight ?? 3) + 3,
+      opacity: Math.min(HALO_OPACITY, style.opacity ?? HALO_OPACITY),
+      lineCap: 'round',
+      lineJoin: 'round',
+    };
+    const existing = this.pathHalos.get(id);
+    if (existing) {
+      existing.setLatLngs(latlngs);
+      existing.setStyle(halo);
+      return;
+    }
+    const line = L.polyline(latlngs, { ...halo, interactive: false, renderer: this.haloRenderer });
+    line.addTo(map);
+    this.pathHalos.set(id, line);
+  }
+
+  /** Pontinhos nas caixas: só de perto, para não poluir a vista de longe. */
+  private syncStops(): void {
+    const map = this.map;
+    const layer = this.stopsLayer;
+    if (!map || !layer || !this.stopsRenderer) {
+      return;
+    }
+    layer.clearLayers();
+    if (map.getZoom() < STOPS_MIN_ZOOM) {
+      return;
+    }
+    for (const path of this.lastPaths) {
+      for (const stop of path.stops ?? []) {
+        L.circleMarker([stop.lat, stop.lng], {
+          radius: 3,
+          color: path.color,
+          weight: 1.5,
+          fillColor: '#ffffff',
+          fillOpacity: 1,
+          interactive: false,
+          renderer: this.stopsRenderer,
+        }).addTo(layer);
+      }
     }
   }
 

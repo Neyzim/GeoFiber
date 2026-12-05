@@ -14,14 +14,6 @@
   background: var(--gf-surface);
   border: 1px solid var(--gf-border);
   box-shadow: var(--gf-shadow-float);
-  backdrop-filter: blur(2px);
-}
-
-.map-toolbar__group {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
 }
 
 .map-toolbar__button {
@@ -45,18 +37,10 @@
 
   &.is-active {
     background: var(--gf-accent-soft);
-    color: var(--gf-text);
+    color: var(--gf-on-accent-soft);
   }
 
   &--danger {
     color: var(--gf-status-critical);
   }
 }
-
-mat-divider {
-  width: 24px;
-  margin: 2px 0;
-}
-
-/* Papel de quem entrou, no topo do menu de conta (texto, não é item clicável). */
-

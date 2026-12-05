@@ -16,7 +16,13 @@ export function dragHeight(startFraction: number, deltaY: number, viewport: numb
   return Math.min(SHEET_MAX, Math.max(0, startFraction - deltaY / viewport));
 }
 
-/** O que fazer ao soltar a alça: fechar ou ficar na altura em que parou. */
-export function dragEnd(fraction: number): 'dismiss' | number {
-  return fraction < SHEET_DISMISS ? 'dismiss' : fraction;
+/** Velocidade para baixo (px/ms) a partir da qual um puxão rápido fecha, em qualquer altura (Etapa 3). */
+export const SHEET_FLICK = 0.11;
+
+/**
+ * O que fazer ao soltar a alça: fechar (abaixo do mínimo ou num puxão rápido para baixo) ou ficar na
+ * altura em que parou. `velocity` em px/ms, positiva para baixo.
+ */
+export function dragEnd(fraction: number, velocity = 0): 'dismiss' | number {
+  return fraction < SHEET_DISMISS || velocity > SHEET_FLICK ? 'dismiss' : fraction;
 }

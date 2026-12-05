@@ -1,0 +1,250 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T15:36:55Z",
+  "title": "Design System: GeoFiber",
+  "extensions": {
+    "colorMeta": {
+      "petroleo": {
+        "role": "primary",
+        "displayName": "Petróleo",
+        "canonical": "#165e66",
+        "tonalRamp": [
+          "#0b2b2e",
+          "#11444a",
+          "#165e66",
+          "#1c7a83",
+          "#4fa3a8",
+          "#a9d6d6",
+          "#d4ecea",
+          "#eaf6f5"
+        ]
+      },
+      "petroleo-claro": {
+        "role": "primary",
+        "displayName": "Petróleo Claro (destaque no escuro)",
+        "canonical": "#4fa3a8"
+      },
+      "nevoa-petroleo": {
+        "role": "primary",
+        "displayName": "Névoa Petróleo (fundo do secundário)",
+        "canonical": "#eaf6f5"
+      },
+      "grafite": {
+        "role": "neutral",
+        "displayName": "Grafite",
+        "canonical": "oklch(26.9% 0.023 251.3)",
+        "tonalRamp": [
+          "#141b22",
+          "#1e2731",
+          "#26323e",
+          "#3a4a5a",
+          "#5d6b78",
+          "#8a96a3",
+          "#d0dae0",
+          "#f4f6f8"
+        ]
+      },
+      "papel-frio": {
+        "role": "neutral",
+        "displayName": "Papel Frio",
+        "canonical": "oklch(97.2% 0.003 247.9)"
+      },
+      "situacao-normal": {
+        "role": "semantic",
+        "displayName": "Situação normal (só situação, nunca marca)",
+        "canonical": "oklch(61.8% 0.13 160.7)"
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Título de diálogo e página de apoio."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nome do elemento no topo da ficha."
+      },
+      "title-small": {
+        "displayName": "Title Small",
+        "purpose": "Seções da ficha."
+      },
+      "body-small": {
+        "displayName": "Body Small",
+        "purpose": "Situação, dicas e vazios; 13px pela leitura na rua."
+      },
+      "data": {
+        "displayName": "Data",
+        "purpose": "Números e medidas, tabulares."
+      }
+    },
+    "shadows": [
+      {
+        "name": "flutuacao",
+        "value": "0 1px 2px oklch(0% 0 0 / 0.16), 0 2px 8px oklch(0% 0 0 / 0.1)",
+        "purpose": "Qualquer painel que flutua sobre o mapa."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.23, 1, 0.32, 1)",
+        "purpose": "--gf-ease-out: entradas e barra fina."
+      },
+      {
+        "name": "ease-drawer",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "--gf-ease-drawer: gaveta do celular (entrada e saída)."
+      },
+      {
+        "name": "panel-enter",
+        "value": "opacity + translate 12px→0, 200ms ease-out (celular: 32px de baixo, 260ms ease-drawer)",
+        "purpose": "Fichas, legenda e painel de camadas; saída instantânea."
+      },
+      {
+        "name": "drawer-exit",
+        "value": "translate 0 100%, 220ms ease-drawer",
+        "purpose": "Gaveta solta abaixo de 20% ou puxão > 0,11 px/ms."
+      },
+      {
+        "name": "banner-enter",
+        "value": "opacity + translate -8px→0, 180ms ease-out",
+        "purpose": "Faixa Criar …"
+      },
+      {
+        "name": "topbar-expand",
+        "value": "height 180ms ease-out (espera 80ms para crescer, 250ms para encolher)",
+        "purpose": "Barra superior fina."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "celular",
+        "value": "max-width: 899.98px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "A única ação principal do contexto.",
+      "html": "<button class=\"ds-btn-primary\">Ver clientes afetados</button>",
+      "css": ".ds-btn-primary { background: #165e66; color: #fff; border: 0; border-radius: 8px; height: 40px; padding: 0 16px; font: 600 14px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; transition: background 0.15s; } .ds-btn-primary:hover { background: #11444a; } .ds-btn-primary:focus-visible { outline: 2px solid #165e66; outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão secundário (Tonal)",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Demais ações; fundo petróleo claro, sem borda.",
+      "html": "<button class=\"ds-btn-secondary\">Ver fusões</button>",
+      "css": ".ds-btn-secondary { background: #dff0ef; color: #11444a; border: 0; border-radius: 8px; height: 40px; padding: 0 16px; font: 500 14px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; transition: background 0.15s; } .ds-btn-secondary:hover { background: #d0e8e7; } .ds-btn-secondary:focus-visible { outline: 2px solid #165e66; outline-offset: 2px; }"
+    },
+    {
+      "name": "Botão terciário",
+      "kind": "button",
+      "refersTo": "button-tertiary",
+      "description": "Cancelar, voltar, desistir.",
+      "html": "<button class=\"ds-btn-tertiary\">Manter contrato</button>",
+      "css": ".ds-btn-tertiary { background: none; color: #165e66; border: 0; border-radius: 8px; height: 40px; padding: 0 12px; font: 500 14px 'IBM Plex Sans', system-ui, sans-serif; cursor: pointer; } .ds-btn-tertiary:hover { background: rgba(22, 94, 102, 0.08); } .ds-btn-tertiary:focus-visible { outline: 2px solid #165e66; outline-offset: 2px; }"
+    },
+    {
+      "name": "Busca da barra",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Busca global por nome, com atalho \"/\".",
+      "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#5d6b78\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input placeholder=\"Buscar cliente, caixa ou cabo…\"><kbd>/</kbd></label>",
+      "css": ".ds-search { display: flex; align-items: center; gap: 10px; width: 420px; height: 40px; padding: 0 12px; background: #fff; border: 1px solid #d0dae0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.1); } .ds-search:focus-within { border-color: #165e66; } .ds-search input { flex: 1; border: 0; outline: 0; font: 400 14px 'IBM Plex Sans', system-ui, sans-serif; color: #1e2731; caret-color: #165e66; background: none; } .ds-search kbd { padding: 1px 6px; border: 1px solid #d0dae0; border-radius: 4px; color: #5d6b78; font: 500 11px 'IBM Plex Mono', monospace; }"
+    },
+    {
+      "name": "Topo da ficha",
+      "kind": "card",
+      "refersTo": "sheet",
+      "description": "Painel que flutua sobre o mapa com selo, nome, situação e fileira de ações.",
+      "html": "<section class=\"ds-sheet\"><header><span class=\"ds-badge\">CTO</span><div><h2>CTO-01</h2><p><i></i>CTO · Ativa</p></div></header><div class=\"ds-actions\"><button class=\"p\">Ver clientes afetados</button><button class=\"s\">Ver fusões</button></div><nav><span class=\"on\">Resumo</span><span>Portas</span></nav></section>",
+      "css": ".ds-sheet { width: 360px; padding: 12px 16px; background: #fff; border: 1px solid #d0dae0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.16), 0 2px 8px rgba(0,0,0,.1); font-family: 'IBM Plex Sans', system-ui, sans-serif; color: #1e2731; } .ds-sheet header { display: flex; gap: 8px; align-items: center; } .ds-badge { display: inline-grid; place-items: center; min-width: 36px; height: 28px; border-radius: 4px; background: #e8892c; color: #fff; font: 700 11px/1 'IBM Plex Sans', sans-serif; } .ds-sheet h2 { margin: 0; font: 600 17px/24px 'IBM Plex Sans', sans-serif; } .ds-sheet p { margin: 0; display: flex; align-items: center; gap: 4px; color: #5d6b78; font-size: 13px; } .ds-sheet i { width: 8px; height: 8px; border-radius: 50%; background: #1f9d6b; } .ds-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; } .ds-actions button { height: 40px; padding: 0 16px; border: 0; border-radius: 8px; font: 500 14px 'IBM Plex Sans', sans-serif; cursor: pointer; } .ds-actions .p { background: #165e66; color: #fff; font-weight: 600; } .ds-actions .s { background: #dff0ef; color: #11444a; } .ds-sheet nav { display: flex; gap: 18px; border-bottom: 1px solid #d0dae0; font: 500 12px 'IBM Plex Sans', sans-serif; } .ds-sheet nav span { padding: 8px 0; color: #5d6b78; } .ds-sheet nav .on { color: #165e66; box-shadow: inset 0 -2px 0 #165e66; }"
+    },
+    {
+      "name": "Linha Unifilar",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Assinatura: chega → elemento → sai; estado na forma do traço.",
+      "html": "<div class=\"ds-uni\"><span>Distribuição 01 · 12</span><b class=\"dash\"></b><em>CTO</em><b></b><span>Drop 03 · 1</span></div>",
+      "css": ".ds-uni { display: flex; align-items: center; gap: 6px; font: 500 12px 'IBM Plex Sans', sans-serif; color: #5d6b78; } .ds-uni b { flex: 1; min-width: 24px; border-top: 1px solid #5d6b78; } .ds-uni b.dash { border-top-style: dashed; } .ds-uni em { font-style: normal; padding: 4px 8px; border-radius: 4px; background: #e8892c; color: #fff; font-weight: 700; font-size: 11px; }"
+    },
+    {
+      "name": "Ocupação",
+      "kind": "chip",
+      "refersTo": "occupancy-badge",
+      "description": "Capacidade sempre como ocupado/total.",
+      "html": "<span class=\"ds-occ\">Portas PON · <strong>6/8</strong> ocupadas</span>",
+      "css": ".ds-occ { font: 400 13px 'IBM Plex Sans', sans-serif; color: #5d6b78; } .ds-occ strong { font: 500 13px 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; color: #1e2731; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "A Prancheta de Campo",
+    "overview": "O GeoFiber é o caderno técnico que vai para a rua. O mapa é o protagonista e ocupa a tela inteira; a casca flutua por cima e recua. A rede é desenhada no Esquema Unifilar (congelado) e a identidade Petróleo veste a interface ao redor dele. O tom é firme e contido: a ação principal é inequívoca, o resto recua, nada de enfeite.",
+    "keyCharacteristics": [
+      "Mapa em tela cheia; casca translúcida e fina por cima.",
+      "Petróleo para marca e ação; verde só para situação \"normal\".",
+      "Cores ópticas ABNT NBR 14721 em toda fibra e tubo.",
+      "Capacidade sempre visível (\"3/12\", \"6/8\"), em números tabulares.",
+      "Módulo de 4px; alvo de toque de 44px.",
+      "Claro e escuro pelos mesmos tokens (light-dark(), classe html.dark-theme)."
+    ],
+    "rules": [
+      {
+        "name": "The One Brand Voice Rule",
+        "body": "Petróleo é a única cor de marca. Verde significa \"funcionando\" e nada mais; botão, aba ou destaque verde está errado.",
+        "section": "colors"
+      },
+      {
+        "name": "The Seven Values Rule",
+        "body": "Trocar a paleta = trocar só --gf-brand-1…7. Nenhum componente declara cor de marca própria; todos passam por --gf-accent, --gf-accent-soft e --gf-on-accent-soft.",
+        "section": "colors"
+      },
+      {
+        "name": "The Frozen Drawing Rule",
+        "body": "--gf-unifilar-* e --gf-fiber-* não mudam com a paleta: o desenho da rede é norma, não tema.",
+        "section": "colors"
+      },
+      {
+        "name": "The Measure Rule",
+        "body": "Mono só para o que se mede ou se conta. Nunca como fantasia de \"técnico\".",
+        "section": "typography"
+      },
+      {
+        "name": "The Occupancy Rule",
+        "body": "Capacidade é sempre \"ocupado/total\" (\"3/12 posições\"), nunca o número sozinho.",
+        "section": "typography"
+      },
+      {
+        "name": "The Single Module Rule",
+        "body": "Um único módulo rígido, 4px, para toda a interface (herança da grade de Crouwel).",
+        "section": "layout"
+      },
+      {
+        "name": "The Glass Is The Chrome Rule",
+        "body": "Translucidez com desfoque só na casca (barra superior), com leve tom petróleo; sem suporte ou com prefers-reduced-transparency, fundo quase sólido. Fichas, menus e campos são sempre opacos.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usar mat-flat-button para a única ação principal de cada contexto e mat-stroked-button para as demais; a hierarquia está no tipo de botão, não em classes soltas.",
+      "Do passar toda cor de marca por --gf-accent*; trocar a paleta mexe só em --gf-brand-1…7.",
+      "Do mostrar capacidade como \"ocupado/total\" em números tabulares.",
+      "Do manter alvos de toque de 44px e fileiras de ação que quebram linha.",
+      "Do codificar estado na forma da linha além da cor (o estado se lê mesmo sem cor).",
+      "Do escrever em pt-BR simples; nomes de ação dizem o que fazem (\"Ver clientes afetados\")."
+    ],
+    "donts": [
+      "Don't usar verde como cor de botão, aba ou destaque: verde é situação.",
+      "Don't alterar --gf-unifilar-*, --gf-fiber-* ou as cores ABNT.",
+      "Don't mostrar códigos do backend (START, RATIO_1_8, pontas A/B fora do modo avançado).",
+      "Don't usar tabelas ou listas para escolher fibra; o esquema mostra a fibra pela cor.",
+      "Don't deixar o esquema crescer para um diagrama completo: uma linha por emenda.",
+      "Don't pôr translucidez em fichas, menus ou campos; só na casca.",
+      "Don't usar prefers-color-scheme em estilo; o tema vem da classe html.dark-theme."
+    ]
+  }
+}

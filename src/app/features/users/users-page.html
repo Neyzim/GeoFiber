@@ -1,18 +1,11 @@
 <div class="users">
-  <header class="users__header">
-    <a mat-icon-button [routerLink]="backLink()" [matTooltip]="backLabel()" [attr.aria-label]="backLabel()"
-      class="users__back">
-      <mat-icon>arrow_back</mat-icon>
-    </a>
-    <div class="users__titles">
-      <h1>{{ title() }}</h1>
-      <p>{{ description() }}</p>
-    </div>
+  <app-page-header [title]="title()" [description]="description()" [backLink]="backLink()"
+    [backLabel]="backLabel()">
     <button mat-flat-button type="button" data-action="cadastrar" (click)="create()">
       <mat-icon>person_add</mat-icon>
       Cadastrar
     </button>
-  </header>
+  </app-page-header>
 
   @if (store.loadError(); as message) {
     <div class="users__state users__state--error" role="alert">
@@ -49,7 +42,7 @@
             }
             @if (user.active) {
               @if (!isMe(user)) {
-                <button mat-stroked-button type="button" data-action="desativar" class="users__danger"
+                <button mat-stroked-button type="button" data-action="desativar" class="users__danger gf-danger"
                   [disabled]="store.busyId() === user.id" (click)="deactivate(user)">
                   Desativar
                 </button>

@@ -7,6 +7,7 @@
     }
   </span>
 </div>
+<ng-content select="[topBarNav]" />
 
 <div class="top-bar__search">
   <div class="top-bar__search-field">
@@ -47,10 +48,12 @@
 </mat-menu>
 
 <ng-template #helpItems>
-  <button mat-menu-item type="button" data-action="o-que-estou-vendo" (click)="viewHelp.emit()">
-    <mat-icon>help_outline</mat-icon>
-    <span class="top-bar__item"><strong>O que estou vendo?</strong><small>Explica os símbolos do mapa</small></span>
-  </button>
+  @if (mapHelp()) {
+    <button mat-menu-item type="button" data-action="o-que-estou-vendo" (click)="viewHelp.emit()">
+      <mat-icon>help_outline</mat-icon>
+      <span class="top-bar__item"><strong>O que estou vendo?</strong><small>Explica os símbolos do mapa</small></span>
+    </button>
+  }
   <button mat-menu-item type="button" data-action="glossario" (click)="glossary.emit()">
     <mat-icon>menu_book</mat-icon>
     <span class="top-bar__item"><strong>Glossário</strong><small>CTO, CEO, fusão, splitter…</small></span>

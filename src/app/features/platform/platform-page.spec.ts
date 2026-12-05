@@ -93,15 +93,13 @@ describe('PlatformPage', { timeout: 20000 }, () => {
     expect(root(fixture).querySelector('[data-action="pessoas"]')!.getAttribute('href')).toBe('/plataforma/pessoas');
   });
 
-  it('fora de um provedor não há mapa: mostra Sair em vez de voltar', () => {
-    const { fixture, session } = setup({ tenantId: null });
-    expect(root(fixture).querySelector('[data-action="voltar"]')).toBeNull();
-    root(fixture).querySelector<HTMLElement>('[data-action="sair"]')!.click();
-    expect(session.logout).toHaveBeenCalled();
-  });
-
-  it('dentro de um provedor, volta ao mapa', () => {
-    const { fixture } = setup({ tenantId: 't1' });
-    expect(root(fixture).querySelector('[data-action="voltar"]')).toBeTruthy();
+  it('a volta ao mapa e o Sair ficam na barra das telas de apoio, não na página (RI-50)', () => {
+    for (const tenantId of [null, 't1']) {
+      TestBed.resetTestingModule();
+      const { fixture } = setup({ tenantId });
+      expect(root(fixture).querySelector('app-page-header h1')!.textContent).toContain('Provedores');
+      expect(root(fixture).querySelector('[data-action="voltar"]')).toBeNull();
+      expect(root(fixture).querySelector('[data-action="sair"]')).toBeNull();
+    }
   });
 });
