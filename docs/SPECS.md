@@ -217,7 +217,7 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 | `shared/network/splitter-dialog.ts` | "+ Splitter": só a divisão (padrão 1:8); a página cria conectorizado e balanceado. |
 | `core/network/splice-columns.ts` | Opções das colunas (cabos chega → passa → sai, depois splitters; conectorizado só com a entrada), linhas (`BoardRow`: livre, ligada com `linkedKey`/`spliceId`, ocupada com o motivo de `fiberPick`; `awayText` quando a outra ponta não está visível), colunas iniciais. |
 | `core/network/splice-geometry.ts` | `rowY`, `curve`, `hitRow`, `autoScrollStep`, `fanPaths`. |
-| `core/network/port-board.ts` | `isConnectorized` (sem o campo: alguma saída com porta), `ctoPortGroups`, `waitingCustomers` (ACTIVE, sem porta, CTO mais próxima é esta, até 500m). |
+| `core/network/port-board.ts` | `isConnectorized` (`connectorized` do backend; se faltar: alguma saída com porta), `ctoPortGroups`, `waitingCustomers` (ACTIVE, sem porta, CTO mais próxima é esta, até 500m). |
 | `shared/common/drag-tracker.ts` | Toque × arrasto (6px), sem Angular. |
 | `core/services/map-return.ts` | Recado em memória para o mapa: selecionar (e centralizar) a caixa ou o cabo quando a rede carregar. |
 
@@ -595,7 +595,8 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   (f) **Tokens:** `--gf-chrome-*`, `--gf-topbar-height`, escala `--gf-brand-1…7` (por ora o verde atual;
   a Etapa 2 troca pelo Petróleo) e `--gf-unifilar-*` congelados (linha do topo das fichas, diagrama por
   emenda, bolinhas ABNT) — a troca de paleta não mexe no Unifilar.
-  Pendente no backend: cabos afetados na resposta do impacto e `GET /impact/olt-ports/{id}`.
+  Backend pronto (2026-12-04): `cables` (cabos entre o alvo e os clientes, com traçado) e
+  `GET /impact/olt-ports/{id}` (`OLT_PORT`); o front ainda não usa (botão na porta da OLT e traçado).
 
 - **RI-47 Identidade visual Petróleo.** (design `docs/superpowers/specs/2026-12-04-identidade-visual-petroleo-design.md`)
   (a) Escala `--gf-brand-1…7` com os 7 tons do Petróleo; `--gf-accent` = `brand-3` (claro) / `brand-5`
@@ -616,7 +617,18 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   (`appSheetDrag`): `dragEnd(fraction, velocity)` fecha também com puxão para baixo acima de
   `SHEET_FLICK` (0,11 px/ms, medido nos últimos 100ms); ao fechar, `translate: 0 100%` em 220ms e só
   então `sheetDismiss`. (d) Com `prefers-reduced-motion`: só opacidade; a gaveta fecha na hora. Não animam:
-  busca, marcadores e cabos, listas de impacto e rastreio.
+  busca, marcadores e cabos, listas de impacto e rastreio. (e) Barra superior fina (computador com mouse,
+  pedido do dono em 2026-12-04): ao crescer de 28px para 64px, logo, ícones e botões mudam de tamanho junto,
+  "Ajuda"/"Mais" e o nome do provedor deslizam (`max-width` + opacidade, em vez de `display: none`) e a busca
+  desce e aparece; 200ms, atraso de 80ms para crescer e 250ms para encolher, tudo pela tag em `styles.scss`
+  (orçamento de 4 kB do componente). (f) Menus (`mat-menu`: Ajuda, Mais, conta, ⋮ das fichas): entrada
+  própria `gf-menu-in` (opacidade, `scale` 0,92 e 6px, 180ms, a partir do canto do botão); o fechamento é o
+  do Material. O Material desliga a animação dele com `prefers-reduced-motion`; a nossa vale nos dois casos
+  (no reduzido só esmaece, `gf-menu-fade`). A barra anima igual com `prefers-reduced-motion` (pedido do dono):
+  sem a transição de tamanho, a espera de 250ms também sumia e a barra encolhia por um quadro ao abrir um menu
+  (a camada do menu tira o hover antes de `top-bar--expanded` chegar). Por isso apertar a barra
+  (`pointerdown`) a segura cheia por 500ms, e os botões do Material na barra recuperam a transição que o
+  `_mat-animation-noopable` tira no modo reduzido (sem isso os botões "davam um tilt" ao abrir um menu).
 
 - **RI-49 Controles do mapa e cabos limpos (entrega 2).** (design
   `docs/superpowers/specs/2026-12-04-controles-e-cabos-design.md`) (a) `app-map-toolbar` (esquerda) só
@@ -657,8 +669,8 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   `prefers-reduced-motion` desliga. (h) A dica de uso fica num "?" no canto superior direito (abre com o
   mouse por cima; no toque, ao tocar); sem nada escolhido não há painel e o quadro ocupa a tela inteira (pedido
   do dono, 2026-12-04). O aviso com Desfazer fica embaixo, no meio. (g) Ficha da caixa: "Conectorizado (cada saída vira uma porta)" (só CTO)
-  envia `connectorized`; o nome do splitter ganha "· conectorizado". O campo `connectorized` vem do backend;
-  até `npm run api:types` trazê-lo, `SplitterKind` em `api-types.ts`.
+  envia `connectorized`; o nome do splitter ganha "· conectorizado". O campo `connectorized` vem do backend
+  (RN-24/RN-25 lá; saída de splitter conectorizado não recebe fibra: "Este splitter é conectorizado…").
 
 - **RI-51 Balão centralizado.** Ao selecionar um elemento ou cabo, o mapa desliza (`panBy`, 0,35s) até o
   balão ficar no centro da área livre: o mapa menos `mapInsets` (`core/network/map-panels`): barra superior

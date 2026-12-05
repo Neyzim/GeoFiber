@@ -1,25 +1,25 @@
-# GeoFiber — Guia de uso
+# Geo Fiber — Guia de uso
 
-Este guia é para quem usa o GeoFiber, seja você **técnico** documentando a rede ou alguém que só
+Este guia é para quem usa o Geo Fiber, seja você **técnico** documentando a rede ou alguém que só
 quer **entender** o que está no mapa. As regras técnicas ficam na [especificação](SPECS.md).
 
-## O que é o GeoFiber
+## O que é o Geo Fiber
 
 Uma rede FTTH (*fiber to the home*, fibra até a casa) leva internet por fibra óptica desde a
-central da operadora até cada cliente. O GeoFiber mostra essa rede no mapa e registra o que existe
+central da operadora até cada cliente. O Geo Fiber mostra essa rede no mapa e registra o que existe
 em cada ponto: por onde passa cada cabo, o que tem dentro de cada caixa e qual cliente está ligado
 em qual porta.
 
 ## Entrar e sair
 
-- **Entrar:** abra o GeoFiber, informe seu e-mail e senha e toque em **Entrar**. Se você abriu um link
+- **Entrar:** abra o Geo Fiber, informe seu e-mail e senha e toque em **Entrar**. Se você abriu um link
   (ex.: as fusões de uma caixa), o sistema leva para ele depois de entrar.
 - **Continuar conectado:** você não precisa entrar de novo a cada vez que abre o sistema; a sessão se
   renova sozinha. Ela termina quando você sai, depois de 14 dias sem uso, ou se o administrador
   desativar sua conta ou trocar sua senha.
 - **"Sua sessão expirou. Entre novamente.":** entre de novo; o sistema volta para a tela em que você
   estava. O que estava sendo digitado e não foi salvo se perde.
-- **"Não foi possível conectar ao servidor do GeoFiber.":** o servidor não respondeu. Confira a
+- **"Não foi possível conectar ao servidor do Geo Fiber.":** o servidor não respondeu. Confira a
   internet e toque em **Tentar novamente**. Isso não encerra a sua sessão.
 - **"Muitas tentativas de entrar.":** depois de 5 senhas erradas seguidas, o sistema espera 15
   minutos antes de aceitar esse e-mail de novo. Se esqueceu a senha, peça ao administrador para
@@ -32,15 +32,15 @@ em qual porta.
 
 ## Provedores
 
-Cada provedor de internet tem a **própria rede** e a **própria equipe** no GeoFiber: ninguém de um
+Cada provedor de internet tem a **própria rede** e a **própria equipe** no Geo Fiber: ninguém de um
 provedor vê o que é de outro. Uma pessoa pode trabalhar para mais de um (por exemplo, um técnico
 terceirizado) e usa sempre o mesmo e-mail e senha.
 
 - **Em qual provedor estou?** No menu **Conta**, abaixo do seu nome.
 - **Trocar de provedor:** no menu **Conta**, em **Trocar de provedor**, toque no outro. O sistema
-  recarrega e abre o mapa do outro provedor. Ao entrar, o GeoFiber abre o último provedor que você usou.
+  recarrega e abre o mapa do outro provedor. Ao entrar, o Geo Fiber abre o último provedor que você usou.
 - **Papel por provedor:** você pode ser administrador num provedor e técnico em outro.
-- **Dono da plataforma** (quem mantém o GeoFiber): no menu **Mais** da barra de cima, **Provedores** lista todos os
+- **Dono da plataforma** (quem mantém o Geo Fiber): no menu **Mais** da barra de cima, **Provedores** lista todos os
   provedores com quantas pessoas e quantos elementos cada um tem — sem ver a rede deles. Em
   **Novo provedor**, informe o nome e o primeiro administrador (nome, e-mail e uma senha inicial com
   pelo menos 10 caracteres); se o e-mail já tem conta, a pessoa só ganha acesso ao provedor novo e a
@@ -58,7 +58,7 @@ terceirizado) e usa sempre o mesmo e-mail e senha.
 
 ## Demonstração
 
-Quer conhecer o GeoFiber sem criar conta? Na tela de entrada, se aparecer o botão **Experimentar sem
+Quer conhecer o Geo Fiber sem criar conta? Na tela de entrada, se aparecer o botão **Experimentar sem
 cadastro**, toque nele. Em instantes você entra num mapa com uma rede de exemplo (caixas, cabos e
 clientes) que é só sua: ninguém mais vê o que você mexer.
 
@@ -403,7 +403,7 @@ placa mostra quantas portas estão ocupadas, ex.: "6/8 ocupadas").
 
 ### "Não foi possível carregar a rede"
 
-Essa faixa aparece quando o servidor do GeoFiber não respondeu. Confira se ele está ligado (ou
+Essa faixa aparece quando o servidor do Geo Fiber não respondeu. Confira se ele está ligado (ou
 peça a quem cuida dele) e clique em **Tentar novamente**. Enquanto a rede não carrega, as
 ferramentas de edição ficam desligadas.
 

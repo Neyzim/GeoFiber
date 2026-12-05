@@ -202,7 +202,9 @@ mapa em tela cheia; fileira de ações com texto nas fichas ("Ver clientes afeta
 "Rastrear sinal"); "Voltar ao passo anterior"/"Voltar à ficha", "Manter contrato", "Filtrar a lista";
 barra de situação com "Detalhes técnicos"; tokens `--gf-chrome-*`, `--gf-brand-*`, `--gf-unifilar-*`
 (congelados). Paleta escolhida para a Etapa 2: **Petróleo**. Não commitado; falta conferir no navegador
-(dono). Pendente no backend: cabos afetados na resposta do impacto e `GET /impact/olt-ports/{id}`.
+(dono). Backend com cabos afetados no impacto (`cables`, `totals.cables`) e `GET /impact/olt-ports/{id}`
+(`OLT_PORT`) feito a pedido do dono em 2026-12-04 (RT-13 lá; tipos gerados); **falta no front**: "Ver clientes
+afetados" na porta da OLT e desenhar os cabos afetados (design §8).
 Próximas: entrega 2 (controles do mapa, cabos mais limpos, §7.2 do design), entrega 3 (telas de apoio),
 Etapa 2 (Impeccable: paleta, tipografia, identidade dos botões) e Etapa 3 (animações).
 
@@ -245,14 +247,17 @@ plano `docs/superpowers/plans/2026-12-04-fusoes-e-portas.md`, RI-52, GUIA "Fusõ
 diagrama de fusões. Duas colunas com arrastar e soltar (ou dois toques), aba Portas da CTO com o leque do splitter
 conectorizado, "Aguardando instalação" e "+ Splitter", aviso com Desfazer em toda mudança; ficha da caixa com
 "Conectorizado". Saíram `fiber-list`, `fiber-drawer`, `splice-detail` e `spliceFibers`/`deleteSplice` do store.
-**Pendente no backend:** `connectorized` no splitter (contrato no design); até lá `SplitterKind` em `api-types.ts`
-e a regra "alguma saída com porta". Conferido no navegador (Edge, demonstração, 390×844 e 1440×900, tema escuro):
+Backend com `connectorized` no splitter (RN-24/RN-25, migração V13; feito a pedido do dono em 2026-12-04, não
+commitado no backend); `npm run api:types` feito, `SplitterKind` saiu. Conferido no navegador (Edge, demonstração, 390×844 e 1440×900, tema escuro):
 emendar arrastando, Desfazer, leque. Não deu para conferir: arrastar cliente (a demonstração não tem cliente sem
 porta) e rolar a coluna com o dedo (12 fibras cabem sem rolar). Não commitado.
 
-Testes: 135 arquivos / 844 passando; build ok.
+Testes: 135 arquivos / 848 passando; build ok.
 
 ### Decisões tomadas sem o dono (revisar se algo incomodar)
+
+- Nome na tela (pedido do dono, 2026-12-04): **"Geo Fiber"**, separado — títulos das abas, barra superior, tela de entrada,
+  mensagem de servidor fora do ar e `docs/GUIA.md`. Código, pacotes, repositórios, README e o Swagger do backend seguem "GeoFiber".
 
 - Erro do servidor ao salvar a lista do cabo mantém o rascunho aberto.
 - Um único diálogo de fibras serve fusão, conector, splitter e porta; sempre envia a ponta explícita.
@@ -286,6 +291,12 @@ Testes: 135 arquivos / 844 passando; build ok.
 - Interface (2026-12-04): barra superior fina (28px, só ícones) no computador com mouse, cresce para 64px no hover/foco/menu aberto, por cima do mapa (fichas alinhadas à altura fina). Telas de toque sem mudança.
 - Etapa 2 (2026-12-04): secundário tonal feito por CSS global sobre `mat-stroked-button` (sem trocar templates); dicas (`body-small`) subiram para 13px; logo da barra em `brand-2`.
 - Etapa 3 (2026-12-04): animações pela tag do componente em `styles.scss` (sem editar templates nem estourar o orçamento de 4 kB das fichas); saída das fichas instantânea; legenda também anima ao abrir a página.
+- Barra superior e menus (pedido do dono, 2026-12-04, RI-48 e/f): o conteúdo da barra cresce junto com ela e
+  os menus abrem crescendo a partir do botão (animação própria, pois o Material desliga a dele com "reduzir
+  movimento"). O Windows do dono está com "Efeitos de animação" desligado (liga "reduzir movimento" no
+  navegador): a barra anima igual nesse modo (antes mudava na hora e piscava ao abrir um menu); os menus só
+  esmaecem. Apertar a barra a segura cheia por 500ms (`pressed`) e os botões dela ignoram o
+  `_mat-animation-noopable` do Material, senão davam um "tilt" ao abrir um menu.
 - Usuários: entrada só no painel lateral (como Importar KMZ/KML); saiu do menu de conta para não duplicar. Como o painel agora começa recolhido, Importar e Usuários também aparecem como ícones no painel recolhido.
 - Mapa (2026-11-22): a ajuda ("O que estou vendo?", "Glossário") some com ficha aberta só no celular; no computador fica.
 - Mapa (2026-11-22): menu ⋮ das fichas só com "Excluir"; a faixa "Criar …" vale para elemento e cabo ("Criar cabo de distribuição").

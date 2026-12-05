@@ -54,6 +54,11 @@ function submit(fixture: Fixture) {
 }
 
 describe('SignInPage', { timeout: 20000 }, () => {
+  it('mostra o nome do site separado: Geo Fiber', () => {
+    const { fixture } = render({});
+    expect(root(fixture).querySelector('#sign-in-title')?.textContent?.trim()).toBe('Geo Fiber');
+  });
+
   it('avisa que a sessão expirou', () => {
     const { fixture } = render({ expirou: '1' });
     expect(root(fixture).querySelector('[role="status"]')?.textContent).toContain(
@@ -116,7 +121,7 @@ describe('SignInPage', { timeout: 20000 }, () => {
 
   it('sem conexão: frase e Tentar novamente', () => {
     const { fixture, session } = render({}, 'offline');
-    expect(text(fixture)).toContain('Não foi possível conectar ao servidor do GeoFiber.');
+    expect(text(fixture)).toContain('Não foi possível conectar ao servidor do Geo Fiber.');
     expect(root(fixture).querySelector('form')).toBeNull();
     root(fixture).querySelector<HTMLElement>('[data-action="tentar-de-novo"]')!.click();
     expect(session.start).toHaveBeenCalled();

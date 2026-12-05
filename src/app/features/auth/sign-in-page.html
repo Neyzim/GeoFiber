@@ -1,9 +1,9 @@
 <main class="sign-in">
   <section class="sign-in__card" aria-labelledby="sign-in-title">
-    <h1 id="sign-in-title" class="sign-in__title">GeoFiber</h1>
+    <h1 id="sign-in-title" class="sign-in__title">Geo Fiber</h1>
 
     @if (session.status() === 'offline') {
-      <p class="sign-in__text">Não foi possível conectar ao servidor do GeoFiber.</p>
+      <p class="sign-in__text">Não foi possível conectar ao servidor do Geo Fiber.</p>
       <button mat-flat-button type="button" data-action="tentar-de-novo" [disabled]="retrying()" (click)="retry()">
         Tentar novamente
       </button>

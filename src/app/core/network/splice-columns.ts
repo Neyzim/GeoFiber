@@ -3,7 +3,7 @@
  * conectorizado / entrada do conectorizado), as linhas com o estado de cada ponta e para onde vai a
  * ligação. Regra pura; nenhum código do backend sai daqui para a tela.
  */
-import { AttachmentRole, BoxOverviewResponse, FiberEnd, OpticalColor, SplitterKind } from '../api/api-types';
+import { AttachmentRole, BoxOverviewResponse, FiberEnd, OpticalColor, SplitterResponse } from '../api/api-types';
 import { FiberIndex, FiberInfo, outputNumber } from './box-interior';
 import { CableView, FiberRow, boxFiberMap, splitterShort } from './fiber-destinations';
 import { opticalColor } from './optical-catalog';
@@ -53,8 +53,8 @@ function tubeLabel(number: number, color: OpticalColor | undefined): string {
   return color ? `Tubo ${opticalColor(color).label}` : `Tubo ${number}`;
 }
 
-function splitters(overview: BoxOverviewResponse): SplitterKind[] {
-  return (overview.splitters ?? []) as SplitterKind[];
+function splitters(overview: BoxOverviewResponse): SplitterResponse[] {
+  return overview.splitters ?? [];
 }
 
 /** Opções do seletor das colunas: cabos (chega → passa → sai) e depois os splitters. */

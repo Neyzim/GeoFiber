@@ -10,7 +10,7 @@ describe('parseApiError', () => {
     const result = parseApiError(httpError(0, null));
     expect(result.status).toBe(0);
     expect(result.message).toBe(
-      'Não foi possível conectar ao servidor do GeoFiber. Verifique se o backend está rodando.',
+      'Não foi possível conectar ao servidor do Geo Fiber. Verifique se o backend está rodando.',
     );
   });
 
@@ -88,6 +88,13 @@ describe('parseApiError', () => {
   it('translates the fiber end', () => {
     const result = parseApiError(httpError(409, { detail: 'Fiber end B is not available' }));
     expect(result.message).toContain('ponta B');
+  });
+
+  it('translates the connectorized splitter output rule', () => {
+    const result = parseApiError(httpError(409, { detail: 'Connectorized splitter outputs do not take fibers' }));
+    expect(result.message).toBe(
+      'Este splitter é conectorizado: cada saída já é uma porta de atendimento e não recebe fibra.',
+    );
   });
 
   it('translates a broken fiber', () => {

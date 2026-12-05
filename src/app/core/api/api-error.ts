@@ -14,7 +14,7 @@ export interface ApiError {
 }
 
 const OFFLINE_MESSAGE =
-  'Não foi possível conectar ao servidor do GeoFiber. Verifique se o backend está rodando.';
+  'Não foi possível conectar ao servidor do Geo Fiber. Verifique se o backend está rodando.';
 const SERVER_MESSAGE = 'Erro inesperado no servidor. Tente novamente.';
 const FIELDS_MESSAGE = 'Verifique os campos destacados.';
 

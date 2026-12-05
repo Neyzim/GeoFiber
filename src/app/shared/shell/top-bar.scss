@@ -32,15 +32,10 @@
 // ou com um menu aberto. Espera 80ms para crescer (o mouse só de passagem não abre) e 250ms para encolher
 // (sair por um pixel não fecha). A busca continua no DOM, invisível, para o "/" conseguir focá-la.
 @media (hover: hover) and (min-width: 900px) {
-  :host {
-    transition: height 180ms var(--gf-ease-out) 250ms;
-  }
-
   :host(:hover),
   :host(:has(:focus-visible)),
   :host(.top-bar--expanded) {
     height: var(--gf-topbar-expanded);
-    transition-delay: 80ms;
   }
 
   :host(:not(:hover):not(:has(:focus-visible)):not(.top-bar--expanded)) {
@@ -53,16 +48,18 @@
 
     .top-bar__brand-text,
     .top-bar__label {
-      display: none;
+      max-width: 0;
+      opacity: 0;
     }
 
     .top-bar__search-field {
       opacity: 0;
+      translate: 0 -4px;
       pointer-events: none;
     }
 
     .top-bar__search-hint {
-      display: block;
+      opacity: 1;
     }
 
     .top-bar__text-button {
@@ -88,11 +85,8 @@
   }
 }
 
-@media (hover: hover) and (min-width: 900px) and (prefers-reduced-motion: reduce) {
-  :host {
-    transition: none;
-  }
-}
+// Na barra fina os rótulos encolhem em vez de sumir: o tamanho cheio e o movimento ficam em styles.scss
+// (app-top-bar), pelo orçamento de 4 kB do componente.
 
 .top-bar__search-field {
   display: flex;

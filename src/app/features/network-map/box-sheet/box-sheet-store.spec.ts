@@ -312,15 +312,14 @@ describe('BoxSheetStore', () => {
       expect(notifications.success).not.toHaveBeenCalled();
     });
 
-    it('addSplitter envia connectorized e createServicePorts', () => {
+    it('addSplitter envia connectorized (o backend já não precisa de createServicePorts)', () => {
       const { store, splitterApi } = setup();
       store.open('b1');
-      store.addSplitter('RATIO_1_8', true, true);
+      store.addSplitter('RATIO_1_8', true, false);
       expect(splitterApi.create).toHaveBeenCalledWith('b1', {
         ratio: 'RATIO_1_8',
         balanced: true,
-        connectorized: true,
-        createServicePorts: true,
+        connectorized: false,
       });
     });
   });

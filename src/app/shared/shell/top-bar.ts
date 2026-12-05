@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, output, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,6 +6,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { NgTemplateOutlet } from '@angular/common';
+
+/** Quanto tempo a barra segura o tamanho cheio depois de um toque: o menu abre bem antes disso. */
+const PRESS_HOLD_MS = 500;
 
 /**
  * Barra superior translúcida sobre o mapa (RI-46): marca e provedor, busca (projetada com o atributo
@@ -24,7 +27,8 @@ import { NgTemplateOutlet } from '@angular/common';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     role: 'banner',
-    '[class.top-bar--expanded]': 'solid() || menusOpen() > 0',
+    '[class.top-bar--expanded]': 'solid() || menusOpen() > 0 || pressed()',
+    '(pointerdown)': 'press()',
     '[class.top-bar--solid]': 'solid()',
   },
 })
@@ -53,6 +57,23 @@ export class TopBarComponent {
 
   /** Quantos menus da barra estão abertos (Ajuda, Mais, Conta). */
   protected readonly menusOpen = signal(0);
+  /**
+   * Botão da barra apertado há pouco. O menu abre uma camada por cima da página, que tira o hover da barra
+   * um quadro antes de `menuOpened` chegar; sem isto a barra encolhia nesse quadro (os botões "davam um
+   * tilt" para a direita e voltavam).
+   */
+  protected readonly pressed = signal(false);
+  private pressTimer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.pressTimer));
+  }
+
+  protected press(): void {
+    this.pressed.set(true);
+    clearTimeout(this.pressTimer);
+    this.pressTimer = setTimeout(() => this.pressed.set(false), PRESS_HOLD_MS);
+  }
 
   protected menuOpened(): void {
     this.menusOpen.update((count) => count + 1);

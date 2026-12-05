@@ -43,6 +43,10 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
     /^Splitter port already feeds a service port$/,
     'Esta saída do splitter já alimenta uma porta de atendimento.',
   ),
+  fixed(
+    /^Connectorized splitter outputs do not take fibers$/,
+    'Este splitter é conectorizado: cada saída já é uma porta de atendimento e não recebe fibra.',
+  ),
   fixed(/^Splitter port already feeds a fiber$/, 'Esta saída do splitter já está ligada a uma fibra.'),
   fixed(
     /^Service port has no optical source$/,

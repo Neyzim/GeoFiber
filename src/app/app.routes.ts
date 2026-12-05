@@ -6,7 +6,7 @@ export const routes: Routes = [
     path: 'entrar',
     canActivate: [guestGuard],
     loadComponent: () => import('./features/auth/sign-in-page').then((module) => module.SignInPage),
-    title: 'GeoFiber — Entrar',
+    title: 'Geo Fiber — Entrar',
   },
   {
     path: '',
@@ -15,14 +15,14 @@ export const routes: Routes = [
     canActivate: [authGuard, tenantGuard],
     loadComponent: () =>
       import('./features/network-map/network-map-page').then((module) => module.NetworkMapPage),
-    title: 'GeoFiber — Mapa da rede',
+    title: 'Geo Fiber — Mapa da rede',
   },
   {
     path: 'caixas/:boxId/fusoes',
     canActivate: [authGuard, tenantGuard],
     loadComponent: () =>
       import('./features/box-splices/box-splices-page').then((module) => module.BoxSplicesPage),
-    title: 'GeoFiber — Fusões',
+    title: 'Geo Fiber — Fusões',
   },
   {
     // Telas de apoio (RI-50): mesma barra do app, sólida, e a tela numa coluna. Cada filha mantém as
@@ -38,7 +38,7 @@ export const routes: Routes = [
           import('./features/network-models/network-models-page').then(
             (module) => module.NetworkModelsPage,
           ),
-        title: 'GeoFiber — Modelos de rede',
+        title: 'Geo Fiber — Modelos de rede',
       },
       {
         path: 'importar',
@@ -47,32 +47,32 @@ export const routes: Routes = [
           import('./features/network-import/network-import-page').then(
             (module) => module.NetworkImportPage,
           ),
-        title: 'GeoFiber — Importar rede',
+        title: 'Geo Fiber — Importar rede',
       },
       {
         path: 'usuarios',
         // A ordem importa: sem sessão o authGuard manda ao login antes do adminGuard mandar ao mapa.
         canActivate: [authGuard, adminGuard],
         loadComponent: () => import('./features/users/users-page').then((module) => module.UsersPage),
-        title: 'GeoFiber — Usuários',
+        title: 'Geo Fiber — Usuários',
       },
       {
         path: 'plataforma',
         canActivate: [authGuard, platformGuard],
         loadComponent: () => import('./features/platform/platform-page').then((module) => module.PlatformPage),
-        title: 'GeoFiber — Provedores',
+        title: 'Geo Fiber — Provedores',
       },
       {
         path: 'plataforma/pessoas',
         canActivate: [authGuard, platformGuard],
         loadComponent: () => import('./features/platform/people-page').then((module) => module.PeoplePage),
-        title: 'GeoFiber — Pessoas',
+        title: 'Geo Fiber — Pessoas',
       },
       {
         path: 'plataforma/provedores/:tenantId',
         canActivate: [authGuard, platformGuard],
         loadComponent: () => import('./features/platform/tenant-team-page').then((module) => module.TenantTeamPage),
-        title: 'GeoFiber — Equipe do provedor',
+        title: 'Geo Fiber — Equipe do provedor',
       },
     ],
   },

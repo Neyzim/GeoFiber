@@ -8,7 +8,7 @@ import {
   FiberEnd,
   SpliceRequest,
   SpliceResponse,
-  SplitterKindRequest,
+  SplitterRequest,
   ServicePortRequest,
   ServicePortResponse,
   SplitterPortResponse,
@@ -262,7 +262,7 @@ export class BoxSheetStore {
   addSplitter(ratio: SplitterRatio, balanced: boolean, connectorized: boolean): void {
     const id = this._boxId();
     if (!id) return;
-    const body: SplitterKindRequest = { ratio, balanced, connectorized, createServicePorts: connectorized };
+    const body: SplitterRequest = { ratio, balanced, connectorized };
     this.run(this.splitterApi.create(id, body), 'Splitter criado.');
   }
 

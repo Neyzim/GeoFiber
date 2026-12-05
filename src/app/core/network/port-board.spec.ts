@@ -1,4 +1,4 @@
-import { BoxOverviewResponse, BoxResponse, CableFiberResponse, CustomerResponse, SplitterKind, SplitterPortResponse } from '../api/api-types';
+import { BoxOverviewResponse, BoxResponse, CableFiberResponse, CustomerResponse, SplitterPortResponse, SplitterResponse } from '../api/api-types';
 import { indexFibers } from './box-interior';
 import { WAITING_RADIUS_M, ctoPortGroups, isConnectorized, waitingCustomers } from './port-board';
 
@@ -10,7 +10,7 @@ const index = indexFibers([
   { cableId: 'c1', name: 'CABO-01', fibers: [fiber('f1', 1, 'GREEN'), fiber('f4', 4, 'BLUE')] },
 ]);
 
-function splitter8(connectorized?: boolean): SplitterKind {
+function splitter8(connectorized?: boolean): SplitterResponse {
   const ports: SplitterPortResponse[] = [
     { id: 'in', portNumber: 1, direction: 'INPUT' as const, fiberId: 'f1', fiberEnd: 'B' as const },
     ...Array.from({ length: 8 }, (_, i) => ({
