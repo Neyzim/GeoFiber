@@ -227,32 +227,61 @@ um lado à esquerda, a fibra do outro lado à direita.
 As pontas da fibra (A e B) ficam escondidas; o padrão serve na maioria dos casos. Quem precisar
 pode ligar "Mostrar pontas (avançado)" no diálogo.
 
-### Registrar fusões (diagrama de fusões)
+### Fusões e portas da CTO
 
 O diagrama de fusões mostra, para cada fibra da caixa, para onde ela vai. Ele tem endereço próprio
 (ex.: `/caixas/…/fusoes`): dá para mandar o link para outro técnico ou para o atendimento.
 
-- **Uma aba por cabo:** "CABO-01 · chega aqui", "BACKBONE · passa por aqui", "DROP · sai daqui" e,
-  se a caixa tiver, "Splitters". A tela abre no primeiro cabo que chega.
-- **Cada fibra numa linha:** a bolinha com a cor, o número e o destino em poucas palavras:
-  "→ BACKBONE · Verde 1" (emendada), "→ Splitter 1:8", "→ porta 3 · Maria", "passa direto",
-  "livre", "rompida", "em outra caixa". Em cabos com vários tubos, cada tubo tem um título com a
-  cor e quantas fibras estão em uso ("1/12 em uso"); toque nele para recolher.
-- **Toque numa fibra** para abrir o desenho só daquela ligação: de onde chega, o que tem no meio e
-  para onde vai. Numa emenda dá para ver a posição e a bandeja, ver cada cabo no mapa, **Ver o
-  caminho** da fibra no mapa ou **Excluir emenda**. No splitter aparecem a entrada e as saídas, com o
-  cliente de cada uma.
-- **Para emendar:** toque numa fibra livre e em **Emendar**. Aparece o aviso "Escolha a fibra que vai
-  emendar com …" e a lista abre no cabo do outro lado. Fibras já em uso ficam apagadas, com o motivo.
-  Toque na segunda fibra, confira o desenho e a frase ("Vai para a bandeja 1, na próxima posição
-  livre." ou "Vou criar a bandeja 2 (12 posições).") e toque em **Emendar**. Para desistir, **Cancelar**.
-  Você não precisa escolher bandeja nem posição: o sistema faz isso.
-- **Bandejas:** o rodapé mostra cada bandeja com a ocupação ("Bandeja 1 · 3/12"). Uma bandeja vazia
-  tem **Excluir**. Quando a caixa já tem o máximo de bandejas, o diagrama avisa e não emenda.
-- **Voltar** leva ao mapa com a caixa selecionada, no mesmo lugar em que você estava.
+Na **CTO** a tela tem duas abas, **Fusões** e **Portas**, e abre em Portas. Nas outras caixas há só
+Fusões. No alto, uma barra mostra quanto já está feito ("6 de 12 fibras emendadas" ou "5 de 8
+portas ocupadas").
 
-No celular, o desenho sobe por baixo da tela (até 60% da altura); no computador ele fica à direita
-da lista.
+**Fusões**
+
+- **Duas colunas:** em cada uma você escolhe um cabo (e o tubo, se ele tiver mais de um) ou um
+  splitter. A tela abre com o cabo que chega à esquerda e outro cabo à direita.
+- **Cada fibra é uma bolinha** com a cor e o número (01 a 12). As emendas aparecem como linhas
+  entre as duas colunas, na cor da fibra. Se a outra ponta está num cabo que não está na tela, o
+  ponto mostra para onde vai ("→ Cabo 03, Azul 4").
+- **Para emendar:** arraste a bolinha de uma coluna até a bolinha da outra e solte. Ou toque numa e
+  depois na outra. Não importa o lado: o sistema sabe qual cabo chega e qual sai, e escolhe a
+  bandeja sozinho. Enquanto você arrasta, as fibras livres do outro lado pulsam e as ocupadas ficam
+  apagadas. Se soltar numa fibra que já está emendada ou ocupada, ela treme e o aviso diz por quê.
+- **Toque numa fibra emendada** para ver as duas fibras, a perda ("Perda não informada" quando não
+  foi medida) e o lugar ("Bandeja 1, posição 2"), com **Desfazer fusão**, **Rastrear sinal** e
+  **Concluir**.
+- **Splitter:** um splitter que não é conectorizado aparece no seletor da coluna, com a entrada e as
+  saídas. Arraste uma fibra até ele para ligar. O conectorizado aparece só com a entrada (as saídas
+  estão na aba Portas).
+- **Bandejas:** o rodapé mostra cada bandeja com a ocupação ("Bandeja 1 · 3/12"). Uma bandeja vazia
+  tem **Excluir**. Quando a caixa já tem o máximo de bandejas, o aviso diz e nada é gravado.
+
+**Portas (só na CTO)**
+
+- **Com splitter conectorizado:** o splitter ("1:8") se abre em linhas até as portas P1…P8. Linha
+  cheia é porta ocupada; tracejada, porta livre. Cada porta mostra o cliente e o contrato, ou
+  "Livre".
+- **Sem splitter:** cada porta mostra a bolinha da fibra que a alimenta, ou "Sem sinal". O aviso
+  "Esta CTO atende direto pelas fibras do cabo." tem o botão **+ Splitter** (cria um conectorizado:
+  cada saída vira uma porta).
+- **Aguardando instalação:** lista os clientes ativos, ainda sem porta, cuja CTO mais próxima é esta
+  (até 500 m). Arraste o cliente até uma porta livre, ou toque nele e depois na porta.
+- **Toque numa porta ocupada** para ver o cliente, o endereço, o contrato e a situação, com
+  **Liberar porta** e **Abrir ficha do cliente**.
+
+**Desfazer:** toda mudança (emendar, desfazer fusão, ligar cliente, liberar porta) mostra um aviso
+por alguns segundos com **Desfazer**. Se algo mudou nesse meio-tempo (outra pessoa mexeu na caixa),
+o aviso mostra o erro e a tela recarrega.
+
+**Voltar** leva ao mapa com a caixa selecionada, no mesmo lugar em que você estava.
+
+**Ajuda:** o **?** no canto superior direito explica como emendar (com as cores das fibras de 1 a 12)
+ou como ligar clientes. Ele abre quando você passa o mouse por cima; no celular, toque nele.
+O diagrama ocupa a tela inteira. Quando você escolhe uma fibra, uma emenda ou uma porta, os detalhes
+aparecem à direita (no computador) ou embaixo (no celular).
+
+Na ficha da caixa, ao criar um splitter numa CTO, a opção **Conectorizado (cada saída vira uma
+porta)** já vem ligada. Desligue para um splitter cujas saídas vão ser emendadas em fibras.
 
 ### Importar a rede de um KMZ ou KML
 
@@ -286,7 +315,8 @@ Para saber por onde o sinal passa, toque no ícone de rota (**Rastrear**):
 - na **caixa**, no cabeçalho: mostra o caminho desta caixa;
 - num **splitter**, na lista de splitters da caixa: mostra o caminho desse splitter;
 - numa **fibra**, dentro da ficha do cabo (abra o tubo): mostra o caminho dessa fibra;
-- numa **emenda**, na tela de fusões ("Rastrear esta emenda"): volta ao mapa com o caminho dela.
+- numa **emenda**, na tela de fusões (toque na fibra emendada e em **Rastrear sinal**): volta ao
+  mapa com o caminho dela.
 - numa **porta PON** da OLT, na aba Portas: o ícone de rota mostra o caminho do sinal que sai daquela
   porta, até os clientes.
 

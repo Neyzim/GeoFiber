@@ -51,7 +51,7 @@ leaflet.markercluster (CommonJS liberado no `angular.json`), Vitest via `ng test
 | `src/app/features/trace/` | Rastreio da fibra: `trace-store` (consulta, sentido, "Voltar"), `trace-sheet`. Regras em `core/network/trace-view` e `trace-map`. |
 | `src/app/features/impact/` | Impacto de manutenção: `impact-store` (consulta), `impact-sheet` (clientes por caixa). Regras em `core/network/impact-view`. |
 | `src/app/features/network-import/` | Tela `/importar`: `network-import-store` (estado), `network-import-page`, `import-group-row`. |
-| `src/app/features/box-splices/` | Diagrama de fusões `/caixas/:boxId/fusoes`: `box-splices-page`, `fiber-list` (abas por cabo), `fiber-drawer` (gaveta), `splice-detail`. Regras em `core/network/{fiber-destinations,splice-plan,splice-board}.ts`; volta ao mapa por `core/services/map-return.ts`. |
+| `src/app/features/box-splices/` | Fusões e portas `/caixas/:boxId/fusoes` (RI-52): `box-splices-page`, `splice-board` (duas colunas, SVG, arrasto), `port-board` (leque e portas), `waiting-list`, `board-panel` (painel, só com algo escolhido), `board-help` ("?" com a dica), `undo-toast`. Regras em `core/network/{splice-columns,splice-geometry,port-board,fiber-destinations,splice-plan,splice-board}.ts`; arrasto em `shared/common/drag-tracker`; "+ Splitter" em `shared/network/splitter-dialog`; volta ao mapa por `core/services/map-return.ts`. |
 | `src/app/shared/map/` | `geo-map` (Leaflet), marcadores, barra de ferramentas, legenda, barra de status ("Detalhes técnicos"). |
 | `src/app/shared/shell/` | `app-top-bar` (barra superior translúcida: provedor, busca, Ajuda, Mais, tema, conta; `solid` nas telas de apoio), `app-global-search` (busca por nome; regras em `core/network/global-search.ts`) e `app-page-header` (cabeçalho das telas de apoio). RI-46, RI-50. `features/shell/support-shell` é o layout das telas de apoio. |
 | `src/app/shared/network/` | Formulários de OLT, caixa e cliente (`form-support.ts` compartilhado). |
@@ -240,7 +240,17 @@ esquerdo (não se move com a ficha), cliques nos cabos de volta (painéis dos po
 `pointer-events`) e balão centralizado na área livre ao selecionar (RI-51, `core/network/popup-pan`,
 `mapInsets`). Não commitado.
 
-Testes: 127 arquivos / 781 passando; build ok.
+**Fusões e portas por arrastar** (2026-12-04, design `docs/superpowers/specs/2026-12-04-fusoes-e-portas-design.md`,
+plano `docs/superpowers/plans/2026-12-04-fusoes-e-portas.md`, RI-52, GUIA "Fusões e portas da CTO"): etapa 2 do
+diagrama de fusões. Duas colunas com arrastar e soltar (ou dois toques), aba Portas da CTO com o leque do splitter
+conectorizado, "Aguardando instalação" e "+ Splitter", aviso com Desfazer em toda mudança; ficha da caixa com
+"Conectorizado". Saíram `fiber-list`, `fiber-drawer`, `splice-detail` e `spliceFibers`/`deleteSplice` do store.
+**Pendente no backend:** `connectorized` no splitter (contrato no design); até lá `SplitterKind` em `api-types.ts`
+e a regra "alguma saída com porta". Conferido no navegador (Edge, demonstração, 390×844 e 1440×900, tema escuro):
+emendar arrastando, Desfazer, leque. Não deu para conferir: arrastar cliente (a demonstração não tem cliente sem
+porta) e rolar a coluna com o dedo (12 fibras cabem sem rolar). Não commitado.
+
+Testes: 135 arquivos / 844 passando; build ok.
 
 ### Decisões tomadas sem o dono (revisar se algo incomodar)
 
@@ -264,6 +274,13 @@ Testes: 127 arquivos / 781 passando; build ok.
 - Mapa: listras com zoom do navegador ≠ 100% vinham do `plus-lighter` do Leaflet 1.9.4; `styles.scss` usa blocos de 257px com mistura normal (conferido em 50%, 67%, 100% e 125%).
 - Mapa: escolha de tipo vira popup de 216px ao lado da barra. Escala do Leaflet no canto inferior direito; a barra de controles (horizontal, pedido do dono para não se mover com a ficha aberta) fica no canto inferior esquerdo (RI-49).
 - Entrega 2 (2026-12-04): sem o serviço `map-palette` (cores dos cabos não mudam com o tema; seguem em `CABLE_ROLES`); cores dos tipos mantidas; pontinhos deduzidos pela posição (vértice a ≤ 1 m de caixa/OLT).
+- Fusões e portas (2026-12-04): seletores das colunas com `<select>` nativo (como na Importação); com o ponto a
+  56px da borda só o número cabe por fora: o nome da cor vai no `aria-label`/`title` e "→ Cabo 03…" do lado de
+  dentro; "Rastrear sinal" mantido no painel da emenda; toque em fibra ligada a splitter só mostra o aviso com o
+  destino; a rede só é carregada por link direto na CTO.
+- Fusões e portas (pedido do dono, 2026-12-04): a dica foi para um "?" no canto superior direito que abre no
+  hover (no toque, ao tocar); sem nada escolhido não há painel e o quadro usa a tela inteira (sem largura
+  máxima; a coluna cresce até a altura da tela). Aviso com Desfazer fixo embaixo, no meio.
 - Unifilar: `.impecable.md` não foi renomeado nem apagado (regras consolidadas no spec e no `DESIGN.md`).
 
 - Interface (2026-12-04): barra superior fina (28px, só ícones) no computador com mouse, cresce para 64px no hover/foco/menu aberto, por cima do mapa (fichas alinhadas à altura fina). Telas de toque sem mudança.

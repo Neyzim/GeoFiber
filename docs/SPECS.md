@@ -45,7 +45,10 @@ Convenção: **RI** = regra de interface.
   splitters) com o destino de cada fibra em frase curta; tocar numa fibra abre a gaveta com o
   desenho daquela ligação; emenda por dois toques, com a bandeja escolhida ou criada sozinha.
   Substituiu a tela de bandejas ([design antigo](superpowers/specs/2026-11-20-tela-de-fusoes-design.md)).
-  Etapa 2 (desenho clássico no computador) ainda não feita.
+  Etapa 2 feita como **Fusões e portas por arrastar** (RI-52, 2026-12-04;
+  [design](superpowers/specs/2026-12-04-fusoes-e-portas-design.md),
+  [plano](superpowers/plans/2026-12-04-fusoes-e-portas.md)): duas colunas com arrastar e soltar,
+  aba Portas da CTO com clientes aguardando e Desfazer em toda mudança.
 - **Gerenciar usuários** (`/usuarios`, só administrador; [design](superpowers/specs/2026-11-21-gerenciar-usuarios-design.md),
   [plano](superpowers/plans/2026-11-21-gerenciar-usuarios.md); segurança etapa 2): lista de contas,
   desativar quem saiu, reativar, trocar senha esquecida e cadastrar (RI-39).
@@ -196,7 +199,7 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 | Arquivo | Responsabilidade |
 |---|---|
 | `core/network/box-interior.ts` | Nome da fibra para leigos, fibras com ponta livre, pontas padrão, splitters (razões, saídas a partir de 1), origem do sinal da porta e o resumo da caixa. |
-| `box-sheet-store.ts` | Estado da caixa aberta (ficha e tela de fusões): `GET /boxes/{id}/overview` + fibras de cada cabo; escritas de bandeja, fusão, conector, splitter e porta (sempre recarrega, sem apagar a tela). `spliceFibers(choice, sides, done)` cria a bandeja quando preciso e a fusão sem posição; devolve o id ou o erro traduzido para a gaveta. |
+| `box-sheet-store.ts` | Estado da caixa aberta (ficha e tela de fusões): `GET /boxes/{id}/overview` + fibras de cada cabo; escritas de bandeja, fusão, conector, splitter e porta (sempre recarrega, sem apagar a tela). Escritas do diagrama sem snackbar, com `done(erro, resultado)`: `spliceFibersQuiet` (cria a bandeja quando preciso e a fusão sem posição; devolve a emenda), `removeSplice`, `restoreSplice` (mesma bandeja, posição e perda; recria a bandeja de 12 se sumiu), `setSplitterPortFiber`, `assignCustomer` (`PUT /customers/{id}` pelo `NetworkMapRepository`). `addSplitter(ratio, balanced, connectorized)`. |
 | `fiber-link-dialog.ts` | Diálogo único para escolher fibras (conector, splitter, porta); pontas A/B no modo avançado. |
 | `box-sheet.ts` | Painel à direita do mapa; seções conforme o tipo (CTO: splitters e portas; CEO/DIO: fusões, conectores e splitters). Fusões: só o resumo e "Ver fusões" (também no Resumo). |
 
@@ -204,10 +207,18 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `box-splices-page.ts` | Página da rota `caixas/:boxId/fusoes` (provê o `BoxSheetStore`): cabeçalho com voltar, seleção (fibra, splitter ou emenda, pelo id), modo escolher com aviso e Cancelar, fibras bloqueadas (`fiberPick`), confirmação com `spliceFibers`, rodapé das bandejas (Excluir só na vazia), caixa sem cabos e erro com "Tentar novamente"/"Voltar ao mapa". Gaveta à direita ≥ 900px; embaixo até 60dvh no celular. |
-| `fiber-list.ts` | Abas por cabo ("CABO-01 · chega aqui") e "Splitters"; tubos recolhíveis com "1/12 em uso" (só com mais de um tubo); cada fibra com bolinha, número, cor e destino; bloqueadas desabilitadas com o motivo; cabo sem fibras com "Abrir ficha do cabo". |
-| `fiber-drawer.ts` | Gaveta: desenho da ligação (`app-diagram-line`) e a frase por destino (livre, passa direto, conector, porta, splitter, rompida, outra caixa); emenda via `app-splice-detail`; grade de saídas do splitter; "Emendar", "Ver o caminho", confirmação "Nova emenda" com a frase da bandeja e erro no próprio painel. |
-| `splice-detail.ts` | Consulta: posição, de onde chega, para onde sai, perda; "Ver cabo no mapa", "Ver o caminho" e "Excluir emenda". |
+| `box-splices-page.ts` | Página da rota `caixas/:boxId/fusoes` (provê o `BoxSheetStore`), RI-52: abas Fusões \| Portas (só CTO; padrão Portas; `?aba=`), progresso ("N de M fibras emendadas" / "N de M portas ocupadas"), toque e arrasto viram emenda (`spliceSides` + `trayForNewSplice` + `spliceFibersQuiet`) ou ligação de splitter (`setSplitterPortFiber`), cliente arrastado até a porta (`DragTracker` próprio, acerto por `portAt`), aviso com Desfazer, tremor no destino ocupado, rodapé das bandejas, caixa sem cabos e erro. Trocar de caixa volta às colunas padrão. Por link direto na CTO, pede `NetworkMapRepository.load()`. |
+| `splice-board.ts` | Quadro de fusões: seletores nativos de cabo/splitter e tubo, duas colunas com pontos ABNT (24px em alvo 48×34, linhas a cada 34px, `touch-action: none` só nos pontos), SVG com as curvas das ligações visíveis, linha fantasma (`ants`), alvo `is-hover`, livres `is-seeking`, ocupados `is-blocked`, `is-fresh`/`is-dim`/`is-shake`; rolagem automática perto das bordas. Emite `rowTap`, `dropOn` e `dragMiss`. |
+| `port-board.ts` | Portas da CTO: leque do splitter conectorizado (cheio na cor da entrada quando ocupada, tracejado quando livre), portas diretas com a bolinha da fibra, aviso e "+ Splitter" sem splitter; `portAt(x, y)`. |
+| `waiting-list.ts` | "Aguardando instalação": iniciais, nome, endereço e alça; `pick` no `pointerdown`, `tapItem` no toque. |
+| `board-help.ts` | "?" no canto superior direito: a dica de uso (e a legenda 1–12 na aba Fusões) abre com o mouse por cima ou o foco pelo teclado; no toque, abre e fecha. |
+| `board-panel.ts` | Painel de baixo (celular) / coluna de 360px (computador), só com algo escolhido: escolhido com Cancelar, emenda (fibras, perda, lugar, Desfazer fusão, Rastrear sinal, Concluir), porta (cliente, Liberar, Abrir ficha). |
+| `undo-toast.ts` | Aviso com Desfazer por 2,8s (`UNDO_MS`), `role="status"` e `aria-live="polite"`. |
+| `shared/network/splitter-dialog.ts` | "+ Splitter": só a divisão (padrão 1:8); a página cria conectorizado e balanceado. |
+| `core/network/splice-columns.ts` | Opções das colunas (cabos chega → passa → sai, depois splitters; conectorizado só com a entrada), linhas (`BoardRow`: livre, ligada com `linkedKey`/`spliceId`, ocupada com o motivo de `fiberPick`; `awayText` quando a outra ponta não está visível), colunas iniciais. |
+| `core/network/splice-geometry.ts` | `rowY`, `curve`, `hitRow`, `autoScrollStep`, `fanPaths`. |
+| `core/network/port-board.ts` | `isConnectorized` (sem o campo: alguma saída com porta), `ctoPortGroups`, `waitingCustomers` (ACTIVE, sem porta, CTO mais próxima é esta, até 500m). |
+| `shared/common/drag-tracker.ts` | Toque × arrasto (6px), sem Angular. |
 | `core/services/map-return.ts` | Recado em memória para o mapa: selecionar (e centralizar) a caixa ou o cabo quando a rede carregar. |
 
 ### 2.4.2 Importação de rede (`core/import`, `features/network-import`)
@@ -398,14 +409,14 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   As duas camadas vão até o zoom máximo do mapa (20); acima do último zoom com tiles reais
   (`maxNativeZoom`: ruas 19, satélite 17) o Leaflet amplia o último tile, para o fundo não sumir
   nem mostrar "Map data not yet available".
-- **RI-32 Diagrama de fusões.** Endereço próprio `/caixas/:boxId/fusoes` ("Ver fusões" na ficha da
+- **RI-32 Diagrama de fusões.** *(Lista e gaveta substituídas pela RI-52 em 2026-12-04; endereço, voltar, rodapé das bandejas e `canEdit` continuam.)* Endereço próprio `/caixas/:boxId/fusoes` ("Ver fusões" na ficha da
   caixa, também em CTO sem bandeja). Uma aba por cabo, na ordem chega → passa → sai, e "Splitters"
   se houver; abre no primeiro cabo que chega. Cada fibra mostra o destino em frase curta, sem código
   do backend. Tocar numa fibra ou splitter abre a gaveta com o desenho só daquela ligação. O rodapé
   lista as bandejas ("Bandeja 1 · 3/12"); Excluir só na vazia. Caixa sem cabos: frase e "Voltar ao
   mapa". Voltar leva ao mapa com a caixa selecionada na mesma posição/zoom; se a caixa não estava
   selecionada (link direto), o mapa centraliza nela. Sem `canEdit`: sem Emendar e sem exclusões.
-- **RI-33 Emendar por dois toques.** "Emendar" na gaveta de uma fibra livre (ou que passa) entra no
+- **RI-33 Emendar por dois toques.** *(Substituída pela RI-52: o toque na origem e no destino continua, sem a confirmação "Nova emenda".)* "Emendar" na gaveta de uma fibra livre (ou que passa) entra no
   modo escolher: aviso fixo "Escolha a fibra que vai emendar com …" com Cancelar, a lista abre no
   cabo do outro lado e as fibras em uso ficam desabilitadas com o motivo (`fiberPick`). Escolhida a
   segunda, a gaveta mostra "Nova emenda", o desenho e onde ela vai ("Vai para a bandeja N, na
@@ -624,6 +635,30 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   cabo) onde um vértice cai a ≤ 1 m de uma caixa ou OLT (`cableStops`), só com zoom ≥ 16, no painel
   `gf-cable-stops`. Os dois painéis têm `pointer-events: none`: o canvas deles cobre o mapa inteiro e,
   acima das linhas, tomaria o clique dos cabos. Cores por tipo, tracejado por situação e foco do selecionado não mudam.
+
+- **RI-52 Fusões e portas por arrastar.** (design `docs/superpowers/specs/2026-12-04-fusoes-e-portas-design.md`,
+  plano `docs/superpowers/plans/2026-12-04-fusoes-e-portas.md`) (a) `/caixas/:boxId/fusoes` tem abas
+  Fusões | Portas só na CTO (padrão Portas, `?aba=fusoes`); nas outras caixas, só Fusões. (b) **Fusões:** duas
+  colunas, cada uma com um cabo (e tubo) ou splitter; arrastar de uma coluna para a outra, em qualquer sentido,
+  ou tocar na origem e no destino, emenda. Entrada e saída seguem o papel do cabo (`spliceSides`), a bandeja
+  segue `trayForNewSplice`. Fibra com splitter usa `setSplitterPortFiber`; splitter conectorizado aparece só
+  com a entrada. Destino emendado ou ocupado treme (±5px, 360ms) e o aviso diz o motivo, sem gravar.
+  Emendas com as duas pontas visíveis viram curvas na cor da fibra de origem; a ponta fora da vista vira
+  "→ Cabo 03, Azul 4" ao lado do ponto. Tocar numa emendada mostra fibras, perda ("Perda não informada"),
+  "Bandeja N, posição P", Desfazer fusão, Rastrear sinal e Concluir. (c) **Portas:** splitter conectorizado
+  em leque até P1…PN; sem splitter, cada porta com a bolinha da fibra direta, o aviso "Esta CTO atende direto
+  pelas fibras do cabo." e "+ Splitter" (conectorizado). Porta sem origem: "Sem sinal". "Aguardando
+  instalação": clientes ativos sem porta cuja CTO mais próxima é esta, até 500m, por distância. Arrastar o
+  cliente (ou tocar nele e na porta) liga pelo `PUT /customers/{id}`; porta ocupada mostra o cliente com
+  Liberar e Abrir ficha. (d) Toda mudança mostra o aviso com **Desfazer** por 2,8s (inverso no backend:
+  apagar/recriar a emenda com bandeja, posição e perda; liberar/religar). Desfazer que falha mostra o erro e
+  recarrega. (e) Escritas pessimistas: linha pontilhada enquanto grava. (f) Movimento em `styles.scss` pela
+  tag: desenho 550ms, formigas, alvo 1,35×, pulso 1,4s, tremor 360ms, painel e aviso sobem 10px em 320ms;
+  `prefers-reduced-motion` desliga. (h) A dica de uso fica num "?" no canto superior direito (abre com o
+  mouse por cima; no toque, ao tocar); sem nada escolhido não há painel e o quadro ocupa a tela inteira (pedido
+  do dono, 2026-12-04). O aviso com Desfazer fica embaixo, no meio. (g) Ficha da caixa: "Conectorizado (cada saída vira uma porta)" (só CTO)
+  envia `connectorized`; o nome do splitter ganha "· conectorizado". O campo `connectorized` vem do backend;
+  até `npm run api:types` trazê-lo, `SplitterKind` em `api-types.ts`.
 
 - **RI-51 Balão centralizado.** Ao selecionar um elemento ou cabo, o mapa desliza (`panBy`, 0,35s) até o
   balão ficar no centro da área livre: o mapa menos `mapInsets` (`core/network/map-panels`): barra superior

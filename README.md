@@ -89,7 +89,7 @@ Use os tipos pelos aliases de `src/app/core/api/api-types.ts` (ex.: `BoxResponse
 | `src/app/core/network/` | Camada do mapa: catálogo visual, conversão para marcadores/linhas, repositório (fala com a API) e estado da tela. |
 | `src/app/features/network-map/cable-sheet/` | Ficha do cabo: por onde passa (lista editável), tubos e fibras. |
 | `src/app/features/network-map/box-sheet/` | Ficha da caixa: resumo das fusões, conectores, splitters e portas de atendimento. |
-| `src/app/features/box-splices/` | Diagrama de fusões (`/caixas/:boxId/fusoes`): uma aba por cabo com o destino de cada fibra, gaveta com o desenho da ligação e emenda por dois toques (a bandeja é escolhida ou criada sozinha). |
+| `src/app/features/box-splices/` | Fusões e portas (`/caixas/:boxId/fusoes`, RI-52): duas colunas de fibras com arrastar e soltar para emendar (a bandeja é escolhida ou criada sozinha), aba Portas da CTO com o leque do splitter e os clientes aguardando instalação, e Desfazer em toda mudança. |
 | `src/app/core/import/` | Importação de KMZ/KML: leitura do arquivo e do KML, agrupamento, reconhecimento de duplicados, prévia e montagem do pedido. |
 | `src/app/features/impact/` | Impacto de manutenção: ficha com os clientes, caixas e OLTs que ficam sem sinal se um cabo, caixa ou OLT sair (só leitura). |
 | `src/app/features/trace/` | Rastreio da fibra: ficha com o caminho até a OLT ou até os clientes, quebras e saídas do splitter (só leitura). |

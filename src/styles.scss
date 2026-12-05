@@ -124,6 +124,114 @@ app-create-banner {
   }
 }
 
+// --- Fusões e portas (RI-52, spec 2026-12-04-fusoes-e-portas) -----------------------
+// Pela tag dos componentes, como as entradas acima (orçamento de estilo de cada componente).
+// Linha nova se desenha (550ms), arrasto em "formigas", alvo cresce (220ms), livres pulsam (1,4s),
+// destino ocupado treme (±5px, 360ms), painel e aviso sobem 10px (320ms).
+@keyframes gf-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes gf-ants {
+  to { stroke-dashoffset: -12; }
+}
+
+@keyframes gf-pulse {
+  0%, 100% { scale: 1; }
+  50% { scale: var(--gf-pulse, 1.18); }
+}
+
+@keyframes gf-shake {
+  0%, 100% { translate: 0; }
+  20%, 60% { translate: -5px 0; }
+  40%, 80% { translate: 5px 0; }
+}
+
+@keyframes gf-rise {
+  from { opacity: 0; translate: 0 10px; }
+  to { opacity: 1; translate: 0; }
+}
+
+app-splice-board {
+  .board__line {
+    transition: opacity 220ms var(--gf-ease-out);
+  }
+
+  .board__line.is-fresh {
+    stroke-dasharray: 1;
+    animation: gf-draw 550ms var(--gf-ease-out) both;
+  }
+
+  .board__line.is-dim,
+  .board__under.is-dim {
+    opacity: 0.2;
+  }
+
+  .board__line.ants {
+    stroke-dasharray: 6 6;
+    animation: gf-ants 600ms linear infinite;
+  }
+
+  .board__ball {
+    transition: scale 220ms var(--gf-ease-out);
+  }
+
+  .is-hover .board__ball {
+    scale: 1.35;
+  }
+
+  .is-seeking .board__ball {
+    animation: gf-pulse 1.4s var(--gf-ease-out) infinite;
+  }
+
+  .is-shake {
+    animation: gf-shake 360ms var(--gf-ease-out);
+  }
+}
+
+app-port-board {
+  .ports__port {
+    transition: scale 220ms var(--gf-ease-out);
+  }
+
+  .ports__port.is-hover {
+    scale: 1.03;
+  }
+
+  .ports__port.is-seeking {
+    animation: gf-pulse 1.4s var(--gf-ease-out) infinite;
+  }
+
+  .ports__port.is-shake {
+    animation: gf-shake 360ms var(--gf-ease-out);
+  }
+
+  .ports__port.is-fresh {
+    animation: gf-rise 320ms var(--gf-ease-out);
+  }
+}
+
+app-board-panel .panel,
+app-undo-toast .toast {
+  animation: gf-rise 320ms var(--gf-ease-out);
+}
+
+// O pulso das portas é menor (a porta é larga).
+app-port-board .ports__port.is-seeking {
+  --gf-pulse: 1.03;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-splice-board *,
+  app-port-board *,
+  app-board-panel .panel,
+  app-undo-toast .toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 // --- Superfícies do navegador ---------------------------------------------------
 ::selection {
   background: var(--gf-brand-6);

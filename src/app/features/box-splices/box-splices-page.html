@@ -8,7 +8,7 @@
       <span class="page__badge" [style.background]="definition.color">{{ definition.code }}</span>
     }
     <div class="page__titles">
-      <h1>{{ box()?.name ?? 'Caixa' }} <span class="page__subtitle">· Diagrama de fusões</span></h1>
+      <h1>{{ box()?.name ?? 'Caixa' }}</h1>
       @if (status(); as situation) {
         <p class="page__status">
           <span class="page__dot" [style.background]="situation.color"></span>
@@ -16,6 +16,12 @@
         </p>
       }
     </div>
+    @if (isCto() && store.overview()) {
+      <app-sheet-tabs class="page__tabs" [tabs]="tabs" [active]="tab()" (activeChange)="setTab($event)" />
+    }
+    @if (store.overview()) {
+      <app-board-help class="page__help" [tab]="tab()" />
+    }
   </header>
 
   @if (store.state() === 'loading') {
@@ -30,71 +36,102 @@
         <button mat-button type="button" data-action="voltar-ao-mapa" (click)="back()">Voltar ao mapa</button>
       </div>
     </div>
-  } @else if (store.overview() && cables().length === 0) {
-    <div class="page__error">
-      <p>Nenhum cabo chega aqui ainda. Inclua esta caixa na lista de um cabo, na ficha do cabo.</p>
-      <div class="page__error-actions">
-        <button mat-button type="button" data-action="voltar-ao-mapa" (click)="back()">Voltar ao mapa</button>
-      </div>
-    </div>
   } @else if (store.overview()) {
-    <div class="page__main" [class.has-panel]="drawerOpen()">
-      <section class="page__board" aria-label="Diagrama de fusões">
-        @if (choosingFrom(); as from) {
-          <div class="page__choosing" role="status">
-            <span>Escolha a fibra que vai emendar com {{ from }}</span>
-            <button mat-button type="button" data-action="cancelar-escolha" (click)="cancelSplice()">Cancelar</button>
+    @let progress = tab() === 'portas' ? portProgress() : spliceProgress();
+    @if (progress.total > 0) {
+      <div class="page__meter">
+        <span>
+          {{ progress.done }} de {{ progress.total }}
+          {{ tab() === 'portas' ? 'portas ocupadas' : 'fibras emendadas' }}
+        </span>
+        <span class="page__bar" aria-hidden="true"><i [style.width.%]="(progress.done / progress.total) * 100"></i></span>
+      </div>
+    }
+
+    <div class="page__main" [class.has-panel]="!!panel()">
+      <section class="page__board" [attr.aria-label]="tab() === 'portas' ? 'Portas da CTO' : 'Fusões'">
+        @if (tab() === 'portas') {
+          <app-port-board
+            [groups]="portGroups()"
+            [seeking]="!!ghost() || !!armedCustomer()"
+            [hoverPortId]="hoverPortId()"
+            [selectedPortId]="selectedPortId()"
+            [shakePortId]="shakePortId()"
+            [freshPortId]="freshPortId()"
+            (portTap)="onPortTap($event)"
+            (addSplitter)="addSplitter()"
+          />
+          <app-waiting-list
+            [items]="waiting()"
+            [armedId]="armedCustomer()?.customer?.id ?? null"
+            [canEdit]="canEdit()"
+            (pick)="onPick($event)"
+            (tapItem)="onWaitingTap($event)"
+          />
+        } @else if (!hasCables()) {
+          <div class="page__error">
+            <p>Nenhum cabo chega aqui ainda. Inclua esta caixa na lista de um cabo, na ficha do cabo.</p>
+            <div class="page__error-actions">
+              <button mat-button type="button" data-action="voltar-ao-mapa" (click)="back()">Voltar ao mapa</button>
+            </div>
           </div>
-        }
+        } @else {
+          <app-splice-board
+            [options]="options()"
+            [(left)]="left"
+            [(right)]="right"
+            [leftRows]="leftRows()"
+            [rightRows]="rightRows()"
+            [armedKey]="armed()?.row?.key ?? null"
+            [selectedSpliceId]="selectedSpliceId()"
+            [shakeKey]="shakeKey()"
+            [freshSpliceId]="freshSpliceId()"
+            [pendingKeys]="pendingKeys()"
+            [canEdit]="canEdit()"
+            (rowTap)="onRowTap($event)"
+            (dropOn)="onDrop($event)"
+          />
 
-        <app-fiber-list
-          [cables]="cables()"
-          [splitters]="splitters()"
-          [selectedFiberId]="selectedRow()?.fiber?.id ?? null"
-          [blocked]="blocked()"
-          [(tab)]="tab"
-          (fiberTap)="onFiberTap($event)"
-          (splitterTap)="onSplitterTap($event)"
-          (openCable)="viewCable($event)"
-        />
-
-        @if (trayRows().length) {
-          <footer class="page__trays" aria-label="Bandejas">
-            <span class="page__trays-title">Bandejas:</span>
-            @for (item of trayRows(); track item.tray.id) {
-              <span class="page__tray">
-                Bandeja {{ item.tray.trayNumber }} · <span class="gf-data">{{ item.used }}/{{ item.tray.capacity }}</span>
-                @if (canEdit() && item.used === 0) {
-                  <button mat-button type="button" class="page__danger" [attr.data-tray-delete]="item.tray.trayNumber"
-                    (click)="deleteTray(item.tray)">Excluir</button>
-                }
-              </span>
-            }
-          </footer>
+          @if (trayRows().length) {
+            <footer class="page__trays" aria-label="Bandejas">
+              <span class="page__trays-title">Bandejas:</span>
+              @for (item of trayRows(); track item.tray.id) {
+                <span class="page__tray">
+                  Bandeja {{ item.tray.trayNumber }} · <span class="gf-data">{{ item.used }}/{{ item.tray.capacity }}</span>
+                  @if (canEdit() && item.used === 0) {
+                    <button mat-button type="button" class="page__danger" [attr.data-tray-delete]="item.tray.trayNumber"
+                      (click)="deleteTray(item.tray)">Excluir</button>
+                  }
+                </span>
+              }
+            </footer>
+          }
         }
       </section>
 
-      @if (drawerOpen()) {
+      @if (panel(); as view) {
         <aside class="page__panel" aria-label="Detalhe">
-          <app-fiber-drawer
-            [row]="selectedRow()"
-            [splitter]="selectedSplitter()"
-            [splice]="selectedSplice()"
-            [pending]="pending()"
-            [error]="drawerError()"
+          <app-board-panel
+            [view]="view"
             [canEdit]="canEdit()"
-            [saving]="store.saving()"
-            [fiberIndex]="store.fiberIndex()"
-            (startSplice)="startSplice()"
-            (confirm)="confirmSplice()"
-            (cancel)="cancelSplice()"
-            (trace)="trace($event)"
-            (undo)="undoSplice($event)"
-            (viewCable)="viewCable($event)"
-            (closed)="closeDrawer()"
+            (cancel)="cancelArmed()"
+            (undoSplice)="undoSelectedSplice()"
+            (trace)="traceSelectedSplice()"
+            (release)="releaseSelectedPort()"
+            (openCustomer)="openSelectedCustomer()"
+            (done)="clearSelection()"
           />
         </aside>
       }
+    </div>
+  }
+
+  <app-undo-toast class="page__toast" [class.page__toast--raised]="!!panel()" [message]="toast()"
+    (undo)="onUndo()" (expired)="onToastExpired()" />
+
+  @if (ghost(); as g) {
+    <div class="page__ghost" aria-hidden="true" [style.left.px]="g.x" [style.top.px]="g.y">
+      <span>{{ g.item.initials }}</span> {{ g.item.customer.name }}
     </div>
   }
 </div>

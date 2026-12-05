@@ -1,6 +1,6 @@
 # Diagrama de fusões — design
 
-Data: 2026-11-20 · Situação: **etapa 1 implementada** (2026-11-21, plano `2026-11-21-diagrama-de-fusoes.md`); etapa 2 pendente.
+Data: 2026-11-20 · Situação: **etapa 1 implementada** (2026-11-21, plano `2026-11-21-diagrama-de-fusoes.md`); etapa 2 feita em 2026-12-04 como "Fusões e portas por arrastar" (`2026-12-04-fusoes-e-portas-design.md`, RI-52).
 
 ## Intenção
 
