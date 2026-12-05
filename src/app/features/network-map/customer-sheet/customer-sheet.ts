@@ -71,6 +71,8 @@ export class CustomerSheetComponent {
   /** Reativar um cliente cancelado: a página abre o formulário para escolher a porta. */
   readonly reactivate = output<void>();
   readonly openBox = output<string>();
+  /** "Ver clientes afetados nesta caixa": impacto da caixa do cliente (RI-46). */
+  readonly impactBox = output<string>();
 
   protected readonly group = groupDefinition('customer');
   protected readonly statusOptions = CUSTOMER_STATUSES;
@@ -156,7 +158,7 @@ export class CustomerSheetComponent {
         title: 'Cancelar contrato',
         message: `Cancelar o contrato de "${customer.name}"? A porta de atendimento será liberada para outro cliente. O histórico continua guardado.`,
         confirmLabel: 'Cancelar contrato',
-        cancelLabel: 'Voltar',
+        cancelLabel: 'Manter contrato',
         danger: true,
       }).subscribe((confirmed) => {
         if (confirmed) this.save(customer, status);

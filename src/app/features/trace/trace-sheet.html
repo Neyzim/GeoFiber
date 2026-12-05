@@ -9,7 +9,7 @@
         }
       </div>
       @if (store.canGoBack() || hasOrigin()) {
-        <button mat-stroked-button type="button" data-back (click)="goBack()">Voltar</button>
+        <button mat-stroked-button type="button" data-back (click)="goBack()">{{ backLabel() }}</button>
       }
       <button mat-icon-button type="button" matTooltip="Fechar" aria-label="Fechar ficha" (click)="closed.emit()">
         <mat-icon>close</mat-icon>

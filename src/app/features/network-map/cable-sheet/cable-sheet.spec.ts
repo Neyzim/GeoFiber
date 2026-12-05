@@ -93,6 +93,17 @@ describe('CableSheetComponent', { timeout: 20000 }, () => {
     expect(line?.getAttribute('stroke-dasharray')).toBe('4 4');
   });
 
+  it('Ver clientes afetados tem texto, fica fora do cabeçalho e emite impact', () => {
+    const root = fixture.nativeElement as HTMLElement;
+    let emitted = 0;
+    fixture.componentInstance.impact.subscribe(() => emitted++);
+    const button = root.querySelector<HTMLElement>('.sheet__quick-actions [data-impact]')!;
+    expect(button.textContent).toContain('Ver clientes afetados');
+    expect(root.querySelector('.sheet__header [data-impact]')).toBeNull();
+    button.click();
+    expect(emitted).toBe(1);
+  });
+
   it('Ver impacto no cabeçalho pede o impacto deste cabo', () => {
     let emitted = 0;
     fixture.componentInstance.impact.subscribe(() => emitted++);

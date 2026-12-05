@@ -119,7 +119,7 @@ cookie httpOnly `Secure`, aceito pelo navegador só em HTTPS ou em `http://local
 front precisa estar em `CORS_ALLOWED_ORIGINS` no backend (padrão `http://localhost:4200`). O primeiro
 usuário administrador é criado pelo backend na primeira subida (variáveis `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME`).
 Os demais usuários são cadastrados, desativados e têm a senha trocada pelo administrador em
-**Usuários**, no painel lateral do mapa (`/usuarios`).
+**Usuários**, no menu **Mais** da barra de cima do mapa (`/usuarios`).
 
 **Vários provedores:** cada provedor tem a própria rede e equipe; o token vale para um provedor e a
 troca é pelo menu da conta (recarrega o app). O administrador inicial (`ADMIN_EMAIL`) também é o dono

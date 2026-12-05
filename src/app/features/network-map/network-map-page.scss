@@ -6,14 +6,21 @@
 }
 
 .project {
-  position: relative; // no celular o painel lateral flutua por cima do mapa
+  position: relative; // a barra superior (app-top-bar) flutua por cima do mapa (RI-46)
   display: flex;
   height: 100%;
   overflow: hidden;
 }
 
-// O painel lateral agora é o componente `app-network-sidebar`, que cuida da
-// própria largura, cores e do estado recolhido.
+// No celular a barra superior tem 56px; tudo que fica abaixo dela usa a mesma variável.
+@media (max-width: 899.98px) {
+  :host {
+    --gf-topbar-height: 56px;
+  }
+}
+
+// O que fica logo abaixo da barra superior.
+$below-bar: calc(var(--gf-topbar-height) + 12px);
 
 // --- Área do mapa ----------------------------------------------------------
 
@@ -38,7 +45,7 @@
 
 .project__banner {
   position: absolute;
-  top: 12px;
+  top: $below-bar;
   left: 50%;
   z-index: 1200;
   transform: translateX(-50%);
@@ -62,7 +69,7 @@
 
 .project__overlay {
   position: absolute;
-  top: 12px;
+  top: $below-bar;
   z-index: 1100;
   display: flex;
   flex-direction: column;
@@ -83,59 +90,19 @@
   }
 }
 
-// No celular o painel vira o botão ☰ no canto de cima (40px): a barra de ferramentas desce.
-// Fica depois de `.project__overlay` para vencer o `top: 12px` dela.
-@media (max-width: 899.98px) {
-  .project__overlay--left {
-    top: 60px;
-  }
-}
-
 // Popup de escolha de tipo: ao lado da barra de ferramentas, sem empurrar nada.
 .project__popup {
   position: absolute;
   top: 0;
   left: 48px;
-  max-height: calc(100dvh - 120px);
-}
-
-// Botões de ajuda para quem não é técnico (Etapa 6): canto inferior esquerdo, acima da barra de
-// situação.
-.project__help {
-  position: absolute;
-  left: 12px;
-  bottom: 40px;
-  z-index: 1100;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-
-  button {
-    --mat-button-outlined-container-height: 32px;
-    --mat-button-outlined-horizontal-padding: 10px;
-    border: 1px solid var(--gf-border);
-    background: var(--gf-surface);
-    box-shadow: var(--gf-shadow-float);
-    font-size: 12px;
-
-    mat-icon {
-      width: 18px;
-      height: 18px;
-      font-size: 18px;
-    }
-  }
-}
-
-// No celular a ficha vira gaveta embaixo: a ajuda sai da frente enquanto houver ficha aberta.
-@media (max-width: 899.98px) {
-  .project__help--behind-sheet { display: none; }
+  max-height: calc(100dvh - 120px - var(--gf-topbar-height));
 }
 
 // Faixa "Criar …" no topo, centralizada no mapa (no lugar da janela de escolha do tipo).
 .project__create,
 .project__demo {
   position: absolute;
-  top: 12px;
+  top: $below-bar;
   left: 50%;
   z-index: 1100;
   max-width: calc(100% - 120px);

@@ -90,8 +90,9 @@ Convenção: **RI** = regra de interface.
 | `shared/users/password-dialog.ts` | Diálogo "Trocar senha de <nome>": senha nova (≥ 10, mostrar/ocultar); 400 no campo; sucesso "Senha de <nome> trocada. Passe a nova senha para ela." Na própria conta avisa antes, mostra "Sua senha foi trocada. Entre de novo com a senha nova." e sai (o backend encerra as sessões). |
 | `features/users/users-store.ts` | Lista da página: `load()`, `setActive(user, active)` (uma troca por vez em `busyId`; sucesso avisa "Conta de <nome> desativada/reativada." e recarrega; erro só avisa). |
 | `features/users/users-page.ts` | Página `/usuarios`: lista (nome, e-mail, papel · situação), "(você)" na própria linha, Trocar senha, Desativar (com confirmação) / Reativar, Cadastrar. |
-| `shared/map/map-toolbar` | Botão "Conta" no pé da barra: papel e "Sair". |
-| `features/network-map/network-sidebar` | Painel lateral: Modelos de rede, Importar KMZ/KML (quem edita) e Usuários (só administrador, abre `/usuarios`). |
+| `shared/shell/top-bar` | `app-top-bar`: barra superior translúcida sobre o mapa (RI-46) — marca e provedor, busca projetada (`topBarSearch`), Ajuda, Mais (Modelos, Importar com `canEdit`, Usuários para administrador, Provedores para o dono da plataforma), tema e Conta (nome, provedor · papel, trocar de provedor, Sair). |
+| `shared/shell/global-search` | `app-global-search`: busca por nome com `mat-autocomplete`, grupos Clientes/Caixas/OLTs/Cabos, "/" foca (menos dentro de outro campo), emite `picked: SearchHit`. |
+| `core/network/global-search.ts` | `searchNetwork(term, elements, cables, limit = 5)` e `searchKey` (sem acento, caixa e pontuação: "cto 12" acha "CTO-12"); mínimo de 2 caracteres. |
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -371,7 +372,7 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   o formulário já como "Ativo" para escolher a porta. Mudança rápida reenvia todos os dados atuais.
 - **RI-23 Histórico.** Mais recente primeiro; recarrega sozinho quando a situação, a porta ou a CTO
   do cliente mudam. Excluir o cadastro é só para erro de cadastro (o texto orienta a cancelar).
-- **RI-24 Ajuda contextual.** Os botões "O que estou vendo?" e "Glossário" ficam sempre no mapa, no canto inferior esquerdo (a escala do mapa fica à direita). A
+- **RI-24 Ajuda contextual.** "O que estou vendo?" e "Glossário" ficam no menu **Ajuda** da barra superior (dentro de "Mais" no celular; RI-46). *(Antes: botões no canto inferior esquerdo.)* A
   frase conta OLTs, DIOs, CEOs, CTOs e clientes visíveis e os cabos, com singular/plural, e avisa
   quantos pontos e cabos estão escondidos por filtros, busca ou camadas ocultas.
 - **RI-25 Linguagem.** Nenhum código do backend aparece na tela (papéis, razões, situações e pontas
@@ -414,15 +415,15 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   da fusão, que vai sem posição (o backend usa a próxima livre). Erro aparece na gaveta e mantém a
   escolha; sucesso mostra a emenda nova na gaveta e a tela recarrega sem sumir.
 - **RI-34 Espaço do mapa.** A barra de ferramentas é uma coluna fina de 40px sobre o mapa (botões
-  de 34px, ícones de 20px, dicas à direita). O painel lateral expandido tem 232px (até 64% da
-  largura em telas < 820px) e recolhido 56px (48px no celular). A escolha do tipo (elemento ou
+  de 34px, ícones de 20px, dicas à direita), logo abaixo da barra superior e sem o botão de conta. O
+  painel lateral saiu (RI-46): o mapa ocupa a tela inteira. A escolha do tipo (elemento ou
   função do cabo) é um popup de 216px ao lado da barra, em grade de 2 colunas com rolagem própria.
-- **RI-40 Mapa no celular e excluir pela ficha.** (a) O painel lateral começa sempre recolhido; recolhido
+- **RI-40 Mapa no celular e excluir pela ficha.** (a) *(Substituído pela RI-46: o painel lateral saiu.)* O painel lateral começa sempre recolhido; recolhido
   ele mostra também os ícones de Importar (com `canEdit`) e Usuários (administrador). (b) Fichas da
   caixa, da OLT e do cabo têm "Mais ações" (⋮, só com `canEdit`) → "Excluir", com a mesma confirmação
   da Legenda. (c) O balão do elemento e do cabo tem o botão "Toque aqui para editar"
   (`data-popup-action="edit"`, `popupEdit`); tocar de novo no item também edita. (d) Abaixo de 900px:
-  com qualquer ficha aberta, "O que estou vendo?" e "Glossário" somem; a ficha abre com 35% da
+  com qualquer ficha aberta, "O que estou vendo?" e "Glossário" somem *(obsoleto: a ajuda foi para a barra superior, RI-46)*; a ficha abre com 35% da
   altura, a alça leva livremente até 90% e soltar abaixo de 20% fecha a ficha (tira a seleção); ao focar um item,
   o mapa o centraliza na parte visível acima da gaveta. (e) Ao escolher o tipo (elemento ou função do
   cabo), a escolha fecha e aparece a faixa "Criar CTO" / "Criar cabo de distribuição" no topo; tocar
@@ -478,7 +479,7 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   caminho interno). Erros 401/403 usam o texto em português do backend; 403 de dono ("Só o criador
   pode alterar este elemento.") vira aviso e o formulário continua aberto. Editar e excluir aparecem
   para todos que entraram (`canEdit` segue `true`): o backend decide o dono. Papéis na tela como
-  "Administrador" e "Técnico"; só o administrador vê "Usuários" no painel lateral. Login bloqueado
+  "Administrador" e "Técnico"; só o administrador vê "Usuários" no menu "Mais" da barra superior (RI-46). Login bloqueado
   pelo backend (`429`, 5 erros em 15 min) mostra "Muitas tentativas de entrar. Espere 15 minutos e
   tente de novo."; sem `detail`, "Muitas tentativas. Espere alguns minutos e tente de novo.".
 - **RI-42 Publicação segura.** Todo texto que entra em HTML do Leaflet (balões, dicas, ícones)
@@ -486,7 +487,8 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   do rastreio) usam `plainPopup`. Nomes vêm de quem cadastra ou de um KMZ importado: nunca vão crus
   para `innerHTML`. O build de produção usa `environment.prod.ts` (`/api/v1` no mesmo endereço) e
   não gera source maps.
-- **RI-43 Painel lateral no celular.** Abaixo de 900px o painel lateral não ocupa largura do mapa:
+- **RI-43 Painel lateral no celular.** *(Substituída pela RI-46: o painel lateral saiu; no celular a
+  barra superior tem 56px e o menu "Mais" faz o papel do ☰.)* Texto original: Abaixo de 900px o painel lateral não ocupa largura do mapa:
   recolhido, é só o botão ☰ (`menu`) flutuando no canto de cima à esquerda, e a barra de ferramentas
   do mapa desce para baixo dele. Aberto, fica por cima do mapa (até 260px / 82% da tela) com um fundo
   escurecido, e tocar no fundo recolhe. No computador, nada muda: coluna de ícones de 56px.
@@ -516,7 +518,7 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   "· Demonstração"; "Sem provedor"); busca na tela por nome ou e-mail sem maiúsculas/acentos; "Bloquear"
   (confirma; não aparece na própria linha) tira o acesso a todos os provedores; "Desbloquear" sem
   confirmação; "Trocar senha" de qualquer conta (`/platform/users/{id}/password`).
-  Entrada "Provedores" no painel lateral só para o dono da plataforma. As frases novas do backend em
+  Entrada "Provedores" no menu "Mais" da barra superior só para o dono da plataforma (RI-46). As frases novas do backend em
   português passam direto (`BACKEND_PT_DETAILS`).
 - **RI-45 Demonstração.** `GET /demo` (público, `AuthApi.demoStatus()`) diz se a demonstração está
   ligada; em `/entrar` o botão "Experimentar sem cadastro" só aparece quando `enabled` é verdadeiro (erro
@@ -548,6 +550,40 @@ OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo
   linhas e encerra as sessões da pessoa no backend; na própria conta o administrador sai em seguida
   e entra com a senha nova. Só a recarga mais recente da lista vale. "Cadastrar" recarrega a lista quando alguém foi
   criado.
+
+- **RI-46 Interface principal.** (design `docs/superpowers/specs/2026-12-03-interface-principal-design.md`)
+  (a) **Barra superior** `app-top-bar` translúcida sobre o mapa em tela cheia: 64px (56px abaixo de
+  900px). Com mouse e ≥ 900px (`hover: hover`) fica **fina, 28px**: uma linha só com ícones (logo, lupa no
+  lugar da busca, ajuda, menu, tema, conta; sem textos; a busca fica invisível, mas focável pelo "/") e cresce para `--gf-topbar-expanded` (64px) com o mouse em cima (espera 80ms
+  para crescer e 250ms para encolher), com foco de teclado (`:focus-visible`, inclusive a busca) ou
+  com um menu dela aberto (classe `top-bar--expanded`); cresce por cima do mapa, sem empurrar fichas e
+  ferramentas, que se alinham à altura fina. Sem animação com `prefers-reduced-motion`. Fundo `--gf-chrome-bg` com `backdrop-filter: --gf-chrome-blur`; sem suporte ou com
+  `prefers-reduced-transparency`, `--gf-chrome-bg-solid`. Busca, menus, fichas e botões são opacos.
+  Esquerda: logo e nome do provedor; centro: busca; direita: **Ajuda** (O que estou vendo?, Glossário),
+  **Mais** (Modelos de rede; Importar KMZ/KML com `canEdit`; Usuários para administrador; Provedores para
+  o dono da plataforma), tema e conta. No celular, Ajuda e tema ficam dentro de "Mais". Os botões de
+  ajuda do canto inferior esquerdo saíram. Faixas, ferramentas e fichas começam em
+  `--gf-topbar-height + 12px`.
+  (b) **Busca global** (`searchNetwork`): pelo nome, sem acento, caixa ou pontuação; a partir de 2
+  caracteres; grupos Clientes, Caixas, OLTs, Cabos (vazios somem); começa-com antes de contém; até 5 por
+  grupo. Escolher sai da criação (`setTool('select')`), centraliza e abre a ficha; se o item sumiu:
+  "Esse item não está mais no mapa." Durante "Escolher no mapa", um elemento escolhido entra na lista e
+  um cabo mostra "Salve ou cancele a lista antes de abrir outro cabo." (`search-pick.ts`). Ao escolher,
+  o campo perde o foco (fecha o teclado do celular); no celular, o campo em foco cobre a barra. Não filtra o mapa; a busca da legenda virou **"Filtrar a lista"**.
+  Tecla "/" foca a busca, menos quando já se digita noutro campo.
+  (c) **Fileira de ações** (`.sheet__quick-actions`) entre a linha Unifilar e as abas, com ícone e texto,
+  quebrando linha (nunca rola na horizontal): caixa **Ver clientes afetados** · **Ver fusões** ·
+  **Rastrear sinal**; cabo e OLT **Ver clientes afetados**; cliente com caixa e não cancelado **Ver
+  clientes afetados nesta caixa** (`impactBox` → impacto da caixa) · **Ver a CTO**. O cabeçalho das
+  fichas ficou com Editar, ⋮ e Fechar.
+  (d) **Rótulos:** no rastreio, "Voltar ao passo anterior" (com saída aberta) ou "Voltar à ficha"; ao
+  cancelar contrato, o botão que desiste diz "Manter contrato".
+  (e) **Barra de situação:** sempre "Elementos" e "Cabos"; cursor, centro, zoom, ferramenta e CRS só
+  com **Detalhes técnicos** (no celular o botão não aparece).
+  (f) **Tokens:** `--gf-chrome-*`, `--gf-topbar-height`, escala `--gf-brand-1…7` (por ora o verde atual;
+  a Etapa 2 troca pelo Petróleo) e `--gf-unifilar-*` congelados (linha do topo das fichas, diagrama por
+  emenda, bolinhas ABNT) — a troca de paleta não mexe no Unifilar.
+  Pendente no backend: cabos afetados na resposta do impacto e `GET /impact/olt-ports/{id}`.
 
 ## 4. Testes
 

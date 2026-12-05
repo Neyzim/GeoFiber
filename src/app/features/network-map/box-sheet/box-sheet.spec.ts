@@ -86,6 +86,42 @@ function selected(fixture: ComponentFixture<BoxSheetComponent>, id: string): str
 
 // Primeira renderização com Material pode passar de 5 s com a suíte inteira rodando.
 describe('BoxSheetComponent', { timeout: 20000 }, () => {
+  it('Ver clientes afetados tem texto, fica na fileira de ações e emite impact', () => {
+    const fixture = render('CTO');
+    let emitted = 0;
+    fixture.componentInstance.impact.subscribe(() => emitted++);
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.sheet__quick-actions [data-impact]')!;
+    expect(button.textContent).toContain('Ver clientes afetados');
+    button.click();
+    expect(emitted).toBe(1);
+  });
+
+  it('Ver fusões no topo emite openSplices', () => {
+    const fixture = render('CTO');
+    const opened = vi.fn();
+    fixture.componentInstance.openSplices.subscribe(opened);
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-action="ver-fusoes-topo"]')!;
+    expect(button.textContent).toContain('Ver fusões');
+    button.click();
+    expect(opened).toHaveBeenCalled();
+  });
+
+  it('Rastrear sinal tem texto e emite trace', () => {
+    const fixture = render('CTO');
+    const traced = vi.fn();
+    fixture.componentInstance.trace.subscribe(traced);
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.sheet__quick-actions [data-trace-box]')!;
+    expect(button.textContent).toContain('Rastrear sinal');
+    button.click();
+    expect(traced).toHaveBeenCalled();
+  });
+
+  it('o cabeçalho não tem mais os ícones de impacto e rastreio', () => {
+    const root = render('CTO').nativeElement as HTMLElement;
+    expect(root.querySelector('.sheet__header [data-impact]')).toBeNull();
+    expect(root.querySelector('.sheet__header [data-trace-box]')).toBeNull();
+  });
+
   it('Ver impacto no cabeçalho pede o impacto desta caixa', () => {
     const fixture = render('CTO');
     let emitted = 0;

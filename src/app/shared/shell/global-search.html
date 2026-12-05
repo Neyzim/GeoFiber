@@ -1,0 +1,40 @@
+<mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
+  <mat-icon matPrefix>search</mat-icon>
+  <input
+    #field
+    matInput
+    type="search"
+    autocomplete="off"
+    aria-label="Buscar cliente, caixa ou cabo"
+    placeholder="Buscar cliente, caixa ou cabo…"
+    [matAutocomplete]="results"
+    (input)="onInput($event)"
+  />
+  <kbd matSuffix class="search__key" aria-hidden="true">/</kbd>
+</mat-form-field>
+
+<mat-autocomplete
+  #results="matAutocomplete"
+  class="search__panel"
+  [displayWith]="displayHit"
+  [autoActiveFirstOption]="true"
+  (optionSelected)="onSelected($event)"
+>
+  @for (group of groups(); track group.key) {
+    <mat-optgroup [label]="group.label">
+      @for (hit of group.hits; track hit.key) {
+        <mat-option [value]="hit" class="search__option">
+          <span class="search__icon" [style.background]="hit.color"><mat-icon>{{ hit.icon }}</mat-icon></span>
+          <span class="search__text">
+            <span class="search__name">{{ hit.name }}</span>
+            <small class="search__hint">{{ hit.hint }}</small>
+          </span>
+        </mat-option>
+      }
+    </mat-optgroup>
+  } @empty {
+    @if (searched()) {
+      <mat-option disabled [value]="null">Nenhum cliente, caixa ou cabo com esse nome.</mat-option>
+    }
+  }
+</mat-autocomplete>

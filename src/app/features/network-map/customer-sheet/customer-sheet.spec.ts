@@ -20,12 +20,13 @@ const customer: CustomerResponse = {
   boxId: 'b1',
 };
 
-async function setup(confirmed = true) {
+async function setup(confirmed = true, override: Partial<CustomerResponse> = {}) {
+  const current = { ...customer, ...override };
   const repository = {
-    customers: signal([customer]),
-    findCustomer: (id: string) => (id === 'k1' ? customer : undefined),
+    customers: signal([current]),
+    findCustomer: (id: string) => (id === 'k1' ? current : undefined),
     findBox: () => ({ id: 'b1', name: 'CTO-01' }),
-    updateCustomer: vi.fn((_id: string, body: object) => of({ ...customer, ...body })),
+    updateCustomer: vi.fn((_id: string, body: object) => of({ ...current, ...body })),
     deleteCustomer: vi.fn(() => of(undefined)),
   };
   const dialog = { open: vi.fn(() => ({ afterClosed: () => of(confirmed) })) };
@@ -56,7 +57,7 @@ async function setup(confirmed = true) {
     id: 'k1',
     group: 'customer',
     name: 'Maria',
-    status: 'ACTIVE',
+    status: current.status ?? 'ACTIVE',
     position: { lat: -5.8, lng: -35.2 },
     details: [],
   } satisfies MapElement);
@@ -73,6 +74,33 @@ function clickTab(fixture: ComponentFixture<CustomerSheetComponent>, id: string)
 }
 
 describe('CustomerSheetComponent', { timeout: 20000 }, () => {
+  it('cancelar contrato pede confirmação com Manter contrato', async () => {
+    const { component, dialog } = await setup(false);
+    (component as unknown as { changeStatus(status: string): void }).changeStatus('CANCELLED');
+    const calls = dialog.open.mock.calls as unknown as [unknown, { data: { cancelLabel: string } }][];
+    expect(calls.at(-1)![1].data.cancelLabel).toBe('Manter contrato');
+  });
+
+  it('com caixa e ativo, Ver clientes afetados nesta caixa emite impactBox com o id da caixa', async () => {
+    const { fixture, component } = await setup();
+    const boxes: string[] = [];
+    component.impactBox.subscribe((id) => boxes.push(id));
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.sheet__quick-actions [data-impact-box]')!;
+    expect(button.textContent).toContain('Ver clientes afetados nesta caixa');
+    button.click();
+    expect(boxes).toEqual(['b1']);
+  });
+
+  it('cancelado não mostra Ver clientes afetados nesta caixa', async () => {
+    const { fixture } = await setup(true, { status: 'CANCELLED', servicePortId: undefined });
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-impact-box]')).toBeNull();
+  });
+
+  it('sem caixa não mostra Ver clientes afetados nesta caixa', async () => {
+    const { fixture } = await setup(true, { boxId: undefined });
+    expect((fixture.nativeElement as HTMLElement).querySelector('[data-impact-box]')).toBeNull();
+  });
+
   it('shows Resumo and Histórico tabs', async () => {
     const { fixture } = await setup();
     const tabs = (fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]');

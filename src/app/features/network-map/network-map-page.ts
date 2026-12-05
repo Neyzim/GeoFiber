@@ -87,7 +87,11 @@ import {
 import { CustomerStatus } from '../../core/api/api-types';
 import { OltSheetComponent } from './olt-sheet/olt-sheet';
 import { OltSheetStore } from './olt-sheet/olt-sheet-store';
-import { NetworkSidebarComponent } from './network-sidebar/network-sidebar';
+import { TopBarComponent } from '../../shared/shell/top-bar';
+import { GlobalSearchComponent } from '../../shared/shell/global-search';
+import { SearchHit } from '../../core/network/global-search';
+import { searchPickAction } from './search-pick';
+import { ThemeService } from '../../core/services/theme';
 import { AuthSession } from '../../core/auth/auth-session';
 import { roleText } from '../../core/auth/roles';
 
@@ -120,7 +124,8 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
     MapStatusBarComponent,
     MapToolbarComponent,
     MapTypePickerComponent,
-    NetworkSidebarComponent,
+    TopBarComponent,
+    GlobalSearchComponent,
   ],
   templateUrl: './network-map-page.html',
   styleUrl: './network-map-page.scss',
@@ -141,6 +146,41 @@ export class NetworkMapPage implements OnInit {
   private readonly dialog = inject(MatDialog);
   protected readonly session = inject(AuthSession);
   protected readonly roleLabel = computed(() => roleText(this.session.role()));
+  protected readonly theme = inject(ThemeService);
+  /** Tudo o que a busca da barra procura (o que o mapa já carregou). */
+  protected readonly searchElements = computed(() => this.repository.elements());
+  protected readonly searchCables = computed(() => this.repository.mapCables());
+
+  /** Resultado da busca da barra: sai da criação, centraliza e abre a ficha (RI-46). */
+  protected onSearchPicked(hit: SearchHit): void {
+    const action = searchPickAction(this.sheet.picking(), hit.target);
+    if (action === 'warnPicking') {
+      this.notifications.info('Salve ou cancele a lista antes de abrir outro cabo.');
+      return;
+    }
+    if (this.activeTool() !== 'select') {
+      this.setTool('select');
+    }
+    if (hit.target.type === 'element') {
+      const element = this.findElement(hit.target.key);
+      if (element && action === 'addToList') {
+        this.pickForCable(element);
+        return;
+      }
+      if (element) {
+        this.focusElement(element);
+        return;
+      }
+    } else {
+      const id = hit.target.id;
+      const cable = this.repository.mapCables().find((item) => item.id === id);
+      if (cable) {
+        this.focusCable(cable);
+        return;
+      }
+    }
+    this.notifications.warning('Esse item não está mais no mapa.');
+  }
 
   /** Troca de provedor pelo menu da conta; com sucesso, o app recarrega do zero. */
   protected switchTenant(tenantId: string): void {
@@ -254,11 +294,6 @@ export class NetworkMapPage implements OnInit {
     const element = this.state.selectedElement();
     return element?.kind === 'olt' ? element : null;
   });
-
-  /** Alguma ficha aberta: no celular, a ajuda sai da frente dela. */
-  protected readonly anySheetOpen = computed(
-    () => !!this.state.selectedElement() || !!this.selectedCable() || !!this.trace.query() || !!this.impact.query(),
-  );
 
   /** Início e fim do cabo selecionado para o balão, vindos da ficha. */
   private readonly cableEnds = computed<string | null>(() => {

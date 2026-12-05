@@ -30,6 +30,20 @@
       emptyIncoming="Sem CTO"
       emptyOutgoing="Ponto final"
     />
+    @if (customer(); as current) {
+      @if (current.boxId && current.status !== 'CANCELLED') {
+        <div class="sheet__quick-actions" role="group" aria-label="Ações">
+          <button mat-flat-button type="button" data-impact-box (click)="impactBox.emit(current.boxId)">
+            <mat-icon>groups</mat-icon>
+            Ver clientes afetados nesta caixa
+          </button>
+          <button mat-stroked-button type="button" data-action="ver-cto" (click)="openBox.emit(current.boxId)">
+            <mat-icon>inventory_2</mat-icon>
+            Ver a CTO
+          </button>
+        </div>
+      }
+    }
     <app-sheet-tabs [tabs]="tabs" [(active)]="tab" />
   </div>
 
@@ -42,12 +56,6 @@
 
           @if (current.address) {
             <p class="sheet__hint">Endereço: {{ current.address }}</p>
-          }
-          @if (current.boxId && current.status !== 'CANCELLED') {
-            <button mat-stroked-button type="button" (click)="openBox.emit(current.boxId)">
-              <mat-icon>inventory_2</mat-icon>
-              Ver a CTO
-            </button>
           }
 
           @if (canEdit()) {

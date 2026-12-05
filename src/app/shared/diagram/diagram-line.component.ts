@@ -46,8 +46,8 @@ import {
       gap: 8px;
       align-items: center;
       padding: 8px;
-      border-radius: var(--gf-radius-control);
-      background: var(--gf-surface-2);
+      border-radius: var(--gf-unifilar-radius);
+      background: var(--gf-unifilar-track);
       font-size: 12px;
     }
 
@@ -65,7 +65,7 @@ import {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: var(--gf-text-2);
+      color: var(--gf-unifilar-muted);
     }
 
     .diagram-line__dots {
@@ -76,8 +76,8 @@ import {
 
     .diagram-line__middle {
       padding: 0 4px;
-      color: var(--gf-text-2);
-      font: 11px/1.2 var(--gf-font-data);
+      color: var(--gf-unifilar-muted);
+      font: 11px/1.2 var(--gf-unifilar-font-data);
       white-space: nowrap;
     }
   `,

@@ -1,24 +1,4 @@
 <div class="status-bar">
-  <span class="status-bar__item status-bar__item--coords">
-    <span class="status-bar__label">Cursor</span>
-    <span class="status-bar__value">{{ pointer() | coordinate: 'decimal': 6 }}</span>
-  </span>
-
-  <span class="status-bar__item status-bar__item--dms">
-    <span class="status-bar__label">Centro</span>
-    <span class="status-bar__value">{{ view()?.center | coordinate: 'dms' }}</span>
-  </span>
-
-  <span class="status-bar__item">
-    <span class="status-bar__label">Zoom</span>
-    <span class="status-bar__value">{{ view()?.zoom ?? '—' }}</span>
-  </span>
-
-  <span class="status-bar__item status-bar__item--tool">
-    <span class="status-bar__label">Ferramenta</span>
-    <span class="status-bar__value">{{ toolLabel() }}</span>
-  </span>
-
   <span class="status-bar__item">
     <span class="status-bar__label">Elementos</span>
     <span class="status-bar__value">{{ visibleElements() }} / {{ totalElements() }}</span>
@@ -29,8 +9,40 @@
     <span class="status-bar__value">{{ visibleCables() }} / {{ totalCables() }}</span>
   </span>
 
-  <span class="status-bar__item status-bar__item--crs">
-    <span class="status-bar__label">CRS</span>
-    <span class="status-bar__value">{{ crs() }}</span>
-  </span>
+  @if (showTechnical()) {
+    <span class="status-bar__item status-bar__item--coords">
+      <span class="status-bar__label">Cursor</span>
+      <span class="status-bar__value">{{ pointer() | coordinate: 'decimal': 6 }}</span>
+    </span>
+
+    <span class="status-bar__item">
+      <span class="status-bar__label">Centro</span>
+      <span class="status-bar__value">{{ view()?.center | coordinate: 'dms' }}</span>
+    </span>
+
+    <span class="status-bar__item">
+      <span class="status-bar__label">Zoom</span>
+      <span class="status-bar__value">{{ view()?.zoom ?? '—' }}</span>
+    </span>
+
+    <span class="status-bar__item">
+      <span class="status-bar__label">Ferramenta</span>
+      <span class="status-bar__value">{{ toolLabel() }}</span>
+    </span>
+
+    <span class="status-bar__item">
+      <span class="status-bar__label">CRS</span>
+      <span class="status-bar__value">{{ crs() }}</span>
+    </span>
+  }
+
+  <button
+    type="button"
+    class="status-bar__toggle"
+    data-action="detalhes-tecnicos"
+    [attr.aria-expanded]="showTechnical()"
+    (click)="showTechnical.set(!showTechnical())"
+  >
+    {{ showTechnical() ? 'Ocultar detalhes' : 'Detalhes técnicos' }}
+  </button>
 </div>

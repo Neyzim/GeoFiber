@@ -1,9 +1,12 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { TOOL_LABELS } from '../../core/constants/map.constants';
 import { GeoPoint, MapTool, MapViewState } from '../../core/models/geo.model';
 import { CoordinatePipe } from '../pipes/coordinate-pipe';
 
-/** Barra inferior com coordenadas do cursor, zoom e contadores do projeto. */
+/**
+ * Barra inferior: contagens sempre visíveis; cursor, centro, zoom, ferramenta e CRS só em
+ * "Detalhes técnicos" (RI-46). No celular o botão some e os detalhes não aparecem.
+ */
 @Component({
   selector: 'app-map-status-bar',
   imports: [CoordinatePipe],
@@ -20,6 +23,8 @@ export class MapStatusBarComponent {
   readonly visibleCables = input(0);
   readonly activeTool = input<MapTool>('select');
   readonly crs = input('EPSG:4326 (WGS 84)');
+
+  readonly showTechnical = signal(false);
 
   protected toolLabel(): string {
     return TOOL_LABELS[this.activeTool()];

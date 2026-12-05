@@ -52,7 +52,8 @@ leaflet.markercluster (CommonJS liberado no `angular.json`), Vitest via `ng test
 | `src/app/features/impact/` | Impacto de manutenção: `impact-store` (consulta), `impact-sheet` (clientes por caixa). Regras em `core/network/impact-view`. |
 | `src/app/features/network-import/` | Tela `/importar`: `network-import-store` (estado), `network-import-page`, `import-group-row`. |
 | `src/app/features/box-splices/` | Diagrama de fusões `/caixas/:boxId/fusoes`: `box-splices-page`, `fiber-list` (abas por cabo), `fiber-drawer` (gaveta), `splice-detail`. Regras em `core/network/{fiber-destinations,splice-plan,splice-board}.ts`; volta ao mapa por `core/services/map-return.ts`. |
-| `src/app/shared/map/` | `geo-map` (Leaflet), marcadores, barra de ferramentas, legenda, barra de status. |
+| `src/app/shared/map/` | `geo-map` (Leaflet), marcadores, barra de ferramentas, legenda, barra de status ("Detalhes técnicos"). |
+| `src/app/shared/shell/` | `app-top-bar` (barra superior translúcida: provedor, busca, Ajuda, Mais, tema, conta) e `app-global-search` (busca por nome; regras em `core/network/global-search.ts`). RI-46. |
 | `src/app/shared/network/` | Formulários de OLT, caixa e cliente (`form-support.ts` compartilhado). |
 | `src/app/shared/cable/` | Formulário do cabo. |
 | `src/app/shared/help/` | Glossário, "?" nos termos, "O que estou vendo?". |
@@ -193,7 +194,19 @@ cada provedor e Pessoas (todas as contas: bloquear, trocar senha) — design
 novo", sessão vencida cai em `/entrar?demo=fim`. Não commitado. Falta conferir no navegador (dono).
 Próximo: orçamento óptico etapa 1.
 
-Testes: 117 arquivos / 712 passando; build ok.
+**Interface principal, entrega 1** (2026-12-04, origem `Refactor_Interface.md`; design
+`docs/superpowers/specs/2026-12-03-interface-principal-design.md`, plano
+`docs/superpowers/plans/2026-12-04-interface-principal.md`, RI-46, GUIA "Como usar o mapa" e
+"Atendimento"): painel lateral saiu; barra superior translúcida com busca global, Ajuda, Mais e conta;
+mapa em tela cheia; fileira de ações com texto nas fichas ("Ver clientes afetados", "Ver fusões",
+"Rastrear sinal"); "Voltar ao passo anterior"/"Voltar à ficha", "Manter contrato", "Filtrar a lista";
+barra de situação com "Detalhes técnicos"; tokens `--gf-chrome-*`, `--gf-brand-*`, `--gf-unifilar-*`
+(congelados). Paleta escolhida para a Etapa 2: **Petróleo**. Não commitado; falta conferir no navegador
+(dono). Pendente no backend: cabos afetados na resposta do impacto e `GET /impact/olt-ports/{id}`.
+Próximas: entrega 2 (controles do mapa, cabos mais limpos, §7.2 do design), entrega 3 (telas de apoio),
+Etapa 2 (Impeccable: paleta, tipografia, identidade dos botões) e Etapa 3 (animações).
+
+Testes: 121 arquivos / 743 passando; build ok.
 
 ### Decisões tomadas sem o dono (revisar se algo incomodar)
 
@@ -218,6 +231,7 @@ Testes: 117 arquivos / 712 passando; build ok.
 - Mapa: ajuda no canto inferior esquerdo; a escala do Leaflet foi para o canto inferior direito; escolha de tipo vira popup de 216px ao lado da barra.
 - Unifilar: `.impecable.md` não foi renomeado nem apagado (regras consolidadas no spec e no `DESIGN.md`).
 
+- Interface (2026-12-04): barra superior fina (28px, só ícones) no computador com mouse, cresce para 64px no hover/foco/menu aberto, por cima do mapa (fichas alinhadas à altura fina). Telas de toque sem mudança.
 - Usuários: entrada só no painel lateral (como Importar KMZ/KML); saiu do menu de conta para não duplicar. Como o painel agora começa recolhido, Importar e Usuários também aparecem como ícones no painel recolhido.
 - Mapa (2026-11-22): a ajuda ("O que estou vendo?", "Glossário") some com ficha aberta só no celular; no computador fica.
 - Mapa (2026-11-22): menu ⋮ das fichas só com "Excluir"; a faixa "Criar …" vale para elemento e cabo ("Criar cabo de distribuição").
