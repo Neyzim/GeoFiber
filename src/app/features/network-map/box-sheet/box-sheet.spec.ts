@@ -52,6 +52,7 @@ const BOX: MapElement = {
 function render(
   group: MapElement['group'],
   overrides: Record<string, unknown> = {},
+  canEdit: boolean | null = true,
 ): ComponentFixture<BoxSheetComponent> {
   TestBed.configureTestingModule({
     imports: [BoxSheetComponent],
@@ -59,6 +60,7 @@ function render(
   });
   const fixture = TestBed.createComponent(BoxSheetComponent);
   fixture.componentRef.setInput('box', { ...BOX, group } satisfies MapElement);
+  if (canEdit !== null) fixture.componentRef.setInput('canEdit', canEdit);
   fixture.detectChanges();
   return fixture;
 }
@@ -288,6 +290,11 @@ describe('BoxSheetComponent', { timeout: 20000 }, () => {
     const chip = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.sheet__chip')!;
     expect(chip.style.getPropertyValue('--gf-chip-color')).not.toBe('');
     expect(chip.style.color).toBe('');
+  });
+
+  it('sem canEdit informado, não oferece edição (padrão seguro, RI-53)', () => {
+    const root = render('CTO', {}, null).nativeElement as HTMLElement;
+    expect(root.querySelector('button[aria-label="Editar dados"]')).toBeFalsy();
   });
 
   it('turns "Editar dados" into an icon button shown only when editing is allowed', () => {

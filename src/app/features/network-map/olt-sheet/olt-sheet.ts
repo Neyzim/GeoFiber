@@ -70,7 +70,7 @@ export class OltSheetComponent {
   private readonly dialog = inject(MatDialog);
 
   readonly olt = input.required<MapElement>();
-  readonly canEdit = input(true);
+  readonly canEdit = input(false);
 
   readonly closed = output<void>();
   /** "Mais ações" → "Excluir": a página confirma e exclui. */

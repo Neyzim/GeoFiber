@@ -64,7 +64,7 @@ export class CustomerSheetComponent {
   private readonly notifications = inject(NotificationService);
 
   readonly element = input.required<MapElement>();
-  readonly canEdit = input(true);
+  readonly canEdit = input(false);
 
   readonly closed = output<void>();
   readonly editData = output<void>();

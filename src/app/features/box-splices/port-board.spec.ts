@@ -38,10 +38,11 @@ function directGroup(): PortGroup {
 describe('PortBoardComponent', { timeout: 20000 }, () => {
   let fixture: ComponentFixture<PortBoardComponent>;
 
-  function render(groups: PortGroup[]) {
+  function render(groups: PortGroup[], canEdit = true) {
     TestBed.configureTestingModule({ imports: [PortBoardComponent] });
     fixture = TestBed.createComponent(PortBoardComponent);
     fixture.componentRef.setInput('groups', groups);
+    fixture.componentRef.setInput('canEdit', canEdit);
     fixture.detectChanges();
   }
 
@@ -89,6 +90,12 @@ describe('PortBoardComponent', { timeout: 20000 }, () => {
     fixture.componentInstance.addSplitter.subscribe(() => added++);
     el().querySelector<HTMLButtonElement>('[data-action="add-splitter"]')!.click();
     expect(added).toBe(1);
+  });
+
+  it('visualizador vê o aviso, mas não "+ Splitter" (RI-53)', () => {
+    render([directGroup()], false);
+    expect(el().textContent).toContain('Esta CTO atende direto pelas fibras do cabo.');
+    expect(el().querySelector('[data-action="add-splitter"]')).toBeNull();
   });
 
   it('com splitter, sem aviso e sem "+ Splitter"', () => {

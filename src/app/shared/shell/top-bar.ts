@@ -39,7 +39,7 @@ export class TopBarComponent {
   readonly roleLabel = input('');
   /** Outros provedores da pessoa; com algum, a conta oferece "Trocar de provedor". */
   readonly otherTenants = input<readonly { id?: string; name?: string }[]>([]);
-  readonly canEdit = input(true);
+  readonly canEdit = input(false);
   /** Só esconde os atalhos: as rotas têm guarda e o backend confere o papel. */
   readonly isAdmin = input(false);
   readonly isPlatformAdmin = input(false);

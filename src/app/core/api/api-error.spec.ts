@@ -147,15 +147,14 @@ describe('parseApiError', () => {
     expect(result.message).toBeTruthy();
   });
 
-  describe('autenticação e dono', () => {
+  describe('autenticação e papéis', () => {
     const passthrough: [number, string][] = [
-      [403, 'Só o criador pode alterar este elemento.'],
-      [403, 'Só o dono de um dos elementos pode alterar esta ligação.'],
+      [403, 'Seu acesso é só para consultar a rede.'],
       [403, 'Acesso negado.'],
       [401, 'Credenciais inválidas ou sessão expirada.'],
       [409, 'E-mail já cadastrado.'],
       [409, 'Você não pode desativar a própria conta.'],
-      [400, 'A senha precisa ter pelo menos 10 caracteres.'],
+      [400, 'A senha precisa ter pelo menos 8 caracteres.'],
       [404, 'Usuário não encontrado.'],
     ];
     for (const [status, detail] of passthrough) {

@@ -20,7 +20,7 @@
       <app-sheet-tabs class="page__tabs" [tabs]="tabs" [active]="tab()" (activeChange)="setTab($event)" />
     }
     @if (store.overview()) {
-      <app-board-help class="page__help" [tab]="tab()" />
+      <app-board-help class="page__help" [tab]="tab()" [canEdit]="canEdit()" />
     }
   </header>
 
@@ -54,6 +54,7 @@
           <app-port-board
             [groups]="portGroups()"
             [seeking]="!!ghost() || !!armedCustomer()"
+            [canEdit]="canEdit()"
             [hoverPortId]="hoverPortId()"
             [selectedPortId]="selectedPortId()"
             [shakePortId]="shakePortId()"

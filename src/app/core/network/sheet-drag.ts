@@ -1,6 +1,6 @@
 /**
  * Gaveta das fichas no celular (< 900px): altura em fração da tela.
- * Spec: docs/superpowers/specs/2026-11-22-ajustes-mapa-celular-design.md, item 6.
+ * Regra: docs/SPECS.md, RI-40.
  */
 
 /** Altura com que a ficha abre. */

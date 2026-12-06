@@ -7,6 +7,7 @@ import { MeResponse, TenantSummary, TokenResponse } from '../api/api-types';
 import { AppReload } from '../services/app-reload';
 import { AuthApi } from './auth-api';
 import { readTokenClaims } from './jwt';
+import { canEditNetwork } from './roles';
 
 /** `checking` = ainda não perguntou; `offline` = o servidor não respondeu ao abrir. */
 export type SessionStatus = 'checking' | 'offline' | 'signedIn' | 'signedOut';
@@ -38,6 +39,8 @@ export class AuthSession {
   readonly role = computed(() => this.claims().role);
   readonly userId = computed(() => this.claims().userId);
   readonly isAdmin = computed(() => this.role() === 'ADMIN');
+  /** Cria, altera e exclui na rede (Administrador e Técnico); o Visualizador só consulta. */
+  readonly canEditNetwork = computed(() => canEditNetwork(this.role()));
   /** Provedor do token; `null` para o dono da plataforma fora de um provedor. */
   readonly tenantId = computed(() => this.claims().tenantId);
   readonly isPlatformAdmin = computed(() => this.claims().platformAdmin);

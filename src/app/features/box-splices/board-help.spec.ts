@@ -4,10 +4,11 @@ import { BoardHelpComponent } from './board-help';
 describe('BoardHelpComponent', { timeout: 20000 }, () => {
   let fixture: ComponentFixture<BoardHelpComponent>;
 
-  function render(tab: 'fusoes' | 'portas') {
+  function render(tab: 'fusoes' | 'portas', canEdit = true) {
     TestBed.configureTestingModule({ imports: [BoardHelpComponent] });
     fixture = TestBed.createComponent(BoardHelpComponent);
     fixture.componentRef.setInput('tab', tab);
+    fixture.componentRef.setInput('canEdit', canEdit);
     fixture.detectChanges();
   }
 
@@ -26,6 +27,18 @@ describe('BoardHelpComponent', { timeout: 20000 }, () => {
     render('portas');
     expect(text()).toContain('Arraste um cliente até uma porta livre');
     expect(el().querySelectorAll('app-fiber-dot').length).toBe(0);
+  });
+
+  it('visualizador, fusões: a dica não fala em arrastar (RI-53)', () => {
+    render('fusoes', false);
+    expect(text()).toContain('Toque numa emenda para ver os detalhes.');
+    expect(text()).not.toContain('Arraste');
+  });
+
+  it('visualizador, portas: a dica não fala em arrastar (RI-53)', () => {
+    render('portas', false);
+    expect(text()).toContain('Toque numa porta para ver os detalhes.');
+    expect(text()).not.toContain('Arraste');
   });
 
   it('tocar no "?" abre e fecha (telas de toque)', () => {

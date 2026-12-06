@@ -20,7 +20,7 @@ const customer: CustomerResponse = {
   boxId: 'b1',
 };
 
-async function setup(confirmed = true, override: Partial<CustomerResponse> = {}) {
+async function setup(confirmed = true, override: Partial<CustomerResponse> = {}, canEdit: boolean | null = true) {
   const current = { ...customer, ...override };
   const repository = {
     customers: signal([current]),
@@ -61,6 +61,7 @@ async function setup(confirmed = true, override: Partial<CustomerResponse> = {})
     position: { lat: -5.8, lng: -35.2 },
     details: [],
   } satisfies MapElement);
+  if (canEdit !== null) fixture.componentRef.setInput('canEdit', canEdit);
   fixture.detectChanges();
   await fixture.whenStable();
   fixture.detectChanges();
@@ -74,6 +75,11 @@ function clickTab(fixture: ComponentFixture<CustomerSheetComponent>, id: string)
 }
 
 describe('CustomerSheetComponent', { timeout: 20000 }, () => {
+  it('sem canEdit informado, não oferece edição (padrão seguro, RI-53)', async () => {
+    const { fixture } = await setup(true, {}, null);
+    expect((fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Editar dados"]')).toBeFalsy();
+  });
+
   it('cancelar contrato pede confirmação com Manter contrato', async () => {
     const { component, dialog } = await setup(false);
     (component as unknown as { changeStatus(status: string): void }).changeStatus('CANCELLED');

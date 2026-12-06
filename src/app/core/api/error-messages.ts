@@ -1,6 +1,6 @@
 /**
  * Tradução dos `detail` devolvidos pelo backend (sempre em inglês) para português.
- * Fonte dos textos: `geofiber-backend/docs/SPECS.md` e `API.md`.
+ * Fonte dos textos: `geofiber-backend/docs/SPECS.md` e `docs/API.md`.
  */
 interface DetailTranslation {
   pattern: RegExp;

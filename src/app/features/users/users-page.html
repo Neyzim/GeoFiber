@@ -35,10 +35,17 @@
             </button>
             @if (user.active && !isMe(user)) {
               <button mat-stroked-button type="button" data-action="papel"
-                [disabled]="store.busyId() === user.id"
-                (click)="store.setRole(user, user.role === 'ADMIN' ? 'MEMBER' : 'ADMIN')">
-                {{ user.role === 'ADMIN' ? 'Tornar técnico' : 'Tornar administrador' }}
+                [disabled]="store.busyId() === user.id" [matMenuTriggerFor]="roleMenu">
+                Mudar papel
               </button>
+              <mat-menu #roleMenu="matMenu">
+                @for (role of roles; track role) {
+                  <button mat-menu-item type="button" [attr.data-role]="role" [disabled]="user.role === role"
+                    (click)="store.setRole(user, role)">
+                    {{ roleText(role) }}
+                  </button>
+                }
+              </mat-menu>
             }
             @if (user.active) {
               @if (!isMe(user)) {

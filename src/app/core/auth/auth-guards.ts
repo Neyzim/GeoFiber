@@ -43,6 +43,13 @@ export const tenantGuard: CanActivateFn = async () => {
 };
 
 /** Telas de administrador: quem não é ADMIN vai para o mapa. Vem depois do `authGuard` na rota. */
+/** Telas só de quem edita a rede (Modelos de rede): o Visualizador volta ao mapa (RI-53). */
+export const networkEditorGuard: CanActivateFn = async () => {
+  const session = inject(AuthSession);
+  const router = inject(Router);
+  return (await session.start()) === 'signedIn' && session.canEditNetwork() ? true : router.createUrlTree(['/']);
+};
+
 export const adminGuard: CanActivateFn = async () => {
   const session = inject(AuthSession);
   const router = inject(Router);

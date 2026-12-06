@@ -41,6 +41,8 @@ export class PortBoardComponent {
   readonly groups = input<readonly PortGroup[]>([]);
   /** Um cliente está sendo arrastado: as livres pulsam. */
   readonly seeking = input(false);
+  /** Sem edição (Visualizador), "+ Splitter" não aparece (RI-53). */
+  readonly canEdit = input(false);
   readonly hoverPortId = input<string | null>(null);
   readonly selectedPortId = input<string | null>(null);
   readonly shakePortId = input<string | null>(null);

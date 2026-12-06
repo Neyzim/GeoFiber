@@ -148,7 +148,7 @@ describe('NetworkImportPage', { timeout: 20000 }, () => {
 
   it('says there is no permission without canEdit', () => {
     const { fixture } = render({ canEdit: false });
-    expect(text(fixture)).toContain('Sem permissão para importar.');
+    expect(text(fixture)).toContain('Seu acesso é só para consultar a rede.');
     expect(text(fixture)).not.toContain('Escolher arquivo');
   });
 });

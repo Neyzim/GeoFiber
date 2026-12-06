@@ -6,7 +6,7 @@ import { AuthSession } from '../../core/auth/auth-session';
 import { ThemeService } from '../../core/services/theme';
 import { SupportShell } from './support-shell';
 
-function setup(tenantId: string | null) {
+function setup(tenantId: string | null, canEditNetwork = true) {
   const session = {
     tenant: signal(tenantId ? { id: tenantId, name: 'Fibra Norte' } : null),
     tenantId: signal(tenantId),
@@ -14,6 +14,7 @@ function setup(tenantId: string | null) {
     role: signal('ADMIN'),
     otherTenants: signal([]),
     isAdmin: signal(true),
+    canEditNetwork: signal(canEditNetwork),
     isPlatformAdmin: signal(false),
     switchTenant: vi.fn(),
     logout: vi.fn(),
@@ -49,6 +50,17 @@ describe('SupportShell', { timeout: 20000 }, () => {
 
   it('sem provedor (dono da plataforma) não há mapa para voltar', () => {
     expect(setup(null).root.querySelector('[data-action="mapa"]')).toBeNull();
+  });
+
+  it('visualizador não vê "Importar KMZ/KML" nem "Modelos de rede" no menu Mais (RI-53)', () => {
+    setup('t1', false).root.querySelector<HTMLElement>('[data-action="mais"]')!.click();
+    expect(document.querySelector('.cdk-overlay-container [data-link="modelos"]')).toBeNull();
+    expect(document.querySelector('.cdk-overlay-container [data-link="importar"]')).toBeNull();
+  });
+
+  it('técnico vê "Importar KMZ/KML" no menu Mais', () => {
+    setup('t1').root.querySelector<HTMLElement>('[data-action="mais"]')!.click();
+    expect(document.querySelector('.cdk-overlay-container [data-link="importar"]')).not.toBeNull();
   });
 
   it('tema e Sair seguem para os serviços', () => {

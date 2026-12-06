@@ -22,7 +22,7 @@ const olt: MapElement = {
   details: [],
 };
 
-function render(): ComponentFixture<OltSheetComponent> {
+function render(canEdit: boolean | null = true): ComponentFixture<OltSheetComponent> {
   TestBed.configureTestingModule({
     imports: [OltSheetComponent],
     providers: [
@@ -54,6 +54,7 @@ function render(): ComponentFixture<OltSheetComponent> {
   });
   const fixture = TestBed.createComponent(OltSheetComponent);
   fixture.componentRef.setInput('olt', olt);
+  if (canEdit !== null) fixture.componentRef.setInput('canEdit', canEdit);
   fixture.detectChanges();
   return fixture;
 }
@@ -134,6 +135,12 @@ describe('OltSheetComponent', { timeout: 20000 }, () => {
     expect(buttons.length).toBe(1);
     buttons[0].click();
     expect(fibers).toEqual(['f1']);
+  });
+
+  it('sem canEdit informado, não oferece edição (padrão seguro, RI-53)', () => {
+    const root = render(null).nativeElement as HTMLElement;
+    expect(root.querySelector('button[aria-label="Editar dados"]')).toBeFalsy();
+    expect(root.querySelector('button[aria-label="Mais ações"]')).toBeFalsy();
   });
 
   it('"Mais ações" → "Excluir" pede a exclusão da OLT; sem permissão, não há o menu', async () => {

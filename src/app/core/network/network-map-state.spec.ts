@@ -1,4 +1,5 @@
 import { signal } from '@angular/core';
+import { AuthSession } from '../auth/auth-session';
 import { TestBed } from '@angular/core/testing';
 import { MapCable, MapElement } from './map-element';
 import { NetworkMapRepository } from './network-map-repository';
@@ -33,15 +34,26 @@ function cable(id: string, role: MapCable['role']): MapCable {
 describe('NetworkMapState', () => {
   const elements = signal<readonly MapElement[]>([]);
   const mapCables = signal<readonly MapCable[]>([]);
+  const canEditNetwork = signal(false);
   let state: NetworkMapState;
 
   beforeEach(() => {
     elements.set([]);
     mapCables.set([]);
+    canEditNetwork.set(false);
     TestBed.configureTestingModule({
-      providers: [{ provide: NetworkMapRepository, useValue: { elements, mapCables } }],
+      providers: [
+        { provide: NetworkMapRepository, useValue: { elements, mapCables } },
+        { provide: AuthSession, useValue: { canEditNetwork } },
+      ],
     });
     state = TestBed.inject(NetworkMapState);
+  });
+
+  it('canEdit segue o papel da sessão', () => {
+    expect(state.canEdit()).toBe(false);
+    canEditNetwork.set(true);
+    expect(state.canEdit()).toBe(true);
   });
 
   it('filters by status but keeps customers', () => {

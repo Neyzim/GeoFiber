@@ -740,7 +740,7 @@ export interface paths {
         head?: never;
         /**
          * Muda o papel de um membro
-         * @description ADMIN ou MEMBER neste provedor. Não vale para a própria conta.
+         * @description ADMIN, MEMBER ou VIEWER neste provedor. Não vale para a própria conta.
          */
         patch: operations["setRole"];
         trace?: never;
@@ -800,7 +800,7 @@ export interface paths {
         head?: never;
         /**
          * Muda o papel de um membro
-         * @description ADMIN ou MEMBER neste provedor.
+         * @description ADMIN, MEMBER ou VIEWER neste provedor.
          */
         patch: operations["setRole_1"];
         trace?: never;
@@ -1513,7 +1513,7 @@ export interface components {
             /** @example senha-com-dez-chars */
             password: string;
             /** @enum {string} */
-            role: "ADMIN" | "MEMBER";
+            role: "ADMIN" | "MEMBER" | "VIEWER";
         };
         CreateUserResponse: {
             user?: components["schemas"]["UserResponse"];
@@ -1526,7 +1526,7 @@ export interface components {
             name?: string;
             email?: string;
             /** @enum {string} */
-            role?: "ADMIN" | "MEMBER";
+            role?: "ADMIN" | "MEMBER" | "VIEWER";
             active?: boolean;
         };
         CreateTenantRequest: {
@@ -1804,7 +1804,7 @@ export interface components {
         };
         SetRoleRequest: {
             /** @enum {string} */
-            role: "ADMIN" | "MEMBER";
+            role: "ADMIN" | "MEMBER" | "VIEWER";
         };
         SetActiveRequest: {
             active: boolean;
@@ -1816,7 +1816,7 @@ export interface components {
             /** @enum {string} */
             tenantKind?: "STANDARD" | "SANDBOX";
             /** @enum {string} */
-            role?: "ADMIN" | "MEMBER";
+            role?: "ADMIN" | "MEMBER" | "VIEWER";
             active?: boolean;
         };
         PlatformUserResponse: {
@@ -2050,7 +2050,7 @@ export interface components {
             /** @enum {string} */
             kind?: "STANDARD" | "SANDBOX";
             /** @enum {string} */
-            role?: "ADMIN" | "MEMBER";
+            role?: "ADMIN" | "MEMBER" | "VIEWER";
             /**
              * Format: date-time
              * @description Só em demonstração

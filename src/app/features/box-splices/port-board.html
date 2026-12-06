@@ -1,9 +1,11 @@
 @if (direct()) {
   <div class="ports__notice">
     <p>Esta CTO atende direto pelas fibras do cabo.</p>
-    <button mat-stroked-button type="button" class="ports__add" data-action="add-splitter" (click)="addSplitter.emit()">
-      + Splitter
-    </button>
+    @if (canEdit()) {
+      <button mat-stroked-button type="button" class="ports__add" data-action="add-splitter" (click)="addSplitter.emit()">
+        + Splitter
+      </button>
+    }
   </div>
 }
 

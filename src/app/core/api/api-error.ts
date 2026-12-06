@@ -20,12 +20,11 @@ const FIELDS_MESSAGE = 'Verifique os campos destacados.';
 
 const SESSION_EXPIRED = 'Sua sessão expirou. Entre novamente.';
 
-/** Frases que o backend já manda em português (autenticação, dono e usuários). */
+/** Frases que o backend já manda em português (autenticação, papéis e usuários). */
 const BACKEND_PT_DETAILS = new Set([
   'Credenciais inválidas ou sessão expirada.',
   'Acesso negado.',
-  'Só o criador pode alterar este elemento.',
-  'Só o dono de um dos elementos pode alterar esta ligação.',
+  'Seu acesso é só para consultar a rede.',
   'Você não pode desativar a própria conta.',
   'Você não pode mudar o próprio papel.',
   'Seu usuário não está em nenhum provedor ativo.',
@@ -34,7 +33,7 @@ const BACKEND_PT_DETAILS = new Set([
   'Este e-mail é de uma conta de demonstração. Use outro e-mail.',
   'Este usuário também trabalha para outro provedor; só ele pode trocar a própria senha.',
   'E-mail já cadastrado.',
-  'A senha precisa ter pelo menos 10 caracteres.',
+  'A senha precisa ter pelo menos 8 caracteres.',
   'Usuário não encontrado.',
   'Muitas tentativas de entrar. Espere 15 minutos e tente de novo.',
   'Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo.',
