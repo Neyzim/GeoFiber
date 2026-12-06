@@ -101,6 +101,17 @@ describe('AuthSession', () => {
     expect(api.me).toHaveBeenCalledTimes(1);
   });
 
+  it('a permissão de editar a rede segue o papel do token renovado', async () => {
+    const { session, answer } = setup();
+    const started = session.start();
+    answer(0, T_OTHER);
+    await started;
+    expect(session.canEditNetwork()).toBe(true);
+    session.refresh().subscribe();
+    answer(1, fakeJwt({ sub: 'u1', role: 'VIEWER', tid: 't2' }));
+    expect(session.canEditNetwork()).toBe(false);
+  });
+
   it('falha em /auth/me não impede de entrar', async () => {
     const { session, api, answer } = setup();
     api.me.mockReturnValueOnce(throwError(() => http(500)));

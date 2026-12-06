@@ -19,14 +19,20 @@ import { FiberDotComponent } from '../../shared/common/fiber-dot';
       </button>
       <div class="help__pop" id="board-help-pop" role="note">
         @if (tab() === 'fusoes') {
-          <p>Arraste uma fibra até a outra coluna para emendar, ou toque nas duas.</p>
+          @if (canEdit()) {
+            <p>Arraste uma fibra até a outra coluna para emendar, ou toque nas duas.</p>
+          } @else {
+            <p>Toque numa emenda para ver os detalhes.</p>
+          }
           <div class="help__legend" aria-label="Cores das fibras de 1 a 12">
             @for (item of legend; track item.number) {
               <app-fiber-dot [color]="item.color" [number]="item.number" />
             }
           </div>
-        } @else {
+        } @else if (canEdit()) {
           <p>Arraste um cliente até uma porta livre, ou toque no cliente e depois na porta.</p>
+        } @else {
+          <p>Toque numa porta para ver os detalhes.</p>
         }
       </div>
     </div>
@@ -60,6 +66,8 @@ import { FiberDotComponent } from '../../shared/common/fiber-dot';
 })
 export class BoardHelpComponent {
   readonly tab = input<'fusoes' | 'portas'>('fusoes');
+  /** Sem edição (Visualizador), a dica não fala em arrastar (RI-53). */
+  readonly canEdit = input(false);
   protected readonly open = signal(false);
   protected readonly legend = OPTICAL_COLORS.slice(0, 12).map((item, index) => ({ color: item.color, number: index + 1 }));
 }

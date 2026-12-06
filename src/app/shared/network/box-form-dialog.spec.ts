@@ -69,10 +69,10 @@ describe('BoxFormDialogComponent', () => {
     expect(close).not.toHaveBeenCalled();
   });
 
-  it('403 de dono: avisa com o texto do backend e mantém o que foi digitado', () => {
+  it('403 de visualizador: avisa com o texto do backend e mantém o que foi digitado', () => {
     const error = new HttpErrorResponse({
       status: 403,
-      error: { status: 403, detail: 'Só o criador pode alterar este elemento.' },
+      error: { status: 403, detail: 'Seu acesso é só para consultar a rede.' },
     });
     const { component, close, notifications } = setup(
       { mode: 'create', position, type: 'CTO' },
@@ -81,7 +81,7 @@ describe('BoxFormDialogComponent', () => {
     component.form.patchValue({ name: 'CTO-09' });
     component.submit();
     expect(notifications.apiError).toHaveBeenCalledWith(error);
-    expect(parseApiError(error).message).toBe('Só o criador pode alterar este elemento.');
+    expect(parseApiError(error).message).toBe('Seu acesso é só para consultar a rede.');
     expect(component.form.get('name')?.value).toBe('CTO-09');
     expect(close).not.toHaveBeenCalled();
   });

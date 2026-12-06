@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, guestGuard, platformGuard, tenantGuard } from './core/auth/auth-guards';
+import { adminGuard, authGuard, guestGuard, networkEditorGuard, platformGuard, tenantGuard } from './core/auth/auth-guards';
 
 export const routes: Routes = [
   {
@@ -33,7 +33,7 @@ export const routes: Routes = [
     children: [
       {
         path: 'modelos',
-        canActivate: [authGuard],
+        canActivate: [authGuard, networkEditorGuard],
         loadComponent: () =>
           import('./features/network-models/network-models-page').then(
             (module) => module.NetworkModelsPage,

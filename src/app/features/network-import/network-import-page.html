@@ -3,7 +3,7 @@
     [description]="store.fileName() || 'Traga a rede de outro sistema a partir de um arquivo KMZ ou KML.'" />
 
   @if (!canEdit()) {
-    <p class="import__notice">Sem permissão para importar.</p>
+    <p class="import__notice">Seu acesso é só para consultar a rede.</p>
   } @else if (store.state() === 'done') {
     <section class="import__done">
       <p>{{ resultText() }}</p>

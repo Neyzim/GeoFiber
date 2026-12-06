@@ -327,11 +327,9 @@ e `--gf-ease-drawer` (cubic-bezier(0.32, 0.72, 0, 1)).
 
 ## Referências
 
-- **Esquema Unifilar:** design `docs/superpowers/specs/2026-11-20-redesign-unifilar-app-design.md`
-  (valores oficiais §3; onde este arquivo e o spec divergirem, vale o spec §9) e plano
-  `docs/superpowers/plans/2026-11-20-redesign-unifilar-app.md`.
-- **Interface principal:** `docs/superpowers/specs/2026-12-03-interface-principal-design.md`.
-- **Identidade Petróleo:** `docs/superpowers/specs/2026-12-04-identidade-visual-petroleo-design.md`.
+- **Regras de interface:** `docs/SPECS.md` — Esquema Unifilar (RI-26…RI-31), interface principal
+  (RI-46), identidade Petróleo (RI-47), animações (RI-48), controles do mapa (RI-49).
+- **Decisões de visual tomadas sem o dono:** `docs/DECISOES.md`.
 - **Tokens:** `src/theme/_tokens.scss`; estilos globais em `src/styles.scss`.
 - **Decisões emprestadas de outros mundos:** linha de emissão (estado redundante na forma da linha),
   parede de streaming (foco cresce, resto esmaece), J-card de fita cassete (capacidade nunca

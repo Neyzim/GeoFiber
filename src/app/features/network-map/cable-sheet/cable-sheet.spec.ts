@@ -74,6 +74,13 @@ describe('CableSheetComponent', { timeout: 20000 }, () => {
     fixture.detectChanges();
   });
 
+  it('sem canEdit informado, não oferece edição (padrão seguro, RI-53)', () => {
+    const bare = TestBed.createComponent(CableSheetComponent);
+    bare.componentRef.setInput('cable', fakeCable());
+    bare.detectChanges();
+    expect((bare.nativeElement as HTMLElement).querySelector('button[aria-label="Editar dados"]')).toBeFalsy();
+  });
+
   it('shows the Resumo and Fibras tabs', () => {
     const tabs = (fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]');
     expect(Array.from(tabs).map((tab) => tab.textContent?.trim())).toEqual(['Resumo', 'Fibras']);

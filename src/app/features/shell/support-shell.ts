@@ -27,7 +27,7 @@ import { TopBarComponent } from '../../shared/shell/top-bar';
       [accountName]="session.userName() ?? ''"
       [roleLabel]="roleLabel()"
       [otherTenants]="session.otherTenants()"
-      [canEdit]="!!session.tenantId()"
+      [canEdit]="session.canEditNetwork()"
       [isAdmin]="session.isAdmin()"
       [isPlatformAdmin]="session.isPlatformAdmin()"
       [isDark]="theme.isDark()"

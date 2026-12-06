@@ -21,7 +21,8 @@
 
   mat-radio-group {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
   }
 }
@@ -35,4 +36,12 @@
 .user-form__error {
   margin: 0;
   color: var(--gf-status-critical);
+}
+
+.user-form__role {
+  display: block;
+}
+
+.user-form__roles .user-form__hint {
+  display: block;
 }

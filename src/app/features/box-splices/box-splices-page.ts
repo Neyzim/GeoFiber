@@ -472,6 +472,7 @@ export class BoxSplicesPage {
   }
 
   protected addSplitter(): void {
+    if (!this.canEdit()) return;
     this.dialog
       .open<SplitterDialogComponent, void, SplitterDialogResult>(SplitterDialogComponent, {
         width: '400px',

@@ -26,7 +26,10 @@ em qual porta.
   trocá-la.
 - **Sair:** no mapa, toque no ícone de pessoa (**Conta**), no pé da barra de ferramentas, e em **Sair**.
   O menu também mostra seu nome, o provedor em que você está e seu papel nele: **Técnico** (opera a
-  rede) ou **Administrador** (opera a rede e cuida das contas).
+  rede), **Administrador** (opera a rede e cuida das contas) ou **Visualizador** (só consulta).
+- **Se você é Visualizador:** você vê o mapa, as fichas, as fusões, o rastreio e o impacto, mas não
+  aparecem os botões de criar, editar, excluir nem de importar, e o menu **Mais** não mostra **Modelos de rede**. Se precisar alterar algo, peça a um
+  técnico ou ao administrador.
 - **"Seu usuário não está em nenhum provedor ativo.":** sua conta existe, mas nenhum provedor dá acesso
   a ela agora (o administrador desativou você, ou o provedor foi desativado). Fale com o administrador.
 
@@ -43,7 +46,7 @@ terceirizado) e usa sempre o mesmo e-mail e senha.
 - **Dono da plataforma** (quem mantém o Geo Fiber): no menu **Mais** da barra de cima, **Provedores** lista todos os
   provedores com quantas pessoas e quantos elementos cada um tem — sem ver a rede deles. Em
   **Novo provedor**, informe o nome e o primeiro administrador (nome, e-mail e uma senha inicial com
-  pelo menos 10 caracteres); se o e-mail já tem conta, a pessoa só ganha acesso ao provedor novo e a
+  pelo menos 8 caracteres); se o e-mail já tem conta, a pessoa só ganha acesso ao provedor novo e a
   senha dela não muda. **Renomear** muda o nome. **Desativar** (com confirmação) tira o acesso de toda
   a equipe na hora; a rede fica guardada e volta ao **Reativar**.
 - **Equipe de um provedor** (dono da plataforma): em **Provedores**, toque em **Equipe** na linha do
@@ -81,23 +84,28 @@ equipe **deste provedor**, com o papel e a situação (**Ativa** ou **Desativada
 com "(você)".
 
 - **Alguém entrou na equipe:** toque em **Cadastrar**, informe nome, e-mail, uma senha com pelo menos
-  10 caracteres e o papel. Passe a senha à pessoa por um meio seguro. Se o e-mail já tem conta (a
+  8 caracteres e o papel. Passe a senha à pessoa por um meio seguro. Se o e-mail já tem conta (a
   pessoa trabalha para outro provedor), aparece "Usuário já existia e foi adicionado a este provedor.":
   ela entra com a senha que já usa, e a que você digitou é ignorada. Se aparecer "Este e-mail é de uma
   conta de demonstração. Use outro e-mail.", o e-mail foi usado numa demonstração; cadastre a pessoa com
   outro e-mail.
-- **Mudar o papel:** toque em **Tornar administrador** ou **Tornar técnico** na linha da pessoa. Vale só
-  para este provedor. Você não pode mudar o seu próprio papel.
+- **Os papéis:** a rede é do provedor, não de quem cadastrou cada item.
+  - **Técnico:** cria e altera a rede.
+  - **Administrador:** cria e altera a rede e cuida da equipe.
+  - **Visualizador:** vê a rede, rastreia e consulta impacto; não altera nada. Bom para atendimento,
+    vendas ou quem só precisa consultar.
+- **Mudar o papel:** toque em **Mudar papel** na linha da pessoa e escolha o novo papel. Vale só para
+  este provedor e vale na hora no servidor; a tela dela se ajusta na próxima ação que ela fizer. Você não pode mudar o seu próprio papel.
 - **Um técnico saiu da equipe:** toque em **Desativar** na linha dele e confirme. Ele perde o acesso a
-  este provedor na hora (se trabalha para outro provedor, lá continua normal). O que ele cadastrou continua na rede. Se ele voltar,
+  este provedor na hora (se trabalha para outro provedor, lá continua normal). O que ele cadastrou continua na rede e
+  qualquer técnico ou administrador pode alterar. Se ele voltar,
   toque em **Reativar**. Você não pode desativar a sua própria conta.
 - **Alguém esqueceu a senha:** toque em **Trocar senha** na linha da pessoa, defina uma senha
-  temporária (pelo menos 10 caracteres) e passe para ela. As sessões abertas dela são encerradas e
+  temporária (pelo menos 8 caracteres) e passe para ela. As sessões abertas dela são encerradas e
   ela entra com a senha nova. Se trocar a sua própria senha, o sistema pede para você entrar de novo.
   Se a pessoa também trabalha para outro provedor, só ela pode trocar a própria senha.
-- **"Só o criador pode alterar este elemento.":** cada caixa, cabo, OLT e cliente pertence a quem o
-  cadastrou. Todos veem tudo, mas só o dono altera ou exclui — nem o administrador altera o que é de
-  outra pessoa. O que você digitou continua no formulário; peça a alteração ao dono.
+- **"Seu acesso é só para consultar a rede.":** a pessoa é Visualizador. Se ela precisa alterar a rede,
+  mude o papel dela para Técnico.
 
 ## Como usar o mapa
 

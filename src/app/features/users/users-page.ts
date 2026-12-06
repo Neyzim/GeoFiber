@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component, Injector, OnInit, inject, input } f
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { PageHeaderComponent } from '../../shared/shell/page-header';
-import { UserResponse } from '../../core/api/api-types';
+import { UserResponse, UserRole } from '../../core/api/api-types';
 import { AuthSession } from '../../core/auth/auth-session';
 import { roleText } from '../../core/auth/roles';
 import { PasswordDialogComponent, PasswordDialogData } from '../../shared/users/password-dialog';
@@ -18,7 +19,7 @@ import { UsersStore } from './users-store';
  */
 @Component({
   selector: 'app-users-page',
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, PageHeaderComponent],
+  imports: [MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule, PageHeaderComponent],
   providers: [UsersStore],
   templateUrl: './users-page.html',
   styleUrl: './users-page.scss',
@@ -26,6 +27,9 @@ import { UsersStore } from './users-store';
 })
 export class UsersPage implements OnInit {
   protected readonly store = inject(UsersStore);
+  /** Papéis em "Mudar papel" (RI-53). */
+  protected readonly roles: readonly UserRole[] = ['ADMIN', 'MEMBER', 'VIEWER'];
+  protected readonly roleText = roleText;
   private readonly session = inject(AuthSession);
   private readonly dialog = inject(MatDialog);
   /** Os diálogos usam este injetor para enxergar a `MembersApi` de quem mostra a página. */

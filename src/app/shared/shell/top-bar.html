@@ -69,11 +69,11 @@
     </button>
     <mat-divider />
   </div>
-  <a mat-menu-item routerLink="/modelos" data-link="modelos">
-    <mat-icon>category</mat-icon>
-    <span class="top-bar__item"><strong>Modelos de rede</strong><small>Tipos de cabo, CTO e CEO</small></span>
-  </a>
   @if (canEdit()) {
+    <a mat-menu-item routerLink="/modelos" data-link="modelos">
+      <mat-icon>category</mat-icon>
+      <span class="top-bar__item"><strong>Modelos de rede</strong><small>Tipos de cabo, CTO e CEO</small></span>
+    </a>
     <a mat-menu-item routerLink="/importar" data-link="importar">
       <mat-icon>upload_file</mat-icon>
       <span class="top-bar__item"><strong>Importar KMZ/KML</strong><small>Traga a rede de outro sistema</small></span>

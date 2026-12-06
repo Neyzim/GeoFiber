@@ -7,7 +7,7 @@ interface Inputs {
   accountName?: string;
   tenantName?: string;
   otherTenants?: { id: string; name: string }[];
-  canEdit?: boolean;
+  canEdit?: boolean | null;
   isAdmin?: boolean;
   isPlatformAdmin?: boolean;
   isDark?: boolean;
@@ -23,7 +23,7 @@ function render(inputs: Inputs = {}) {
   ref.setInput('accountName', inputs.accountName ?? '');
   ref.setInput('tenantName', inputs.tenantName ?? '');
   ref.setInput('otherTenants', inputs.otherTenants ?? []);
-  ref.setInput('canEdit', inputs.canEdit ?? true);
+  if (inputs.canEdit !== null) ref.setInput('canEdit', inputs.canEdit ?? true);
   ref.setInput('isAdmin', inputs.isAdmin ?? false);
   ref.setInput('isPlatformAdmin', inputs.isPlatformAdmin ?? false);
   ref.setInput('isDark', inputs.isDark ?? false);
@@ -119,10 +119,17 @@ describe('TopBarComponent — barra', { timeout: 20000 }, () => {
     expect(overlay().textContent).toContain('Contas, senhas e acesso da equipe');
   });
 
-  it('sem edição não oferece Importar', () => {
+  it('sem canEdit informado, não oferece Importar (padrão seguro, RI-53)', () => {
+    const { open, overlay } = render({ canEdit: null });
+    open('mais');
+    expect(overlay().querySelector('[data-link="importar"]')).toBeNull();
+  });
+
+  it('sem edição não oferece Importar nem Modelos de rede', () => {
     const { open, overlay } = render({ canEdit: false });
     open('mais');
     expect(overlay().querySelector('[data-link="importar"]')).toBeNull();
+    expect(overlay().querySelector('[data-link="modelos"]')).toBeNull();
   });
 
   it('Ajuda emite O que estou vendo e Glossário', () => {
