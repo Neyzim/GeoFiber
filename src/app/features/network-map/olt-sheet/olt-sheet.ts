@@ -79,6 +79,8 @@ export class OltSheetComponent {
   readonly openCable = output<string>();
   /** "Ver impacto": pede a ficha de impacto deste item. */
   readonly impact = output<void>();
+  /** Pede a ficha de impacto de uma porta PON: id da porta. */
+  readonly impactPort = output<string>();
   /** Pede o caminho do sinal de uma porta PON: id da fibra ligada a ela. */
   readonly tracePort = output<string>();
 

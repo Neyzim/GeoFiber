@@ -22,7 +22,7 @@ const olt: MapElement = {
   details: [],
 };
 
-function render(canEdit: boolean | null = true): ComponentFixture<OltSheetComponent> {
+function render(canEdit: boolean | null = true, portList: typeof ports = ports): ComponentFixture<OltSheetComponent> {
   TestBed.configureTestingModule({
     imports: [OltSheetComponent],
     providers: [
@@ -33,8 +33,8 @@ function render(canEdit: boolean | null = true): ComponentFixture<OltSheetCompon
           saving: signal(false),
           batchProgress: signal(null),
           summary: signal('Esta OLT tem 2 portas PON (1 em uso). 1 cabo sai dela.'),
-          slots: signal(groupPortsBySlot(ports)),
-          ports: signal(ports),
+          slots: signal(groupPortsBySlot(portList)),
+          ports: signal(portList),
           cables: signal([
             { cableId: 'c1', name: 'CABO-01', role: 'FEEDER', attachmentRole: 'START', fiberCapacity: 12 },
           ]),
@@ -135,6 +135,34 @@ describe('OltSheetComponent', { timeout: 20000 }, () => {
     expect(buttons.length).toBe(1);
     buttons[0].click();
     expect(fibers).toEqual(['f1']);
+  });
+
+  it('a porta ligada pede os clientes afetados por ela; a livre não tem o botão', () => {
+    const fixture = render();
+    clickTab(fixture, 'portas');
+    const ports: string[] = [];
+    fixture.componentInstance.impactPort.subscribe((id) => ports.push(id));
+    const buttons = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[data-impact-port]'),
+    );
+    expect(buttons.length).toBe(1);
+    expect(buttons[0].getAttribute('aria-label')).toBe('Ver clientes afetados por esta porta');
+    buttons[0].click();
+    expect(ports).toEqual(['p2']);
+  });
+
+  it('porta sem id não oferece os clientes afetados (não há o que consultar)', () => {
+    const fixture = render(true, [{ slotNumber: 1, portNumber: 3, status: 'OCCUPIED' as const, fiberId: 'f1' }] as typeof ports);
+    clickTab(fixture, 'portas');
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelectorAll('[data-trace-port]').length).toBe(1);
+    expect(root.querySelectorAll('[data-impact-port]').length).toBe(0);
+  });
+
+  it('o visualizador também vê os clientes afetados da porta (só leitura, RI-53)', () => {
+    const fixture = render(null);
+    clickTab(fixture, 'portas');
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('[data-impact-port]').length).toBe(1);
   });
 
   it('sem canEdit informado, não oferece edição (padrão seguro, RI-53)', () => {

@@ -1,5 +1,5 @@
 import type { ImpactResponse } from '../api/impact-types';
-import { impactMarkers, impactTargetPath, summaryLine, totalsLine, truncatedNote } from './impact-view';
+import { impactFocusPoints, impactMarkers, impactTargetPath, summaryLine, totalsLine, truncatedNote } from './impact-view';
 
 const at = (longitude: number, latitude: number) => ({ longitude, latitude });
 
@@ -18,6 +18,11 @@ describe('impact-view', () => {
 
     expect(summaryLine(box)).toBe('Se esta caixa parar, 4 clientes ficam sem sinal.');
     expect(summaryLine(olt)).toBe('Se esta OLT parar, 4 clientes ficam sem sinal, em 2 caixas.');
+  });
+
+  it('usa "porta" para a porta PON', () => {
+    const port: ImpactResponse = { target: { kind: 'OLT_PORT' }, totals: { customers: 8, boxes: 2, olts: 0 } };
+    expect(summaryLine(port)).toBe('Se esta porta parar, 8 clientes ficam sem sinal, em 2 caixas.');
   });
 
   it('sem clientes, diz que nenhum depende do item', () => {
@@ -63,6 +68,28 @@ describe('impact-view', () => {
       ['olt', 'OLT-CENTRAL'],
     ]);
     expect(markers[1].point).toEqual({ lat: -10.651, lng: -51.571 });
+  });
+
+  it('enquadra o próprio item junto dos afetados (OLT ou porta sem clientes também)', () => {
+    const port: ImpactResponse = {
+      target: { kind: 'OLT_PORT', coordinates: [at(-51.56, -10.64)] },
+      boxes: [{ id: 'b1', label: 'CTO-002', coordinates: [at(-51.57, -10.65)], customers: [] }],
+    };
+    const empty: ImpactResponse = { target: { kind: 'OLT', coordinates: [at(-51.56, -10.64)] } };
+    const cable: ImpactResponse = {
+      target: { kind: 'CABLE', coordinates: [at(-51.57, -10.65), at(-51.58, -10.66)] },
+    };
+
+    expect(impactFocusPoints(port)).toEqual([
+      { lat: -10.64, lng: -51.56 },
+      { lat: -10.65, lng: -51.57 },
+    ]);
+    expect(impactFocusPoints(empty)).toEqual([{ lat: -10.64, lng: -51.56 }]);
+    expect(impactFocusPoints(cable)).toEqual([
+      { lat: -10.65, lng: -51.57 },
+      { lat: -10.66, lng: -51.58 },
+    ]);
+    expect(impactFocusPoints({})).toEqual([]);
   });
 
   it('desenha o traçado do cabo alvo em destaque; caixa não tem traçado', () => {

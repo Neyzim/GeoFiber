@@ -25,7 +25,7 @@ import { tracePaths, traceMarkers } from '../../core/network/trace-map';
 import { ImpactSheetComponent } from '../impact/impact-sheet';
 import { ImpactStore } from '../impact/impact-store';
 import { ImpactKind } from '../../core/api/impact-types';
-import { ImpactMarker, impactMarkers, impactTargetPath } from '../../core/network/impact-view';
+import { ImpactMarker, impactFocusPoints, impactMarkers, impactTargetPath } from '../../core/network/impact-view';
 import { Observable, map } from 'rxjs';
 import { BoxType, CableRole, InfrastructureStatus } from '../../core/api/api-types';
 import { BASE_LAYERS, DEFAULT_MAP_VIEW } from '../../core/constants/map.constants';
@@ -529,10 +529,7 @@ export class NetworkMapPage implements OnInit {
       const response = this.impact.response();
       if (!response || !this.viewport.ready) return;
       untracked(() => {
-        const points = [
-          ...(impactTargetPath(response)?.points ?? []),
-          ...impactMarkers(response).map((marker) => marker.point),
-        ];
+        const points = impactFocusPoints(response);
         if (points.length > 0) this.viewport.focusAll(points);
       });
     });
@@ -544,7 +541,7 @@ export class NetworkMapPage implements OnInit {
     }
   }
 
-  /** Abre o impacto de manutenção de um cabo, caixa ou OLT. Substitui as outras fichas. */
+  /** Abre o impacto de manutenção de um cabo, caixa, OLT ou porta PON. Substitui as outras fichas. */
   protected openImpact(kind: ImpactKind, id: string): void {
     this.state.select(null);
     this.closeTrace();

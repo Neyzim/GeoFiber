@@ -46,6 +46,11 @@
       font-size: 9px;
     }
 
+    // Ícones a 10px um do outro: 3px de cada botão + 4px de gap (+ 3px antes do avatar).
+    .top-bar__avatar {
+      margin-left: 3px;
+    }
+
     .top-bar__brand-text,
     .top-bar__label {
       max-width: 0;
@@ -62,9 +67,10 @@
       opacity: 1;
     }
 
+    // Botão de texto com ícone usa o token "with-icon" do Material (16px por padrão), não o de texto puro.
     .top-bar__text-button {
       --mat-button-text-container-height: 24px;
-      --mat-button-text-horizontal-padding: 4px;
+      --mat-button-text-with-icon-horizontal-padding: 3px;
       min-width: 0;
 
       mat-icon {
@@ -72,9 +78,11 @@
       }
     }
 
+    // O tamanho do ícone vai pelo token: ele dá o font-size do botão (senão a linha de 24px desce o ícone)
+    // e o padding, (24 - 18) / 2.
     .top-bar__icon-button {
       --mat-icon-button-state-layer-size: 24px;
-      padding: 3px;
+      --mat-icon-button-icon-size: 18px;
     }
 
     mat-icon {

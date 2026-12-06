@@ -57,6 +57,13 @@ describe('ImpactSheetComponent', { timeout: 20000 }, () => {
     expect(customers).toEqual(['Maria', '(sem nome)', 'João']);
   });
 
+  it('diz no cabeçalho qual item está sendo analisado, pelo nome que o backend manda', () => {
+    render(() =>
+      of({ ...sample, target: { kind: 'OLT_PORT', id: 'p2', label: 'OLT-1 · placa 1 · porta 3' } }),
+    );
+    expect(el().querySelector('[data-target]')?.textContent?.trim()).toBe('OLT-1 · placa 1 · porta 3');
+  });
+
   it('clicar numa caixa emite o id dela', () => {
     render(() => of(sample));
     let ids: string[] = [];

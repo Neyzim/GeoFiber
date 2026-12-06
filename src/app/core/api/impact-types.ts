@@ -1,6 +1,6 @@
 /**
  * Tipos do impacto de manutenção, gerados do OpenAPI do backend (`npm run api:types`).
- * Contrato: `GET /api/v1/impact/{cables|boxes|olts}/{id}`.
+ * Contrato: `GET /api/v1/impact/{cables|boxes|olts|olt-ports}/{id}`.
  */
 import type { components } from './generated/schema';
 
@@ -14,4 +14,4 @@ export type ImpactCustomer = Schemas['ImpactCustomer'];
 export type ImpactOlt = Schemas['ImpactOlt'];
 
 /** Tipo de item do impacto, como aparece no caminho da URL. */
-export type ImpactKind = 'cables' | 'boxes' | 'olts';
+export type ImpactKind = 'cables' | 'boxes' | 'olts' | 'olt-ports';

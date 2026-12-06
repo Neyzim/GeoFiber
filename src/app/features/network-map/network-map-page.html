@@ -155,6 +155,7 @@
         <app-olt-sheet
           [olt]="olt"
           (impact)="openImpact('olts', olt.id)"
+          (impactPort)="openImpact('olt-ports', $event)"
           (tracePort)="openTrace('FIBER', $event, 'DOWNSTREAM')"
           (remove)="removeSelectedElement()"
           [canEdit]="editable()"

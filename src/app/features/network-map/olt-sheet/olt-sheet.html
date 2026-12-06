@@ -97,6 +97,12 @@
                       {{ portStatus(port).label }}
                     </span>
                     @if (port.fiberId) {
+                      @if (port.id; as portId) {
+                        <button mat-icon-button type="button" data-impact-port matTooltip="Ver clientes afetados por esta porta"
+                          aria-label="Ver clientes afetados por esta porta" (click)="impactPort.emit(portId)">
+                          <mat-icon>groups</mat-icon>
+                        </button>
+                      }
                       <button mat-icon-button type="button" data-trace-port matTooltip="Ver o caminho do sinal desta porta"
                         aria-label="Ver o caminho do sinal desta porta" (click)="tracePort.emit(port.fiberId)">
                         <mat-icon>route</mat-icon>

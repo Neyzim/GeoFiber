@@ -114,7 +114,7 @@ Todos os caminhos são relativos a `/api/v1`.
 | `SpliceApi` | `GET/POST /boxes/{boxId}/splices`, `DELETE /boxes/{boxId}/splices/{spliceId}` |
 | `ImportApi` | `POST /imports/network` (importação de KMZ/KML: lista pronta, gravada numa transação) |
 | `TraceApi` | `GET /trace/{kind}/{id}?direction=` (rastreio da fibra: só leitura, o backend calcula o caminho) |
-| `ImpactApi` | `GET /impact/{cables|boxes|olts}/{id}` (impacto de manutenção: clientes, caixas e OLTs que ficam sem sinal; só leitura) |
+| `ImpactApi` | `GET /impact/{cables|boxes|olts|olt-ports}/{id}` (impacto de manutenção: clientes, caixas e OLTs que ficam sem sinal; só leitura) |
 | `SplitterApi` | `GET/POST /boxes/{boxId}/splitters`, `PUT/DELETE /boxes/{boxId}/splitters/{splitterId}`, `PUT /splitters/{splitterId}/ports/{portId}` |
 | `ServicePortApi` | `GET/POST /boxes/{boxId}/service-ports`, `PUT/DELETE /boxes/{boxId}/service-ports/{portId}` |
 | `ConnectionApi` | `GET/POST /boxes/{boxId}/connections`, `DELETE /boxes/{boxId}/connections/{connectionId}` |
@@ -247,12 +247,14 @@ emenda da tela de fusões (que volta ao mapa com `?trace=SPLICE:<id>`).
 | Arquivo | Responsabilidade |
 |---|---|
 | `core/api/impact-types.ts` | Apelidos dos tipos gerados do impacto (`npm run api:types`). |
-| `core/api/resources/impact-api.ts` | `ImpactApi.impact(kind, id)`, com `kind` = `cables`, `boxes` ou `olts`. |
-| `core/network/impact-view.ts` | Frases de resumo e de totais, aviso de corte, marcadores (caixa, cliente, OLT) e traçado do cabo alvo. |
+| `core/api/resources/impact-api.ts` | `ImpactApi.impact(kind, id)`, com `kind` = `cables`, `boxes`, `olts` ou `olt-ports`. |
+| `core/network/impact-view.ts` | Frases de resumo e de totais, aviso de corte, marcadores (caixa, cliente, OLT), traçado do cabo alvo e pontos para enquadrar (`impactFocusPoints`: o próprio item + os afetados). |
 | `features/impact/impact-store.ts` | Consulta atual; uma consulta nova cancela a anterior. Provido pela página do mapa. |
-| `features/impact/impact-sheet.ts` | Ficha: resumo, totais, aviso de corte e lista de clientes por caixa. Clicar numa caixa enquadra no mapa. |
+| `features/impact/impact-sheet.ts` | Ficha: nome do alvo (`target.label`), resumo, totais, aviso de corte e lista de clientes por caixa. Clicar numa caixa enquadra no mapa. |
 
-Entradas: "Ver impacto de manutenção" (ícone de alerta) no cabeçalho da ficha do cabo, da caixa e da OLT.
+Entradas: "Ver clientes afetados" na fileira de ações da ficha do cabo, da caixa e da OLT; na ficha do cliente,
+"Ver clientes afetados nesta caixa"; na aba Portas PON da OLT, o ícone de pessoas de cada porta com fibra
+(`impactPort` → `openImpact('olt-ports', id)`, RI-54).
 O mapa destaca o traçado do cabo alvo (roxo) e mostra caixas (amarelo), clientes (verde-azulado) e
 OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo foco do rastreio.
 

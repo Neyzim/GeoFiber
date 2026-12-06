@@ -326,7 +326,7 @@ Para saber por onde o sinal passa, toque no ícone de rota (**Rastrear**):
 - numa **emenda**, na tela de fusões (toque na fibra emendada e em **Rastrear sinal**): volta ao
   mapa com o caminho dela.
 - numa **porta PON** da OLT, na aba Portas: o ícone de rota mostra o caminho do sinal que sai daquela
-  porta, até os clientes.
+  porta, até os clientes. O ícone de pessoas, ao lado, mostra quem fica sem sinal se aquela porta parar.
 
 A ficha **Por onde passa o sinal** mostra:
 
@@ -347,8 +347,10 @@ também vale.
 ### Ver o impacto de uma manutenção
 
 Antes de mexer num equipamento, toque em **Ver clientes afetados** na ficha do cabo, da caixa ou da
-OLT. A ficha **Impacto de manutenção** mostra:
+OLT. Para uma **porta PON** só, abra a aba **Portas PON** da OLT e toque no ícone de pessoas da porta
+("Ver clientes afetados por esta porta"). A ficha **Impacto de manutenção** mostra:
 
+- o nome do item analisado, abaixo do título;
 - o resumo: "Se este cabo sair, 12 clientes ficam sem sinal, em 3 caixas.";
 - as contagens: clientes, caixas e OLTs que dependem do item;
 - a lista de clientes agrupada por caixa. Toque numa caixa para ver onde ela fica no mapa.
@@ -363,10 +365,9 @@ equipamento.
 1. Digite o nome na **busca** da barra de cima e escolha na lista.
 2. Na ficha da caixa, do cabo ou da OLT, toque em **Ver clientes afetados**. Na ficha de um cliente,
    toque em **Ver clientes afetados nesta caixa** (mostra todos que dependem da mesma caixa).
-3. Para voltar, toque em **Voltar à ficha** ou no X.
+3. Para fechar, toque no X.
 
-Ainda não dá para ver o impacto de **uma porta** da OLT (só da OLT inteira); use **Rastrear** na porta
-para ver o caminho.
+Para uma porta da OLT, use o ícone de pessoas da porta, na aba **Portas PON** da ficha da OLT.
 
 ### Portas PON da OLT
 

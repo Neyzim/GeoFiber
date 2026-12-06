@@ -31,6 +31,7 @@ export function summaryLine(response: ImpactResponse): string {
 
   const subject = response.target?.kind === 'BOX' ? 'Se esta caixa parar'
     : response.target?.kind === 'OLT' ? 'Se esta OLT parar'
+    : response.target?.kind === 'OLT_PORT' ? 'Se esta porta parar'
     : 'Se este cabo sair';
   const clients = customers === 1 ? '1 cliente fica sem sinal' : `${customers} clientes ficam sem sinal`;
   const where = boxes > 0 ? `, em ${boxes} ${plural(boxes, 'caixa', 'caixas')}` : '';
@@ -95,6 +96,15 @@ export function impactTargetPath(response: ImpactResponse): GeoPath | null {
     weight: TARGET_WEIGHT,
     emphasis: true,
   };
+}
+
+/**
+ * Pontos para enquadrar o impacto: o próprio item (traçado do cabo; ponto da caixa, OLT ou porta, que o
+ * backend não repete nas listas) e os afetados com posição. Sem clientes, enquadra só o item.
+ */
+export function impactFocusPoints(response: ImpactResponse): GeoPoint[] {
+  const target = impactTargetPath(response)?.points ?? (response.target?.coordinates ?? []).slice(0, 1).map(toPoint);
+  return [...target, ...impactMarkers(response).map((marker) => marker.point)];
 }
 
 function toPoint(c: { latitude: number; longitude: number }): GeoPoint {

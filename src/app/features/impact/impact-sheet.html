@@ -4,6 +4,9 @@
     <header class="sheet__header">
       <div class="sheet__titles">
         <h2>{{ title }}</h2>
+        @if (targetLabel()) {
+          <p class="sheet__status" data-target>{{ targetLabel() }}</p>
+        }
         @if (totals()) {
           <p class="sheet__status" data-totals>{{ totals() }}</p>
         }

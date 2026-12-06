@@ -48,10 +48,10 @@ Documentação de rede FTTH sobre um mapa. Dois públicos: o **técnico** que do
 - No Bash deste ambiente, heredocs com apóstrofo falham: para edições grandes, escrever um script
   Python no scratchpad e rodar com `python -I script.py "$(pwd)"`.
 
-## Situação (2026-12-05)
+## Situação (2026-12-06)
 
-- Última entrega: **papéis de acesso** (RI-53), não commitada. Lista do que falta conferir no navegador e
+- Última entrega: **clientes afetados por uma porta PON** (RI-54), não commitada. Lista do que falta conferir no navegador e
   das entregas anteriores em `docs/HISTORICO.md`.
-- Próximos: "Ver clientes afetados" na porta da OLT e desenho dos cabos afetados (backend pronto);
+- Próximos: desenho dos cabos afetados no impacto (backend pronto);
   orçamento óptico, etapa 1; ajustes que vierem do teste com técnico.
-- Testes: 136 arquivos / 869 passando; build ok.
+- Testes: 136 arquivos / 875 passando; build ok.

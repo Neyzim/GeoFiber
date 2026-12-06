@@ -29,8 +29,8 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   atende, histórico) (RI-13…RI-23, RI-29, RI-40).
 - **Fusões e portas** em `/caixas/:boxId/fusoes`: duas colunas com arrastar e soltar, leque do splitter
   da CTO, clientes aguardando instalação e Desfazer (RI-32, RI-52).
-- **Rastrear sinal** até a OLT ou até os clientes (RI-36) e **impacto de manutenção** de um cabo, caixa
-  ou OLT (RI-37).
+- **Rastrear sinal** até a OLT ou até os clientes (RI-36) e **impacto de manutenção** de um cabo, caixa,
+  OLT ou porta PON (RI-37, RI-54).
 - **Importar KMZ/KML** em `/importar`: lê o arquivo no navegador, agrupa, reconhece o que já existe,
   mostra a prévia e grava tudo de uma vez (RI-35).
 - **Ajuda para leigos:** "O que estou vendo?", glossário e "?" nos termos técnicos (RI-24, RI-25).
@@ -45,8 +45,7 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
 
 - Busca por área e cache (escala "B"): o mapa carrega a rede inteira.
 - Exportar KMZ/KML e importar clientes pelo arquivo (o cliente exige contrato e porta).
-- "Ver clientes afetados" na porta da OLT e desenhar os cabos afetados no impacto (o backend já
-  devolve `cables` e tem `GET /impact/olt-ports/{id}`).
+- Desenhar os cabos afetados no impacto (o backend já devolve `cables`).
 - Orçamento óptico.
 - Trocar a própria senha, "esqueci a senha" e excluir conta (sem endpoint no backend).
 
@@ -315,7 +314,7 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   limpeza de hora em hora).
 - **RI-46 Interface principal.** (a) **Barra superior** `app-top-bar` translúcida sobre o mapa em tela cheia: 64px (56px abaixo de
   900px). Com mouse e ≥ 900px (`hover: hover`) fica **fina, 28px**: uma linha só com ícones (logo, lupa no
-  lugar da busca, ajuda, menu, tema, conta; sem textos; a busca fica invisível, mas focável pelo "/") e cresce para `--gf-topbar-expanded` (64px) com o mouse em cima (espera 80ms
+  lugar da busca, ajuda, menu, tema, conta; sem textos; ícones de 18px, centralizados na linha e a 10px um do outro; a busca fica invisível, mas focável pelo "/") e cresce para `--gf-topbar-expanded` (64px) com o mouse em cima (espera 80ms
   para crescer e 250ms para encolher), com foco de teclado (`:focus-visible`, inclusive a busca) ou
   com um menu dela aberto (classe `top-bar--expanded`); cresce por cima do mapa, sem empurrar fichas e
   ferramentas, que se alinham à altura fina. Sem animação com `prefers-reduced-motion`. Fundo `--gf-chrome-bg` com `backdrop-filter: --gf-chrome-blur`; sem suporte ou com
@@ -442,6 +441,12 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   `networkEditorGuard` (sem edição, volta ao mapa).
   Cadastrar usuário oferece os três papéis com uma dica cada; na lista, **Mudar papel** abre um menu com os três
   (o atual desativado), fora da própria conta e das desativadas.
+- **RI-54 Clientes afetados por uma porta PON.** Na aba **Portas PON** da ficha da OLT, cada porta com fibra
+  ligada tem o ícone de pessoas "Ver clientes afetados por esta porta", ao lado do ícone de rota; porta sem
+  fibra não tem. Aparece para todos os papéis (é só leitura). Abre a ficha de impacto da porta
+  (`GET /impact/olt-ports/{id}`), com o nome que o backend manda ("OLT-1 · placa 1 · porta 3") abaixo do título "Impacto de manutenção" (vale para todo impacto) e o resumo
+  "Se esta porta parar, N clientes ficam sem sinal, em M caixas.". O mapa enquadra o próprio item junto dos
+  afetados (em todo impacto; sem clientes, só o item). O resto segue a RI-37.
 
 ---
 

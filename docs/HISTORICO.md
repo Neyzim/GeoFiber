@@ -22,7 +22,8 @@ modelos de rede são atalhos locais.
 | 2026-12-04 | Interface principal (entrega 1), identidade Petróleo, animações, controles do mapa e cabos (entrega 2), telas de apoio (entrega 3), balão centralizado | RI-46…RI-51 | `15a6781`, `3d31e8d` |
 | 2026-12-04 | Fusões e portas por arrastar (etapa 2 do diagrama de fusões) | RI-52 | `f91aa9a` |
 | 2026-12-04 | Nome "Geo Fiber" na tela e ajustes menores | — | `446c5e2` |
-| 2026-12-05 | Papéis de acesso (Administrador, Técnico, Visualizador) | RI-53 | não commitado |
+| 2026-12-05 | Papéis de acesso (Administrador, Técnico, Visualizador) | RI-53 | `d3374ba` |
+| 2026-12-06 | Clientes afetados por uma porta PON | RI-54 | não commitado |
 
 ## Conferência no navegador
 
@@ -38,6 +39,8 @@ Ainda sem registro de conferência pelo dono:
 - Fusões e portas: arrastar cliente e rolar a coluna com o dedo (conferidos: emendar arrastando, Desfazer,
   leque, em 390×844 e 1440×900, tema escuro).
 - Papéis de acesso.
+- Clientes afetados por uma porta PON (ícone na aba Portas PON da OLT).
+- Barra fina: ícones a 10px um do outro e o do tema alinhado (corrigido em 2026-12-06).
 
 ## Teste com técnico
 
