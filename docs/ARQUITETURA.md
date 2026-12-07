@@ -24,10 +24,11 @@ Estilo em SCSS puro com os tokens `--gf-*` (sem Tailwind nem outra biblioteca de
 | `src/app/core/import/` | Importação de KMZ/KML: `network-file` (zip e encoding), `kml-reader`, `import-groups`, `import-match` (duplicados), `import-request` (pedido e ligação de pontas), `import-preview`. |
 | `src/app/features/network-import/` | Tela `/importar`: `network-import-store`, `network-import-page`, `import-group-row`. |
 | `src/app/features/trace/` | Rastreio: `trace-store` (consulta, sentido, "Voltar"), `trace-sheet`. Regras em `core/network/trace-view` e `trace-map`. |
+| `src/app/features/history/` | `/historico` (só administrador): `history-store` (filtros, páginas, detalhe), `history-page` (lista por dia, filtros, `?item=`), `history-detail` (gaveta do detalhe, filhos recolhidos acima de 12). Regras em `core/network/audit-view` (frases, dia/hora, período) e `audit-fields` (rótulos e valores de cada campo, enum desconhecido vira "—"); API em `core/api/resources/audit-api` e tipos em `core/api/audit-types`. |
 | `src/app/features/impact/` | Impacto: `impact-store`, `impact-sheet` (clientes por caixa). Regras em `core/network/impact-view`. |
 | `src/app/features/shell/` | `support-shell`: layout das telas de apoio. |
 | `src/app/shared/shell/` | `app-top-bar` (barra superior; `solid` nas telas de apoio), `app-global-search` e `app-page-header`. |
-| `src/app/shared/map/` | `geo-map` (Leaflet), marcadores, barra de ferramentas, `map-controls`, legenda, barra de status, faixa "Criar …" (`create-banner`). |
+| `src/app/shared/map/` | `geo-map` (Leaflet; entrada `historyMarkers` desenha os itens do histórico como círculos cinza tracejados), marcadores, barra de ferramentas, `map-controls`, legenda, barra de status, faixa "Criar …" (`create-banner`). |
 | `src/app/shared/network/` | Formulários de OLT, caixa e cliente (`form-support.ts` compartilhado). |
 | `src/app/shared/cable/` | Formulário do cabo. |
 | `src/app/shared/help/` | Glossário, "?" nos termos, "O que estou vendo?". |
@@ -65,6 +66,10 @@ Estilo em SCSS puro com os tokens `--gf-*` (sem Tailwind nem outra biblioteca de
 - Cliente cancelado não envia `servicePortId` (o backend libera a porta). Porta do cliente precisa
   estar livre e ter origem de sinal. Código de contrato é único por provedor.
 - OLT: placa + porta é única por OLT.
+- Histórico (`GET /audit`, RN-44): só `ADMIN` (o front esconde o item do menu e a rota usa `adminGuard`); o
+  filtro `to` é exclusivo e em UTC (o dia final vira o início do dia seguinte); páginas são juntadas sem repetir
+  `id`; enum que o front não conhece aparece como "—", nunca como código.
+- Excluir cabo apaga tubos, fibras livres e pontas; fibra ligada ou reservada impede (409).
 
 ## 5. Camada de API e módulos
 
@@ -114,10 +119,11 @@ Todos os caminhos são relativos a `/api/v1`.
 | `SpliceApi` | `GET/POST /boxes/{boxId}/splices`, `DELETE /boxes/{boxId}/splices/{spliceId}` |
 | `ImportApi` | `POST /imports/network` (importação de KMZ/KML: lista pronta, gravada numa transação) |
 | `TraceApi` | `GET /trace/{kind}/{id}?direction=` (rastreio da fibra: só leitura, o backend calcula o caminho) |
-| `ImpactApi` | `GET /impact/{cables|boxes|olts}/{id}` (impacto de manutenção: clientes, caixas e OLTs que ficam sem sinal; só leitura) |
+| `ImpactApi` | `GET /impact/{cables|boxes|olts|olt-ports}/{id}` (impacto de manutenção: clientes, caixas e OLTs que ficam sem sinal; só leitura) |
 | `SplitterApi` | `GET/POST /boxes/{boxId}/splitters`, `PUT/DELETE /boxes/{boxId}/splitters/{splitterId}`, `PUT /splitters/{splitterId}/ports/{portId}` |
 | `ServicePortApi` | `GET/POST /boxes/{boxId}/service-ports`, `PUT/DELETE /boxes/{boxId}/service-ports/{portId}` |
 | `ConnectionApi` | `GET/POST /boxes/{boxId}/connections`, `DELETE /boxes/{boxId}/connections/{connectionId}` |
+| `AuditApi` | `GET /audit` (filtros, paginação), `GET /audit/{id}` (histórico de alterações; só leitura, só administrador) |
 | `CustomerApi` | `GET/POST /customers`, `GET/PUT/DELETE /customers/{id}`, `GET /customers/{id}/history` |
 
 ### Camada do mapa (`core/network`)
@@ -173,7 +179,7 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 | `shared/common/sheet-drag.directive.ts` | `appSheetDrag`: alça `[data-sheet-grip]` muda a altura da ficha no celular; soltar abaixo de 20% emite `sheetDismiss` (a ficha fecha). |
 | `shared/map/create-banner.ts` | `app-create-banner`: faixa "Criar CTO" no topo do mapa depois de escolher o tipo; tocar reabre a escolha, X encerra a criação. |
 | `core/services/map-viewport.ts` | `focus(point, zoom, bottomInset)` e `focusAll(points, maxZoom, bottomInset)`: no celular o centro desce metade da gaveta para o item ficar à vista. |
-| `shared/map/map-focus.ts` | Foco no mapa: classe `gf-map--focus` e `pathOpacity` (cabos não selecionados a 0,35). |
+| `shared/map/map-focus.ts` | Foco no mapa: classe `gf-map--focus`, `pathOpacity` (cabos não selecionados a 0,35) e `frontOrder` (destaques na ordem da lista e o selecionado por cima). |
 | `core/services/map-preferences.ts` | Camada base salva; uma chave que não existe mais (CARTO "Claro"/"Escuro") volta para ruas. |
 
 ### Ficha do cabo (`features/network-map/cable-sheet`)
@@ -247,14 +253,25 @@ emenda da tela de fusões (que volta ao mapa com `?trace=SPLICE:<id>`).
 | Arquivo | Responsabilidade |
 |---|---|
 | `core/api/impact-types.ts` | Apelidos dos tipos gerados do impacto (`npm run api:types`). |
-| `core/api/resources/impact-api.ts` | `ImpactApi.impact(kind, id)`, com `kind` = `cables`, `boxes` ou `olts`. |
-| `core/network/impact-view.ts` | Frases de resumo e de totais, aviso de corte, marcadores (caixa, cliente, OLT) e traçado do cabo alvo. |
+| `core/api/resources/impact-api.ts` | `ImpactApi.impact(kind, id)`, com `kind` = `cables`, `boxes`, `olts` ou `olt-ports`. |
+| `core/network/impact-view.ts` | Frases de resumo e de totais, aviso de corte, marcadores (caixa, cliente, OLT), traçado do cabo alvo, traçados dos cabos afetados (`impactCablePaths`; `impactOverlayPaths` junta cabos e alvo, alvo por último) e pontos para enquadrar (`impactFocusPoints`: o próprio item, os cabos e os afetados). |
 | `features/impact/impact-store.ts` | Consulta atual; uma consulta nova cancela a anterior. Provido pela página do mapa. |
-| `features/impact/impact-sheet.ts` | Ficha: resumo, totais, aviso de corte e lista de clientes por caixa. Clicar numa caixa enquadra no mapa. |
+| `features/impact/impact-sheet.ts` | Ficha: nome do alvo (`target.label`), resumo, totais, aviso de corte e lista de clientes por caixa. Clicar numa caixa enquadra no mapa. |
 
-Entradas: "Ver impacto de manutenção" (ícone de alerta) no cabeçalho da ficha do cabo, da caixa e da OLT.
+Entradas: "Ver clientes afetados" na fileira de ações da ficha do cabo, da caixa e da OLT; na ficha do cliente,
+"Ver clientes afetados nesta caixa"; na aba Portas PON da OLT, o ícone de pessoas de cada porta com fibra
+(`impactPort` → `openImpact('olt-ports', id)`, RI-54).
 O mapa destaca o traçado do cabo alvo (roxo) e mostra caixas (amarelo), clientes (verde-azulado) e
 OLTs (azul-índigo) afetados como marcadores. Resto do mapa esmaece, com o mesmo foco do rastreio.
+
+### Histórico no mapa (`features/network-map`)
+
+`network-map-page` lê `?historico=<id>` (`GET /audit/{id}`), monta os itens com posição em `historyMarkers` (pontos) e
+no traçado do cabo (`audit-view`), esmaece o mapa como o rastreio (`traceFocus`) e mostra `history-banner` (texto
+"Onde ficava X · exclusão em dd/MM HH:mm"; item movido (`UPDATE` com `geometryBefore`) desenha a posição de antes e diz "Onde ficava X antes da alteração em …"; criação e as outras alterações dizem "Posição de X …"; `historyOpenOutcome` decide mostrar ou avisar "sem posição"; só o Administrador busca; X fecha e limpa o parâmetro). A faixa some enquanto a faixa "Criar …"
+está aberta. O overlay continua quando uma ficha, rastreio ou impacto abre (tem o próprio X). `openItemHistory`
+(a página) leva do menu ⋮ das fichas (e do botão da ficha do cliente) a `/historico?item=<id>`; `sheet-support`
+tem `cableDeleteMessage` (confirmação com tubos e fibras; os tubos vêm de `CableApi.listTubes`).
 
 ### Ficha da OLT (`features/network-map/olt-sheet`)
 

@@ -174,4 +174,15 @@ describe('CustomerSheetComponent', { timeout: 20000 }, () => {
     expect(reactivate).toHaveBeenCalled();
     expect(repository.updateCustomer).not.toHaveBeenCalled();
   });
+
+  it('com canSeeHistory, mostra o botão Ver histórico e emite history', async () => {
+    const { fixture } = await setup(true, {}, false);
+    const emitted = vi.fn();
+    fixture.componentInstance.history.subscribe(emitted);
+    expect((fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Ver histórico"]')).toBeFalsy();
+    fixture.componentRef.setInput('canSeeHistory', true);
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('button[aria-label="Ver histórico"]')!.click();
+    expect(emitted).toHaveBeenCalled();
+  });
 });

@@ -17,14 +17,24 @@
         <button mat-icon-button type="button" matTooltip="Editar dados" aria-label="Editar dados" (click)="editData.emit()">
           <mat-icon>edit</mat-icon>
         </button>
+      }
+      @if (canEdit() || canSeeHistory()) {
         <button mat-icon-button type="button" matTooltip="Mais ações" aria-label="Mais ações" [matMenuTriggerFor]="moreActions">
           <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #moreActions="matMenu" xPosition="before">
-          <button mat-menu-item type="button" data-action="excluir" (click)="remove.emit()">
-            <mat-icon>delete_outline</mat-icon>
-            <span>Excluir</span>
-          </button>
+          @if (canSeeHistory()) {
+            <button mat-menu-item type="button" data-action="historico" (click)="history.emit()">
+              <mat-icon>history</mat-icon>
+              <span>Ver histórico</span>
+            </button>
+          }
+          @if (canEdit()) {
+            <button mat-menu-item type="button" data-action="excluir" (click)="remove.emit()">
+              <mat-icon>delete_outline</mat-icon>
+              <span>Excluir</span>
+            </button>
+          }
         </mat-menu>
       }
       <button mat-icon-button type="button" matTooltip="Fechar ficha" aria-label="Fechar ficha" (click)="closed.emit()">

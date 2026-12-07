@@ -318,6 +318,27 @@ describe('BoxSheetComponent', { timeout: 20000 }, () => {
     fixture.detectChanges();
     expect((fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Mais ações"]')).toBeFalsy();
   });
+
+  it('com canSeeHistory e sem canEdit, o menu oferece só Ver histórico e emite history', async () => {
+    const fixture = (() => { const f = render('CTO', {}, false); f.componentRef.setInput('canSeeHistory', true); f.detectChanges(); return f; })();
+    const emitted = vi.fn();
+    fixture.componentInstance.history.subscribe(emitted);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('button[aria-label="Mais ações"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('[data-action="excluir"]')).toBeFalsy();
+    document.querySelector<HTMLElement>('[data-action="historico"]')!.click();
+    expect(emitted).toHaveBeenCalled();
+  });
+
+  it('sem canSeeHistory, não oferece Ver histórico', async () => {
+    const fixture = render('CTO', {}, true);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('button[aria-label="Mais ações"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('[data-action="historico"]')).toBeFalsy();
+    expect(document.querySelector('[data-action="excluir"]')).toBeTruthy();
+  });
 });
 
 async function clickMenuItem(fixture: ComponentFixture<unknown>, action: string): Promise<void> {

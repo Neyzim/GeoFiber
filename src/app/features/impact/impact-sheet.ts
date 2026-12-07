@@ -25,6 +25,8 @@ export class ImpactSheetComponent {
   readonly focusBox = output<string>();
 
   protected readonly title = 'Impacto de manutenção';
+  /** Qual item está sendo analisado, pelo nome do backend (ex.: "OLT-1 · placa 1 · porta 3"). */
+  protected readonly targetLabel = computed(() => this.store.response()?.target?.label ?? '');
   protected readonly summary = computed(() => {
     const response = this.store.response();
     return response ? summaryLine(response) : '';

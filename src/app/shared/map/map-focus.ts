@@ -16,3 +16,13 @@ export function pathOpacity(selected: boolean, hasFocus: boolean, base = 0.9): n
   }
   return hasFocus ? DIMMED_PATH_OPACITY : base;
 }
+
+/**
+ * Ordem de "trazer para a frente" depois de desenhar os cabos: os destaques (rastreio, impacto) na ordem
+ * da lista, para o último ficar por cima, e o cabo selecionado no fim. Sem isso, a ordem dependeria de
+ * quando cada linha foi criada (um cabo novo ficaria por cima do destaque).
+ */
+export function frontOrder(paths: readonly { id: string; emphasis?: boolean }[], selectedId: string | null): string[] {
+  const ids = paths.filter((path) => path.emphasis && path.id !== selectedId).map((path) => path.id);
+  return selectedId ? [...ids, selectedId] : ids;
+}

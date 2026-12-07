@@ -22,7 +22,11 @@ modelos de rede são atalhos locais.
 | 2026-12-04 | Interface principal (entrega 1), identidade Petróleo, animações, controles do mapa e cabos (entrega 2), telas de apoio (entrega 3), balão centralizado | RI-46…RI-51 | `15a6781`, `3d31e8d` |
 | 2026-12-04 | Fusões e portas por arrastar (etapa 2 do diagrama de fusões) | RI-52 | `f91aa9a` |
 | 2026-12-04 | Nome "Geo Fiber" na tela e ajustes menores | — | `446c5e2` |
-| 2026-12-05 | Papéis de acesso (Administrador, Técnico, Visualizador) | RI-53 | não commitado |
+| 2026-12-05 | Papéis de acesso (Administrador, Técnico, Visualizador) | RI-53 | `d3374ba` |
+| 2026-12-06 | Clientes afetados por uma porta PON | RI-54 | não commitado |
+| 2026-12-06 | Cabos afetados no mapa do impacto | RI-55 | não commitado |
+| 2026-12-06 | Histórico de alterações (tela, rastro no mapa, "Ver histórico" nas fichas) e exclusão do cabo em cascata | RI-56, RI-57 | não commitado |
+| 2026-12-06 | Backend: histórico `GET /audit` (RN-44/RT-20) e exclusão do cabo em cascata | — | não commitado (repositório `geofiber-backend`, o dono commita à parte) |
 
 ## Conferência no navegador
 
@@ -38,6 +42,15 @@ Ainda sem registro de conferência pelo dono:
 - Fusões e portas: arrastar cliente e rolar a coluna com o dedo (conferidos: emendar arrastando, Desfazer,
   leque, em 390×844 e 1440×900, tema escuro).
 - Papéis de acesso.
+- Clientes afetados por uma porta PON (ícone na aba Portas PON da OLT).
+- Barra fina: ícones a 10px um do outro e o do tema alinhado (corrigido em 2026-12-06).
+- Cabos afetados no impacto (roxo fino; cabo analisado por cima).
+- Histórico: gaveta do detalhe em tela cheia no celular e Escape fechando no computador.
+- Histórico: "Ver no mapa" de um cabo excluído e de uma caixa excluída (cinza tracejado, sem clique, faixa "Onde ficava …").
+- Histórico: mover uma caixa (ou mudar o traçado de um cabo) e abrir "Ver no mapa" da alteração: o tracejado fica onde ela estava, a faixa diz "Onde ficava … antes da alteração" e o detalhe diz "Mudou de lugar no mapa.".
+- Histórico: a faixa do histórico some quando a faixa "Criar …" está aberta.
+- Histórico: "Ver histórico" no ⋮ do cabo, da caixa e da OLT e o botão na ficha do cliente.
+- Excluir cabo: confirmação com o número de tubos e fibras; as duas mensagens novas ("O cabo tem fibras ligadas…" e "O cabo tem fibras reservadas…").
 
 ## Teste com técnico
 

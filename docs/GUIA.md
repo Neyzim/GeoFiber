@@ -107,6 +107,25 @@ com "(você)".
 - **"Seu acesso é só para consultar a rede.":** a pessoa é Visualizador. Se ela precisa alterar a rede,
   mude o papel dela para Técnico.
 
+## Histórico (administrador)
+
+Mostra quem mudou o quê e quando na rede do provedor. Só o **Administrador** vê; é só consulta (não dá para
+desfazer por aqui).
+
+- **Abrir:** menu **Mais** da barra de cima, **Histórico**. Ou, na ficha de um cabo, caixa ou OLT, menu ⋮
+  **Ver histórico**; na ficha do cliente, o botão de histórico. Assim a lista já mostra só aquele item;
+  toque em **Ver tudo** para voltar à lista completa.
+- **Ler a lista:** os dias vêm em ordem, do mais novo ao mais antigo. Cada linha diz a hora, quem fez (e o papel
+  que a pessoa tem hoje) e o que fez, como "criou a caixa CTO-01". "Sistema" quer dizer que nenhuma pessoa fez
+  (rotina automática). Toque em **Carregar mais** para ver as mais antigas.
+- **Filtrar:** por tipo de item, ação (criou, alterou, excluiu), pessoa, período e pelo nome do item.
+- **Ver o detalhe:** toque numa linha. Numa alteração você vê cada campo com o valor de antes e o de depois; numa
+  criação ou exclusão, os campos do item. Excluir um cabo mostra também os tubos e as fibras que saíram junto
+  (se forem muitos, fica recolhido: toque em "Mostrar … itens de dentro"). **Esc** ou o X fecha.
+- **Ver no mapa:** no detalhe, toque em **Ver no mapa** (só aparece quando o item tinha posição) para ver onde o item ficava, mesmo depois de excluído. Ele
+  aparece em cinza tracejado, sem clique, com a faixa "Onde ficava …" (exclusão) ou "Onde ficava … antes da alteração" (o item foi movido: o tracejado é onde ele estava; o lugar novo é o do próprio item no mapa) ou "Posição de …" (criação e outras alterações); feche pelo X da faixa. Itens sem
+  posição (como uma pessoa da equipe) não têm o botão.
+
 ## Como usar o mapa
 
 Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a página não perde nada.
@@ -139,6 +158,9 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 - **Excluir:** na ficha da caixa, da OLT ou do cabo, toque em **⋮ (Mais ações) → Excluir** (ou use a
   lixeira do item na legenda). O sistema sempre pede confirmação. O servidor pode recusar (ex.:
   caixa que ainda tem cabos) e a mensagem explica o motivo.
+  **Cabo:** ao excluir, saem junto os tubos e as fibras livres; a confirmação diz quantos. Se alguma fibra
+  estiver **ligada** (fusão, conector, porta) ou **reservada**, o sistema não exclui e avisa: desfaça as
+  ligações ou libere a reserva e tente de novo.
 - **Ferramentas e controles:** à esquerda ficam só as ferramentas de edição (selecionar, novo
   elemento, traçar cabo, mover, editar traçado). No canto inferior esquerdo fica a barra de controles:
   **Camadas** (ruas ou satélite), **Legenda**, **Minha localização**, **Enquadrar** (mostra tudo) e
@@ -326,7 +348,7 @@ Para saber por onde o sinal passa, toque no ícone de rota (**Rastrear**):
 - numa **emenda**, na tela de fusões (toque na fibra emendada e em **Rastrear sinal**): volta ao
   mapa com o caminho dela.
 - numa **porta PON** da OLT, na aba Portas: o ícone de rota mostra o caminho do sinal que sai daquela
-  porta, até os clientes.
+  porta, até os clientes. O ícone de pessoas, ao lado, mostra quem fica sem sinal se aquela porta parar.
 
 A ficha **Por onde passa o sinal** mostra:
 
@@ -347,13 +369,16 @@ também vale.
 ### Ver o impacto de uma manutenção
 
 Antes de mexer num equipamento, toque em **Ver clientes afetados** na ficha do cabo, da caixa ou da
-OLT. A ficha **Impacto de manutenção** mostra:
+OLT. Para uma **porta PON** só, abra a aba **Portas PON** da OLT e toque no ícone de pessoas da porta
+("Ver clientes afetados por esta porta"). A ficha **Impacto de manutenção** mostra:
 
+- o nome do item analisado, abaixo do título;
 - o resumo: "Se este cabo sair, 12 clientes ficam sem sinal, em 3 caixas.";
-- as contagens: clientes, caixas e OLTs que dependem do item;
+- as contagens: clientes, caixas, OLTs e cabos que dependem do item (sem contar o próprio item analisado);
 - a lista de clientes agrupada por caixa. Toque numa caixa para ver onde ela fica no mapa.
 
-No mapa, o cabo aparece em roxo e as caixas, clientes e OLTs afetados aparecem como marcadores. Se
+No mapa, o cabo analisado aparece em roxo grosso e os cabos que levam o sinal até os clientes afetados, em
+roxo mais fino; as caixas, clientes e OLTs afetados aparecem como marcadores. Se
 a lista for longa (mais de 2000 clientes), a ficha avisa, e o total continua o real.
 
 Só o caminho gravado conta: se existir outra ligação que não esteja cadastrada, ela não aparece aqui.
@@ -363,10 +388,9 @@ equipamento.
 1. Digite o nome na **busca** da barra de cima e escolha na lista.
 2. Na ficha da caixa, do cabo ou da OLT, toque em **Ver clientes afetados**. Na ficha de um cliente,
    toque em **Ver clientes afetados nesta caixa** (mostra todos que dependem da mesma caixa).
-3. Para voltar, toque em **Voltar à ficha** ou no X.
+3. Para fechar, toque no X.
 
-Ainda não dá para ver o impacto de **uma porta** da OLT (só da OLT inteira); use **Rastrear** na porta
-para ver o caminho.
+Para uma porta da OLT, use o ícone de pessoas da porta, na aba **Portas PON** da ficha da OLT.
 
 ### Portas PON da OLT
 

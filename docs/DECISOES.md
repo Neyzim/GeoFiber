@@ -61,6 +61,23 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
 - Erro do servidor ao salvar a lista do cabo mantém o rascunho aberto.
 - Um único diálogo de fibras serve fusão, conector, splitter e porta; sempre envia a ponta explícita.
 
+## Histórico de alterações
+
+- A frase de uma importação diz o que ela criou ("criou 312 caixas"): o backend não marca importação, então a
+  contagem do item principal substitui "importou 312 itens".
+- A faixa do mapa diz "Onde ficava X · exclusão em dd/MM HH:mm" (substantivo neutro; "excluído em" não serve para
+  caixa e OLT, que são femininas). Criação diz "Posição de X · criação em …"; um item movido mostra só a posição
+  de antes, tracejada ("Onde ficava X antes da alteração em …"), porque o lugar novo já é o do próprio item no mapa;
+  uma alteração que não moveu o item diz "Posição de X depois da alteração em …".
+- Item sem ponto próprio (caixa, OLT, cliente) é um círculo cinza tracejado (`historyMarkers`), não um ícone.
+- A ficha do cliente não tem ⋮; o histórico entra como botão de ícone.
+- `powerCapacity` aparece como "Portas de atendimento", o mesmo nome do formulário da caixa.
+- Itens de dentro de uma ação passam de 12 e ficam recolhidos ("Mostrar N itens de dentro"), porque excluir um cabo
+  de 450 fibras gera uma lista enorme; a palavra da ação do filho some quando é igual à do pai.
+- O overlay do histórico permanece quando uma ficha, rastreio ou impacto abre: é a referência de "onde ficava"
+  enquanto se olha a rede atual; custo: o mapa fica esmaecido até fechar.
+- A faixa do histórico não aparece durante a criação de elementos (a faixa "Criar …" tem prioridade).
+
 ## Fusões e portas
 
 - Fibra de cabo que passa pela caixa, no "abrir cabo", mostra a ponta B (chega) e, se livre, a A.

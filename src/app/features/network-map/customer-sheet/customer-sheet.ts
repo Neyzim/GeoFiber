@@ -65,9 +65,12 @@ export class CustomerSheetComponent {
 
   readonly element = input.required<MapElement>();
   readonly canEdit = input(false);
+  /** Só administradores veem o histórico de alterações. */
+  readonly canSeeHistory = input(false);
 
   readonly closed = output<void>();
   readonly editData = output<void>();
+  readonly history = output<void>();
   /** Reativar um cliente cancelado: a página abre o formulário para escolher a porta. */
   readonly reactivate = output<void>();
   readonly openBox = output<string>();
@@ -132,14 +135,14 @@ export class CustomerSheetComponent {
   );
   protected readonly lineState = computed(() => lineStateOf(this.customer()?.status ?? 'ACTIVE'));
 
-  private readonly history = rxResource({
+  private readonly contractHistory = rxResource({
     params: () => this.revision() || undefined,
     stream: ({ params }) => (params ? this.customerApi.history(params.split('|')[0]) : of([])),
   });
 
-  protected readonly historyLoading = computed(() => this.history.isLoading());
+  protected readonly historyLoading = computed(() => this.contractHistory.isLoading());
   protected readonly historyEntries = computed(() => {
-    const entries = this.history.hasValue() ? this.history.value() : [];
+    const entries = this.contractHistory.hasValue() ? this.contractHistory.value() : [];
     return [...entries]
       .sort((a, b) => (b.changedAt ?? '').localeCompare(a.changedAt ?? ''))
       .map((entry) => describeHistoryEntry(entry));

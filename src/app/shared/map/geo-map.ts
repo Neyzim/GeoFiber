@@ -1,5 +1,6 @@
 import type { TraceMarker } from '../../core/network/trace-map';
 import type { ImpactMarker } from '../../core/network/impact-view';
+import type { HistoryMarker } from '../../core/network/audit-view';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -43,7 +44,7 @@ import {
   plainPopup,
 } from './pin-marker';
 import { bindElementMarker, canDragMarker, elementChanged, pathClickIntent } from './marker-sync';
-import { MAP_FOCUS_CLASS, pathOpacity } from './map-focus';
+import { MAP_FOCUS_CLASS, frontOrder, pathOpacity } from './map-focus';
 import { MapInsets, PixelBox, popupPan } from '../../core/network/popup-pan';
 
 /** Distância (px) dentro da qual um clique no mapa "gruda" em um elemento. */
@@ -70,6 +71,8 @@ const IMPACT_STYLE: Record<ImpactMarker['kind'], { fill: string; radius: number 
 export const EDIT_ACTION = 'Toque aqui para editar';
 const HALO_PANE = 'gf-cable-halo';
 const STOPS_PANE = 'gf-cable-stops';
+/** Onde um item do histórico ficava: acima dos marcadores (600), para não sumir embaixo de um cliente. */
+const HISTORY_PANE = 'gf-history-pane';
 const HALO_OPACITY = 0.85;
 /** Zoom a partir do qual as paradas dos cabos aparecem (RI-49). */
 const STOPS_MIN_ZOOM = 16;
@@ -117,6 +120,8 @@ export class GeoMapComponent implements OnDestroy {
 
   /** Caixas, clientes e OLTs afetados por uma manutenção: marcadores só de leitura. */
   readonly impactMarkers = input<readonly ImpactMarker[]>([]);
+  /** Onde um item do histórico ficava: círculos cinza tracejados. */
+  readonly historyMarkers = input<readonly HistoryMarker[]>([]);
   /** Cabo destacado. */
   readonly selectedPathId = input<string | null>(null);
   /** O que cobre o mapa (barra superior, ferramentas, ficha): o balão é centralizado no resto. */
@@ -189,6 +194,7 @@ export class GeoMapComponent implements OnDestroy {
   private lastPaths: readonly GeoPath[] = [];
   private breakLayer: L.LayerGroup | null = null;
   private impactLayer: L.LayerGroup | null = null;
+  private historyLayer: L.LayerGroup | null = null;
   private readonly vertexMarkers: L.Marker[] = [];
 
   constructor() {
@@ -250,6 +256,13 @@ export class GeoMapComponent implements OnDestroy {
       if (this.map) {
         this.syncPaths(paths, selectedPathId, !!selectedPathId || !!elementKey || traceFocus);
         this.syncVertexHandles(paths, selectedPathId, tool);
+      }
+    });
+
+    effect(() => {
+      const history = this.historyMarkers();
+      if (this.map) {
+        this.syncHistoryMarkers(history);
       }
     });
 
@@ -384,7 +397,7 @@ export class GeoMapComponent implements OnDestroy {
     // Cabos limpos (RI-49): contorno claro abaixo das linhas (overlayPane = 400) e paradas acima delas.
     // Os dois painéis só desenham: o canvas de cada um cobre o mapa inteiro e, com clique, o das paradas
     // (acima das linhas) roubaria o clique dos cabos.
-    for (const [name, zIndex] of [[HALO_PANE, '395'], [STOPS_PANE, '405']]) {
+    for (const [name, zIndex] of [[HALO_PANE, '395'], [STOPS_PANE, '405'], [HISTORY_PANE, '610']]) {
       const pane = map.createPane(name);
       pane.style.zIndex = zIndex;
       pane.style.pointerEvents = 'none';
@@ -414,6 +427,8 @@ export class GeoMapComponent implements OnDestroy {
     this.syncBreakMarkers(this.breakMarkers());
     this.impactLayer = L.layerGroup().addTo(map);
     this.syncImpactMarkers(this.impactMarkers());
+    this.historyLayer = L.layerGroup().addTo(map);
+    this.syncHistoryMarkers(this.historyMarkers());
 
     map.on('click', (event: L.LeafletMouseEvent) => this.emitMapClick(event.latlng));
 
@@ -960,6 +975,26 @@ export class GeoMapComponent implements OnDestroy {
     }
   }
 
+  /** Desenha onde um item do histórico ficava: círculo cinza tracejado, sem clique. */
+  private syncHistoryMarkers(markers: readonly HistoryMarker[]): void {
+    if (!this.historyLayer) {
+      return;
+    }
+    this.historyLayer.clearLayers();
+    for (const item of markers) {
+      L.circleMarker([item.point.lat, item.point.lng], {
+        pane: HISTORY_PANE,
+        radius: 14,
+        color: '#757575',
+        weight: 3,
+        dashArray: '6 4',
+        fillColor: '#757575',
+        fillOpacity: 0.25,
+        interactive: false,
+      }).addTo(this.historyLayer);
+    }
+  }
+
   private syncPaths(
     paths: readonly GeoPath[],
     selectedPathId: string | null,
@@ -1005,6 +1040,8 @@ export class GeoMapComponent implements OnDestroy {
 
       const line = L.polyline(latlngs, {
         ...style,
+        // Sobreposto a um cabo (impacto): sem clique próprio, o canvas entrega o clique ao cabo de baixo.
+        interactive: path.interactive ?? true,
         bubblingMouseEvents: false,
         renderer: this.cableRenderer,
       });
@@ -1027,8 +1064,8 @@ export class GeoMapComponent implements OnDestroy {
       this.pathLines.set(path.id, line);
     }
 
-    if (selectedPathId) {
-      this.pathLines.get(selectedPathId)?.bringToFront();
+    for (const id of frontOrder(paths, selectedPathId)) {
+      this.pathLines.get(id)?.bringToFront();
     }
     this.syncStops();
   }

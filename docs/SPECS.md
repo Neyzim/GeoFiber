@@ -29,8 +29,8 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   atende, histórico) (RI-13…RI-23, RI-29, RI-40).
 - **Fusões e portas** em `/caixas/:boxId/fusoes`: duas colunas com arrastar e soltar, leque do splitter
   da CTO, clientes aguardando instalação e Desfazer (RI-32, RI-52).
-- **Rastrear sinal** até a OLT ou até os clientes (RI-36) e **impacto de manutenção** de um cabo, caixa
-  ou OLT (RI-37).
+- **Rastrear sinal** até a OLT ou até os clientes (RI-36) e **impacto de manutenção** de um cabo, caixa,
+  OLT ou porta PON (RI-37, RI-54).
 - **Importar KMZ/KML** em `/importar`: lê o arquivo no navegador, agrupa, reconhece o que já existe,
   mostra a prévia e grava tudo de uma vez (RI-35).
 - **Ajuda para leigos:** "O que estou vendo?", glossário e "?" nos termos técnicos (RI-24, RI-25).
@@ -45,9 +45,8 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
 
 - Busca por área e cache (escala "B"): o mapa carrega a rede inteira.
 - Exportar KMZ/KML e importar clientes pelo arquivo (o cliente exige contrato e porta).
-- "Ver clientes afetados" na porta da OLT e desenhar os cabos afetados no impacto (o backend já
-  devolve `cables` e tem `GET /impact/olt-ports/{id}`).
 - Orçamento óptico.
+- Restaurar ou desfazer pelo histórico (o backend só consulta).
 - Trocar a própria senha, "esqueci a senha" e excluir conta (sem endpoint no backend).
 
 ---
@@ -315,7 +314,7 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   limpeza de hora em hora).
 - **RI-46 Interface principal.** (a) **Barra superior** `app-top-bar` translúcida sobre o mapa em tela cheia: 64px (56px abaixo de
   900px). Com mouse e ≥ 900px (`hover: hover`) fica **fina, 28px**: uma linha só com ícones (logo, lupa no
-  lugar da busca, ajuda, menu, tema, conta; sem textos; a busca fica invisível, mas focável pelo "/") e cresce para `--gf-topbar-expanded` (64px) com o mouse em cima (espera 80ms
+  lugar da busca, ajuda, menu, tema, conta; sem textos; ícones de 18px, centralizados na linha e a 10px um do outro; a busca fica invisível, mas focável pelo "/") e cresce para `--gf-topbar-expanded` (64px) com o mouse em cima (espera 80ms
   para crescer e 250ms para encolher), com foco de teclado (`:focus-visible`, inclusive a busca) ou
   com um menu dela aberto (classe `top-bar--expanded`); cresce por cima do mapa, sem empurrar fichas e
   ferramentas, que se alinham à altura fina. Sem animação com `prefers-reduced-motion`. Fundo `--gf-chrome-bg` com `backdrop-filter: --gf-chrome-blur`; sem suporte ou com
@@ -442,6 +441,46 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   `networkEditorGuard` (sem edição, volta ao mapa).
   Cadastrar usuário oferece os três papéis com uma dica cada; na lista, **Mudar papel** abre um menu com os três
   (o atual desativado), fora da própria conta e das desativadas.
+- **RI-54 Clientes afetados por uma porta PON.** Na aba **Portas PON** da ficha da OLT, cada porta com fibra
+  ligada tem o ícone de pessoas "Ver clientes afetados por esta porta", ao lado do ícone de rota; porta sem
+  fibra não tem. Aparece para todos os papéis (é só leitura). Abre a ficha de impacto da porta
+  (`GET /impact/olt-ports/{id}`), com o nome que o backend manda ("OLT-1 · placa 1 · porta 3") abaixo do título "Impacto de manutenção" (vale para todo impacto) e o resumo
+  "Se esta porta parar, N clientes ficam sem sinal, em M caixas.". O mapa enquadra o próprio item junto dos
+  afetados (em todo impacto; sem clientes, só o item). O resto segue a RI-37.
+- **RI-55 Cabos afetados no impacto.** O mapa desenha os cabos que o backend manda em `cables` (os que levam o
+  sinal do item até os clientes afetados) no roxo do impacto (`#7b1fa2`), em destaque enquanto o resto do mapa
+  esmaece: 7px na tela (4px + 3px do destaque); o cabo analisado (9px) fica por cima, em qualquer ordem de
+  criação das linhas (os destaques são trazidos para a frente na ordem da lista). Cabo com menos de 2 pontos
+  ou sem id não é desenhado. O
+  enquadramento inclui esses traçados. Os traçados do impacto não pegam o clique (`GeoPath.interactive = false`):
+  tocar num cabo afetado abre a ficha do cabo, como fora do impacto. Os totais da ficha terminam em cabos: "13 clientes · 4 caixas · 0 OLTs ·
+  3 cabos" ("1 cabo" no singular).
+- **RI-56 Histórico de alterações.** (backend RN-44/RT-20) Só o **Administrador** do provedor vê: o item
+  **Histórico** fica no menu **Mais** da barra superior (`/historico`, com `adminGuard`); os demais papéis não
+  veem o item e a rota volta ao mapa. (a) **Lista:** agrupada por dia; cada linha mostra hora · pessoa (com o papel
+  atual dela) · uma frase ("criou a caixa CTO-01", "alterou o cabo CB-12", "criou 312 caixas"). Sem pessoa, "Sistema".
+  A lista vem de `GET /audit` em páginas; **Carregar mais** busca a seguinte e junta sem repetir ids; se a busca
+  seguinte falhar, a lista já carregada continua na tela com um aviso. (b) **Filtros:** tipo de item, ação (criação,
+  alteração, exclusão), pessoa, período (dois dias; o fim entra inteiro) e busca pelo nome do item (com atraso de
+  300 ms). `?item=<id>` (vindo das fichas) filtra por um item, com "Ver tudo" para sair do filtro.
+  (c) **Detalhe:** tocar numa linha abre uma gaveta (segunda coluna no computador; tela cheia no celular; Escape
+  fecha). Edição mostra, por campo, "antes → depois"; criação e exclusão listam os campos. Os itens de dentro (tubos,
+  fibras, pontas…) aparecem aninhados e recolhidos quando passam de 12 ("Mostrar N itens de dentro"). Campo, valor e
+  enum aparecem em pt-BR; enum desconhecido vira "—".
+  (d) **Ver no mapa:** abre `/?historico=<id>`. O mapa esmaece, desenha o item (e o trajeto do cabo) em cinza
+  tracejado, sem clique, e mostra uma faixa com X para fechar: "Onde ficava X · exclusão em dd/MM HH:mm", "Posição de X · criação em dd/MM HH:mm", "Onde ficava X antes da alteração em dd/MM HH:mm" (item movido: desenha a posição de antes, que o backend manda em `geometryBefore`) ou "Posição de X depois da alteração em dd/MM HH:mm" (alteração que não moveu o item). O
+  botão só aparece quando a entrada tem posição; um `?historico=` sem posição mostra "Esta alteração não tem
+  posição no mapa." e limpa o parâmetro; só o Administrador busca a entrada (os demais só têm o parâmetro
+  removido) e uma entrada inexistente mostra "Esta alteração não foi encontrada.". No detalhe, um item movido
+  mostra "Mudou de lugar no mapa." e uma alteração sem campos nem mudança de lugar mostra "Mudou as ligações.".
+  (e) **Das fichas:** "Ver histórico" no menu ⋮ do cabo, da caixa e da OLT, e um botão de histórico na ficha do
+  cliente (que não tem ⋮), só para o Administrador; abrem `/historico?item=<id>`. O horário vem em UTC do backend e
+  aparece no fuso do navegador; o fim do período é enviado como "até" exclusivo em UTC.
+- **RI-57 Exclusão do cabo em cascata.** (backend RN-44) Excluir um cabo apaga junto os tubos, as fibras livres e
+  as pontas; a ficha pede confirmação dizendo quantos ("Excluir o cabo "X" e os 3 tubos e 36 fibras dele? A ação não pode ser desfeita."; sem tubos, a confirmação comum). O servidor
+  recusa se alguma fibra estiver ligada ("O cabo tem fibras ligadas. Desfaça as fusões e ligações antes de
+  excluir.") ou reservada ("O cabo tem fibras reservadas. Libere-as antes de excluir."). Enquanto a exclusão
+  corre, o botão não aceita um segundo toque. Substitui "exclua os tubos primeiro".
 
 ---
 

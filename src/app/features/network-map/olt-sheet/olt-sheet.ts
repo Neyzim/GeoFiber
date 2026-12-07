@@ -71,14 +71,19 @@ export class OltSheetComponent {
 
   readonly olt = input.required<MapElement>();
   readonly canEdit = input(false);
+  /** Só administradores veem o histórico de alterações. */
+  readonly canSeeHistory = input(false);
 
   readonly closed = output<void>();
   /** "Mais ações" → "Excluir": a página confirma e exclui. */
   readonly remove = output<void>();
   readonly editData = output<void>();
+  readonly history = output<void>();
   readonly openCable = output<string>();
   /** "Ver impacto": pede a ficha de impacto deste item. */
   readonly impact = output<void>();
+  /** Pede a ficha de impacto de uma porta PON: id da porta. */
+  readonly impactPort = output<string>();
   /** Pede o caminho do sinal de uma porta PON: id da fibra ligada a ela. */
   readonly tracePort = output<string>();
 

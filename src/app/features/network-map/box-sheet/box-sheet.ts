@@ -111,11 +111,14 @@ export class BoxSheetComponent {
 
   readonly box = input.required<MapElement>();
   readonly canEdit = input(false);
+  /** Só administradores veem o histórico de alterações. */
+  readonly canSeeHistory = input(false);
 
   readonly closed = output<void>();
   /** "Mais ações" → "Excluir": a página confirma e exclui. */
   readonly remove = output<void>();
   readonly editData = output<void>();
+  readonly history = output<void>();
   readonly openCable = output<string>();
   /** "Ver fusões": abre a tela de fusões desta caixa. */
   readonly openSplices = output<void>();

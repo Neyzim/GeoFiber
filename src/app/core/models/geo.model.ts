@@ -39,6 +39,8 @@ export interface GeoPath {
   opacity?: number;
   /** Traçado em destaque: fica inteiro enquanto o resto do mapa esmaece (rastreio). */
   emphasis?: boolean;
+  /** `false`: a linha não pega o clique, que chega ao cabo de baixo (traçados do impacto). Padrão: clicável. */
+  interactive?: boolean;
   /** Desenha um marcador em cada vértice (usado na pré-visualização). */
   showVertices?: boolean;
   /** "Paradas": pontos onde o cabo passa por uma caixa ou OLT (pontinhos discretos, RI-49). */

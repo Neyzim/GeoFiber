@@ -48,10 +48,8 @@ Documentação de rede FTTH sobre um mapa. Dois públicos: o **técnico** que do
 - No Bash deste ambiente, heredocs com apóstrofo falham: para edições grandes, escrever um script
   Python no scratchpad e rodar com `python -I script.py "$(pwd)"`.
 
-## Situação (2026-12-05)
+## Situação (2026-12-06)
 
-- Última entrega: **papéis de acesso** (RI-53), não commitada. Lista do que falta conferir no navegador e
-  das entregas anteriores em `docs/HISTORICO.md`.
-- Próximos: "Ver clientes afetados" na porta da OLT e desenho dos cabos afetados (backend pronto);
-  orçamento óptico, etapa 1; ajustes que vierem do teste com técnico.
-- Testes: 136 arquivos / 869 passando; build ok.
+- Últimas entregas: **clientes afetados por uma porta PON** (RI-54), **cabos afetados no impacto** (RI-55), **histórico de alterações** (RI-56) e **exclusão do cabo em cascata** (RI-57), todas não commitadas (o backend do histórico também, em `geofiber-backend`). Lista do que falta conferir no navegador e das entregas anteriores em `docs/HISTORICO.md`.
+- Próximos: orçamento óptico, etapa 1; ajustes que vierem do teste com técnico.
+- Testes: 143 arquivos / 977 passando; build ok.

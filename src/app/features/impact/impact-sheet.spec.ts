@@ -28,7 +28,7 @@ describe('ImpactSheetComponent', { timeout: 20000 }, () => {
 
   const sample: ImpactResponse = {
     target: { kind: 'CABLE', id: 'c1', label: 'CABO-01' },
-    totals: { customers: 3, boxes: 2, olts: 1 },
+    totals: { customers: 3, boxes: 2, olts: 1, cables: 2 },
     boxes: [
       {
         id: 'b1',
@@ -50,11 +50,18 @@ describe('ImpactSheetComponent', { timeout: 20000 }, () => {
     expect(el().querySelector('[data-summary]')?.textContent).toContain(
       'Se este cabo sair, 3 clientes ficam sem sinal, em 2 caixas.',
     );
-    expect(el().querySelector('[data-totals]')?.textContent).toContain('3 clientes · 2 caixas · 1 OLT');
+    expect(el().querySelector('[data-totals]')?.textContent).toContain('3 clientes · 2 caixas · 1 OLT · 2 cabos');
     const boxes = Array.from(el().querySelectorAll('[data-box]')).map((b) => b.textContent?.trim());
     expect(boxes).toEqual(['CTO-002', 'CTO-003']);
     const customers = Array.from(el().querySelectorAll('[data-customer]')).map((c) => c.textContent?.trim());
     expect(customers).toEqual(['Maria', '(sem nome)', 'João']);
+  });
+
+  it('diz no cabeçalho qual item está sendo analisado, pelo nome que o backend manda', () => {
+    render(() =>
+      of({ ...sample, target: { kind: 'OLT_PORT', id: 'p2', label: 'OLT-1 · placa 1 · porta 3' } }),
+    );
+    expect(el().querySelector('[data-target]')?.textContent?.trim()).toBe('OLT-1 · placa 1 · porta 3');
   });
 
   it('clicar numa caixa emite o id dela', () => {

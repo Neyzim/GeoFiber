@@ -38,3 +38,14 @@ export function loadCableFibers(
     ),
   );
 }
+
+/** Texto da confirmação de excluir um cabo; com tubos, avisa que eles saem junto. */
+export function cableDeleteMessage(name: string, tubes: number, fibers: number): string {
+  if (tubes === 0 && fibers === 0) {
+    return `Tem certeza que deseja excluir "${name}"? A ação não pode ser desfeita.`;
+  }
+  const tubeText = `${tubes} ${tubes === 1 ? 'tubo' : 'tubos'}`;
+  const fiberText = `${fibers} ${fibers === 1 ? 'fibra' : 'fibras'}`;
+  const article = tubes === 1 ? 'o' : 'os';
+  return `Excluir o cabo "${name}" e ${article} ${tubeText} e ${fiberText} dele? A ação não pode ser desfeita.`;
+}
