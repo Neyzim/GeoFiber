@@ -196,4 +196,25 @@ describe('OltSheetComponent', { timeout: 20000 }, () => {
     const resumo = (fixture.nativeElement as HTMLElement).querySelector('[data-tab="resumo"]')!;
     expect(resumo.getAttribute('aria-selected')).toBe('true');
   });
+
+  it('com canSeeHistory e sem canEdit, o menu oferece só Ver histórico e emite history', async () => {
+    const fixture = (() => { const f = render(false); f.componentRef.setInput('canSeeHistory', true); f.detectChanges(); return f; })();
+    const emitted = vi.fn();
+    fixture.componentInstance.history.subscribe(emitted);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('button[aria-label="Mais ações"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('[data-action="excluir"]')).toBeFalsy();
+    document.querySelector<HTMLElement>('[data-action="historico"]')!.click();
+    expect(emitted).toHaveBeenCalled();
+  });
+
+  it('sem canSeeHistory, não oferece Ver histórico', async () => {
+    const fixture = render(true);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('button[aria-label="Mais ações"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('[data-action="historico"]')).toBeFalsy();
+    expect(document.querySelector('[data-action="excluir"]')).toBeTruthy();
+  });
 });

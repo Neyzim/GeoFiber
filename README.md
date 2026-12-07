@@ -99,6 +99,8 @@ usuário administrador é criado pelo backend na primeira subida (variáveis `AD
 Os demais usuários são cadastrados, desativados e têm a senha trocada pelo administrador em
 **Usuários**, no menu **Mais** da barra de cima do mapa (`/usuarios`). Papéis por provedor: Administrador e
 Técnico editam a rede (de qualquer pessoa); Visualizador só consulta (RI-53).
+Só o administrador vê **Histórico** (`/historico`, menu **Mais**): quem mudou o quê e quando, com
+"Ver no mapa" para itens excluídos (RI-56).
 
 **Vários provedores:** cada provedor tem a própria rede e equipe; o token vale para um provedor e a
 troca é pelo menu da conta (recarrega o app). O administrador inicial (`ADMIN_EMAIL`) também é o dono

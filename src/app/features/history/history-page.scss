@@ -1,0 +1,192 @@
+// Coluna, fundo e barra vêm do layout das telas de apoio (SupportShell, RI-50).
+:host {
+  display: block;
+}
+
+.history {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.history__banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-panel);
+  background: var(--gf-surface);
+}
+
+.history__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+}
+
+.history__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--gf-text-2);
+  font: var(--mat-sys-body-small);
+
+  select,
+  input {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--gf-border);
+    border-radius: 8px;
+    background: var(--gf-surface);
+    color: var(--gf-text);
+    font: var(--mat-sys-body-medium);
+  }
+
+  &--search {
+    flex: 1 1 220px;
+  }
+}
+
+// A lista fica na primeira coluna; o detalhe da entrada ocupa a segunda quando existir.
+.history__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+
+  &:has(.history__drawer) {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    align-items: start;
+  }
+}
+
+.history__drawer {
+  position: sticky;
+  top: 16px;
+  min-width: 0;
+}
+
+.history__drawer-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 16px 16px;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-panel);
+  background: var(--gf-surface);
+
+  p {
+    margin: 0;
+    color: var(--gf-text-2);
+  }
+}
+
+@media (max-width: 899px) {
+  .history__columns:has(.history__drawer) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .history__drawer {
+    position: fixed;
+    inset: 0;
+    // Acima da barra superior (1300): no celular a gaveta é uma tela própria, com o próprio fechar.
+    z-index: 1310;
+    overflow-y: auto;
+    background: var(--gf-surface);
+  }
+}
+
+.history__list-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.history__state {
+  margin: 0;
+  color: var(--gf-text-2);
+
+  &--error {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    color: var(--gf-status-critical);
+
+    p {
+      margin: 0;
+    }
+  }
+}
+
+.history__day-title {
+  margin: 0 0 8px;
+  color: var(--gf-text-2);
+  font: var(--mat-sys-title-small);
+}
+
+.history__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-panel);
+  background: var(--gf-surface);
+  overflow: hidden;
+
+  li + li {
+    border-top: 1px solid var(--gf-border);
+  }
+}
+
+.history__row {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 220px) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  background: transparent;
+  color: var(--gf-text);
+  font: var(--mat-sys-body-medium);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover,
+  &--selected {
+    background: var(--gf-surface-2);
+  }
+}
+
+.history__time {
+  color: var(--gf-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.history__who {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.history__more {
+  align-self: flex-start;
+}
+
+@media (max-width: 720px) {
+  .history__row {
+    grid-template-columns: 48px minmax(0, 1fr);
+
+    .history__sentence {
+      grid-column: 2;
+    }
+  }
+}

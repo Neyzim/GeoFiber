@@ -1091,6 +1091,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista as entradas do histórico
+         * @description Mais recentes primeiro, uma por ação, com o item principal (o de maior nível alterado) e quantos itens desse tipo mudaram. Filtros opcionais; action e kind valem para o item principal.
+         */
+        get: operations["list_4"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Detalha uma entrada do histórico
+         * @description Todos os itens que a ação alterou, com o pai de cada um, os campos antes e depois e a geometria.
+         */
+        get: operations["get_1"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/boxes/{boxId}/splices/{spliceId}": {
         parameters: {
             query?: never;
@@ -2056,6 +2096,79 @@ export interface components {
              * @description Só em demonstração
              */
             expiresAt?: string;
+        };
+        AuditEntryResponse: {
+            /** @description Identificador da entrada, para abrir o detalhe */
+            id?: string;
+            /** Format: date-time */
+            at?: string;
+            /** @description Quem fez; nulo = sistema */
+            user?: components["schemas"]["AuditUserResponse"];
+            main?: components["schemas"]["AuditMainItemResponse"];
+            /**
+             * Format: int32
+             * @description Quantos itens do mesmo tipo do principal a ação alterou (importação: vários)
+             */
+            itemCount?: number;
+        };
+        AuditMainItemResponse: {
+            /** @enum {string} */
+            kind?: "OLT" | "OLT_PORT" | "BOX" | "TRAY" | "SPLICE" | "SPLITTER" | "SPLITTER_PORT" | "SERVICE_PORT" | "CONNECTION" | "CABLE" | "CABLE_ATTACHMENT" | "TUBE" | "FIBER" | "FIBER_END" | "CUSTOMER" | "MEMBERSHIP";
+            /** Format: uuid */
+            id?: string;
+            /** @description Nome do item; sem nome, um rótulo pelo número ("Tubo 2", "PON 3"); membro: nome do usuário */
+            label?: string;
+            /** @enum {string} */
+            action?: "CREATE" | "UPDATE" | "DELETE";
+        };
+        AuditPageResponse: {
+            items?: components["schemas"]["AuditEntryResponse"][];
+            /** @description Há entradas na próxima página */
+            hasMore?: boolean;
+        };
+        AuditUserResponse: {
+            /** Format: uuid */
+            id?: string;
+            /** @description Nome atual do usuário; nulo se a conta não existe mais */
+            name?: string;
+        };
+        AuditDetailResponse: {
+            id?: string;
+            /** Format: date-time */
+            at?: string;
+            /** @description Quem fez; nulo = sistema */
+            user?: components["schemas"]["AuditUserResponse"];
+            items?: components["schemas"]["AuditItemResponse"][];
+        };
+        AuditItemResponse: {
+            /** @enum {string} */
+            kind?: "OLT" | "OLT_PORT" | "BOX" | "TRAY" | "SPLICE" | "SPLITTER" | "SPLITTER_PORT" | "SERVICE_PORT" | "CONNECTION" | "CABLE" | "CABLE_ATTACHMENT" | "TUBE" | "FIBER" | "FIBER_END" | "CUSTOMER" | "MEMBERSHIP";
+            /** Format: uuid */
+            id?: string;
+            label?: string;
+            /** @enum {string} */
+            action?: "CREATE" | "UPDATE" | "DELETE";
+            /**
+             * Format: uuid
+             * @description Pai do item (tubo → cabo, fibra → tubo, ponta → fibra, porta → OLT/caixa/splitter…); nulo se não tem
+             */
+            parentId?: string;
+            /** @description Campos do item antes da alteração, com o nome do campo na API do recurso (type, role, direction, end…); campos sem equivalente na API, com o nome da coluna em camelCase. Sem provedor, autor, carimbo nem geometria. Nulo na criação */
+            before?: {
+                [key: string]: unknown;
+            };
+            /** @description Campos do item depois da alteração, no mesmo formato de before; nulo na exclusão */
+            after?: {
+                [key: string]: unknown;
+            };
+            /** @description Geometria GeoJSON (antes, na exclusão; depois, nos outros casos); nulo se o item não tem */
+            geometry?: {
+                [key: string]: unknown;
+            };
+            /** @description Geometria GeoJSON de antes da alteração, só quando a posição ou o traçado mudou numa edição; nulo nos outros casos */
+            geometryBefore?: {
+                [key: string]: unknown;
+            };
         };
         /** @description Erro no formato RFC 9457 */
         ProblemDetail: {
@@ -6488,6 +6601,121 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["MeResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_4: {
+        parameters: {
+            query?: {
+                /** @description Página, a partir de 0 */
+                page?: number;
+                /** @description Entradas por página, de 1 a 100 */
+                size?: number;
+                /** @description A partir deste instante (inclusive), ISO 8601 */
+                from?: string;
+                /** @description Antes deste instante (exclusive), ISO 8601 */
+                to?: string;
+                /** @description Só as ações deste usuário */
+                userId?: string;
+                /** @description Ação do item principal */
+                action?: "CREATE" | "UPDATE" | "DELETE";
+                /** @description Tipo do item principal */
+                kind?: "OLT" | "OLT_PORT" | "BOX" | "TRAY" | "SPLICE" | "SPLITTER" | "SPLITTER_PORT" | "SERVICE_PORT" | "CONNECTION" | "CABLE" | "CABLE_ATTACHMENT" | "TUBE" | "FIBER" | "FIBER_END" | "CUSTOMER" | "MEMBERSHIP";
+                /** @description Parte do nome de qualquer item da entrada, sem diferença de acento nem de maiúsculas */
+                q?: string;
+                /** @description Entradas que mexeram neste item ou em algo dentro dele (cabo: tubos, fibras e pontas) */
+                itemId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuditPageResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    get_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AuditDetailResponse"];
                 };
             };
             /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */

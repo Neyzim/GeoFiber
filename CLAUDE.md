@@ -50,8 +50,6 @@ Documentação de rede FTTH sobre um mapa. Dois públicos: o **técnico** que do
 
 ## Situação (2026-12-06)
 
-- Última entrega: **clientes afetados por uma porta PON** (RI-54), não commitada. Lista do que falta conferir no navegador e
-  das entregas anteriores em `docs/HISTORICO.md`.
-- Próximos: desenho dos cabos afetados no impacto (backend pronto);
-  orçamento óptico, etapa 1; ajustes que vierem do teste com técnico.
-- Testes: 136 arquivos / 875 passando; build ok.
+- Últimas entregas: **clientes afetados por uma porta PON** (RI-54), **cabos afetados no impacto** (RI-55), **histórico de alterações** (RI-56) e **exclusão do cabo em cascata** (RI-57), todas não commitadas (o backend do histórico também, em `geofiber-backend`). Lista do que falta conferir no navegador e das entregas anteriores em `docs/HISTORICO.md`.
+- Próximos: orçamento óptico, etapa 1; ajustes que vierem do teste com técnico.
+- Testes: 143 arquivos / 977 passando; build ok.

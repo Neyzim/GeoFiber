@@ -4,6 +4,7 @@ import { SHEET_OPEN } from '../../core/network/sheet-drag';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   effect,
@@ -12,6 +13,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ComponentType } from '@angular/cdk/portal';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -25,8 +27,25 @@ import { tracePaths, traceMarkers } from '../../core/network/trace-map';
 import { ImpactSheetComponent } from '../impact/impact-sheet';
 import { ImpactStore } from '../impact/impact-store';
 import { ImpactKind } from '../../core/api/impact-types';
-import { ImpactMarker, impactFocusPoints, impactMarkers, impactTargetPath } from '../../core/network/impact-view';
-import { Observable, map } from 'rxjs';
+import {
+  ImpactMarker,
+  impactFocusPoints,
+  impactMarkers,
+  impactOverlayPaths,
+} from '../../core/network/impact-view';
+import { AuditApi } from '../../core/api/resources/audit-api';
+import { parseApiError } from '../../core/api/api-error';
+import { AuditDetail } from '../../core/api/audit-types';
+import {
+  HistoryMarker,
+  historyBannerText,
+  historyFocusPoints,
+  historyShapes,
+  historyOpenOutcome,
+} from '../../core/network/audit-view';
+import { HistoryBannerComponent } from './history-banner';
+import { Observable, catchError, finalize, map, of } from 'rxjs';
+import { cableDeleteMessage } from './sheet-support';
 import { BoxType, CableRole, InfrastructureStatus } from '../../core/api/api-types';
 import { BASE_LAYERS, DEFAULT_MAP_VIEW } from '../../core/constants/map.constants';
 import {
@@ -95,6 +114,7 @@ import { GlobalSearchComponent } from '../../shared/shell/global-search';
 import { SearchHit } from '../../core/network/global-search';
 import { searchPickAction } from './search-pick';
 import { ThemeService } from '../../core/services/theme';
+import { CableApi } from '../../core/api/resources/cable-api';
 import { AuthSession } from '../../core/auth/auth-session';
 import { roleText } from '../../core/auth/roles';
 
@@ -113,6 +133,7 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
   imports: [
     CreateBannerComponent,
     DemoBannerComponent,
+    HistoryBannerComponent,
     BoxSheetComponent,
     CableSheetComponent,
     CustomerSheetComponent,
@@ -203,15 +224,29 @@ export class NetworkMapPage implements OnInit {
   protected readonly trace = inject(TraceStore);
   protected readonly impact = inject(ImpactStore);
   private readonly route = inject(ActivatedRoute);
-  /** Traçados do rastreio aberto somados aos do mapa. */
+  /** Traçados do rastreio ou do impacto abertos somados aos do mapa (cabos afetados por baixo do alvo). */
   protected readonly mapPaths = computed<readonly GeoPath[]>(() => {
     const response = this.trace.response();
     const impactResponse = this.impact.response();
     const extra: GeoPath[] = response ? [...tracePaths(response)] : [];
-    const target = impactResponse ? impactTargetPath(impactResponse) : null;
-    if (target) extra.push(target);
+    if (impactResponse) extra.push(...impactOverlayPaths(impactResponse));
+    const historyDetail = this.history();
+    if (historyDetail) extra.push(...historyShapes(historyDetail).paths);
     return extra.length > 0 ? [...this.paths(), ...extra] : this.paths();
   });
+  /** Item do histórico que o mapa mostra (onde ficava), ou `null`. */
+  protected readonly history = signal<AuditDetail | null>(null);
+  protected readonly historyMarkerList = computed<readonly HistoryMarker[]>(() => {
+    const detail = this.history();
+    return detail ? historyShapes(detail).markers : [];
+  });
+  protected readonly historyText = computed(() => {
+    const detail = this.history();
+    return detail ? historyBannerText(detail) : '';
+  });
+  private readonly auditApi = inject(AuditApi);
+  private readonly cableApi = inject(CableApi);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly traceBreaks = computed(() => {
     const response = this.trace.response();
     return response ? traceMarkers(response).markers : [];
@@ -342,7 +377,9 @@ export class NetworkMapPage implements OnInit {
   protected readonly pickerVisible = signal(true);
   protected readonly showLayerPanel = signal(false);
   /** Legenda aberta. No celular começa fechada (não cobre o mapa); no computador segue a preferência (RI-49). */
-  protected readonly legendOpen = signal(initialLegendOpen(this.preferences.showLegend(), isMobileViewport()));
+  protected readonly legendOpen = signal(
+    initialLegendOpen(this.preferences.showLegend(), isMobileViewport()),
+  );
   protected readonly pointer = signal<GeoPoint | null>(null);
   protected readonly view = signal<MapViewState | null>(null);
 
@@ -534,11 +571,65 @@ export class NetworkMapPage implements OnInit {
       });
     });
 
+    // Histórico aberto: enquadra onde o item ficava.
+    effect(() => {
+      const detail = this.history();
+      if (!detail || !this.viewport.ready) return;
+      untracked(() => {
+        const points = historyFocusPoints(detail);
+        if (points.length > 0) this.viewport.focusAll(points);
+      });
+    });
+
+    // Endereço direto com ?historico=ID (vem da tela de histórico).
+    const historyId = this.route.snapshot.queryParamMap.get('historico');
+    if (historyId) {
+      if (this.session.isAdmin()) this.openHistory(historyId);
+      else this.clearHistoryParam();
+    }
+
     // Endereço direto com ?trace=KIND:ID (ex.: volta da tela de fusões).
     const fromUrl = parseTraceQuery(this.route.snapshot.queryParamMap.get('trace'));
     if (fromUrl) {
       this.trace.open(fromUrl.kind, fromUrl.id);
     }
+  }
+
+  /** Busca a entrada do histórico e mostra no mapa onde o item ficava. */
+  private openHistory(id: string): void {
+    this.auditApi
+      .get(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (detail) => {
+          if (historyOpenOutcome(detail) === 'no-position') {
+            this.notifications.warning('Esta alteração não tem posição no mapa.');
+            this.clearHistoryParam();
+            return;
+          }
+          this.closeInspectors();
+          this.history.set(detail);
+        },
+        error: (error: unknown) => {
+          if (parseApiError(error).status === 404) this.notifications.warning('Esta alteração não foi encontrada.');
+          else this.notifications.apiError(error);
+          this.clearHistoryParam();
+        },
+      });
+  }
+
+  /** Fecha a faixa do histórico e tira o parâmetro do endereço. */
+  protected closeHistory(): void {
+    this.history.set(null);
+    this.clearHistoryParam();
+  }
+
+  private clearHistoryParam(): void {
+    void this.router.navigate([], {
+      queryParams: { historico: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   /** Abre o impacto de manutenção de um cabo, caixa, OLT ou porta PON. Substitui as outras fichas. */
@@ -1074,11 +1165,38 @@ export class NetworkMapPage implements OnInit {
     }
   }
 
+  /** Evita abrir duas confirmações enquanto os tubos do cabo são buscados. */
+  private loadingCableDelete = false;
+
   private removeCable(id: string): void {
     const cable = this.repository.findCable(id);
-    if (this.state.canEdit() && cable?.id) {
-      this.confirmDelete('cabo', cable.name ?? '', this.repository.deleteCable(cable.id));
+    if (this.state.canEdit() && cable?.id && !this.loadingCableDelete) {
+      const cableId = cable.id;
+      const name = cable.name ?? '';
+      this.loadingCableDelete = true;
+      this.cableApi
+        .listTubes(cableId)
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          finalize(() => (this.loadingCableDelete = false)),
+          map((tubes) =>
+            cableDeleteMessage(
+              name,
+              tubes.length,
+              tubes.reduce((sum, tube) => sum + (tube.capacity ?? 0), 0),
+            ),
+          ),
+          catchError(() => of(cableDeleteMessage(name, 0, 0))),
+        )
+        .subscribe((message) =>
+          this.confirmDelete('cabo', name, this.repository.deleteCable(cableId), message),
+        );
     }
+  }
+
+  /** Abre a tela de histórico já filtrada pelo item (só administradores veem o botão). */
+  protected openItemHistory(id: string): void {
+    void this.router.navigate(['/historico'], { queryParams: { item: id } });
   }
 
   /** Caixa e OLT; o cliente é excluído pela própria ficha. */
@@ -1203,10 +1321,15 @@ export class NetworkMapPage implements OnInit {
       });
   }
 
-  private confirmDelete(label: string, name: string, request: Observable<void>): void {
+  private confirmDelete(
+    label: string,
+    name: string,
+    request: Observable<void>,
+    message?: string,
+  ): void {
     this.confirm({
       title: `Excluir ${label}`,
-      message: `Tem certeza que deseja excluir "${name}"? A ação não pode ser desfeita.`,
+      message: message ?? `Tem certeza que deseja excluir "${name}"? A ação não pode ser desfeita.`,
       confirmLabel: 'Excluir',
       danger: true,
     }).subscribe((confirmed) => {

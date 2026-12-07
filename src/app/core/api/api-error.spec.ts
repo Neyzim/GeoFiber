@@ -174,4 +174,13 @@ describe('parseApiError', () => {
       );
     });
   });
+
+  it('explains why a cable cannot be deleted', () => {
+    expect(parseApiError(httpError(409, { detail: 'Cable has connected fibers' })).message).toBe(
+      'O cabo tem fibras ligadas. Desfaça as fusões e ligações antes de excluir.',
+    );
+    expect(parseApiError(httpError(409, { detail: 'Cable has reserved fibers' })).message).toBe(
+      'O cabo tem fibras reservadas. Libere-as antes de excluir.',
+    );
+  });
 });

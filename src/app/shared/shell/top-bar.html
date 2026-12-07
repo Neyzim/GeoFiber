@@ -84,6 +84,10 @@
       <mat-icon>manage_accounts</mat-icon>
       <span class="top-bar__item"><strong>Usuários</strong><small>Contas, senhas e acesso da equipe</small></span>
     </a>
+    <a mat-menu-item routerLink="/historico" data-link="historico">
+      <mat-icon>history</mat-icon>
+      <span class="top-bar__item"><strong>Histórico</strong><small>Quem mudou o quê na rede</small></span>
+    </a>
   }
   @if (isPlatformAdmin()) {
     <a mat-menu-item routerLink="/plataforma" data-link="plataforma">

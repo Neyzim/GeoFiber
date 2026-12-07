@@ -92,7 +92,11 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
   ),
 
   // Exclusões bloqueadas por dependências
-  fixed(/^Cable still has tubes$/, 'O cabo ainda tem tubos. Exclua os tubos primeiro.'),
+  fixed(
+    /^Cable has connected fibers$/,
+    'O cabo tem fibras ligadas. Desfaça as fusões e ligações antes de excluir.',
+  ),
+  fixed(/^Cable has reserved fibers$/, 'O cabo tem fibras reservadas. Libere-as antes de excluir.'),
   fixed(/^Tube still has fibers$/, 'O tubo ainda tem fibras. Exclua as fibras primeiro.'),
   fixed(/^Tray still has splices$/, 'A bandeja ainda tem fusões.'),
   fixed(/^Splitter still has connections$/, 'O splitter ainda tem ligações (fibra ou cliente).'),

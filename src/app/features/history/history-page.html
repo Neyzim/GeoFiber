@@ -1,0 +1,125 @@
+<div class="history">
+  <app-page-header title="Histórico" description="Quem mudou o quê na rede, do mais recente para o mais antigo." />
+
+  @if (itemMode()) {
+    <div class="history__banner" role="status">
+      <span>Mostrando o histórico de um item</span>
+      <button mat-stroked-button type="button" data-action="ver-tudo" (click)="showAll()">Ver tudo</button>
+    </div>
+  }
+
+  <form class="history__filters" (submit)="$event.preventDefault()" aria-label="Filtros do histórico">
+    <label class="history__field">
+      <span>Tipo</span>
+      <select data-filter="tipo" (change)="setKind($any($event.target).value)">
+        <option value="">Todos</option>
+        @for (kind of kinds; track kind.value) {
+          <option [value]="kind.value">{{ kind.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="history__field">
+      <span>O que foi feito</span>
+      <select data-filter="acao" (change)="setAction($any($event.target).value)">
+        <option value="">Todas</option>
+        @for (action of actions; track action.value) {
+          <option [value]="action.value">{{ action.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="history__field">
+      <span>Pessoa</span>
+      <select data-filter="pessoa" (change)="setPerson($any($event.target).value)">
+        <option value="">Todas</option>
+        @for (member of team(); track member.id) {
+          <option [value]="member.id">{{ member.name || member.email }}</option>
+        }
+      </select>
+    </label>
+    <label class="history__field">
+      <span>De</span>
+      <input type="date" data-filter="de" (input)="setFrom($any($event.target).value)" />
+    </label>
+    <label class="history__field">
+      <span>Até</span>
+      <input type="date" data-filter="ate" (input)="setTo($any($event.target).value)" />
+    </label>
+    <label class="history__field history__field--search">
+      <span>Buscar pelo nome</span>
+      <input type="search" data-filter="busca" placeholder="Nome do item" (input)="search($any($event.target).value)" />
+    </label>
+  </form>
+
+  <div class="history__columns">
+    <div class="history__list-column">
+      @if (store.error(); as message) {
+        @if (store.entries().length > 0) {
+          <div class="history__state history__state--error" role="alert" data-banner="erro">
+            <p>{{ message }}</p>
+            @if (store.hasMore()) {
+              <button mat-stroked-button type="button" data-action="tentar-novamente" (click)="store.more()">
+                Tentar novamente
+              </button>
+            }
+          </div>
+        }
+      }
+      @if (store.error() && store.entries().length === 0) {
+        <div class="history__state history__state--error" role="alert">
+          <p>{{ store.error() }}</p>
+          <button mat-stroked-button type="button" data-action="tentar-novamente" (click)="store.load()">
+            Tentar novamente
+          </button>
+        </div>
+      } @else if (store.loading() && store.entries().length === 0) {
+        <p class="history__state" role="status">Carregando o histórico...</p>
+      } @else if (store.entries().length === 0) {
+        <p class="history__state">Nenhuma alteração encontrada.</p>
+      } @else {
+        @for (group of groups(); track $index) {
+          <section class="history__day" [attr.data-day]="group.label">
+            <h2 class="history__day-title">{{ group.label }}</h2>
+            <ul class="history__list">
+              @for (entry of group.entries; track entry.id) {
+                <li>
+                  <button type="button" class="history__row" [attr.data-entry]="entry.id"
+                    [class.history__row--selected]="store.selectedId() === entry.id"
+                    (click)="store.select(entry.id ?? null)">
+                    <span class="history__time">{{ time(entry) }}</span>
+                    <span class="history__who">{{ who(entry) }}</span>
+                    <span class="history__sentence">{{ sentence(entry) }}</span>
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+        @if (store.hasMore() && !store.error()) {
+          <button mat-stroked-button type="button" class="history__more" data-action="carregar-mais"
+            [disabled]="store.loading()" (click)="store.more()">
+            Carregar mais
+          </button>
+        }
+      }
+    </div>
+    @if (store.selectedId()) {
+      <div class="history__drawer">
+        @if (store.detail(); as detail) {
+          <app-history-detail [detail]="detail" (closed)="store.select(null)" (showOnMap)="showOnMap($event)" />
+        } @else {
+          <aside class="history__drawer-state" aria-label="Detalhe da alteração">
+            <button mat-icon-button type="button" data-action="fechar" aria-label="Fechar o detalhe"
+              (click)="store.select(null)">
+              <mat-icon>close</mat-icon>
+            </button>
+            @if (store.detailError(); as message) {
+              <p role="alert" data-detail="erro">{{ message }}</p>
+            } @else {
+              <p role="status">Carregando...</p>
+            }
+          </aside>
+        }
+      </div>
+    }
+  </div>
+</div>

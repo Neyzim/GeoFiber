@@ -100,7 +100,8 @@ $below-bar: calc(var(--gf-topbar-height) + 12px);
 
 // Faixa "Criar …" no topo, centralizada no mapa (no lugar da janela de escolha do tipo).
 .project__create,
-.project__demo {
+.project__demo,
+.project__history {
   position: absolute;
   top: $below-bar;
   left: 50%;

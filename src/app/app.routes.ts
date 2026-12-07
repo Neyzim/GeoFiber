@@ -57,6 +57,12 @@ export const routes: Routes = [
         title: 'Geo Fiber — Usuários',
       },
       {
+        path: 'historico',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/history/history-page').then((module) => module.HistoryPage),
+        title: 'Geo Fiber — Histórico',
+      },
+      {
         path: 'plataforma',
         canActivate: [authGuard, platformGuard],
         loadComponent: () => import('./features/platform/platform-page').then((module) => module.PlatformPage),

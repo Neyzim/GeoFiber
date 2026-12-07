@@ -79,11 +79,14 @@ export class CableSheetComponent {
   /** Nome de cada OLT/caixa pelo id (para descrever as ligações das fibras). */
   readonly elementNames = input<ReadonlyMap<string, string>>(new Map());
   readonly canEdit = input(false);
+  /** Só administradores veem o histórico de alterações. */
+  readonly canSeeHistory = input(false);
 
   readonly closed = output<void>();
   /** "Mais ações" → "Excluir": a página confirma e exclui. */
   readonly remove = output<void>();
   readonly editData = output<void>();
+  readonly history = output<void>();
   readonly focusItem = output<RouteItem>();
   /** "Rastrear" numa fibra: envia o id da fibra. */
   readonly traceFiber = output<string>();

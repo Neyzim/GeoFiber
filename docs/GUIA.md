@@ -107,6 +107,25 @@ com "(você)".
 - **"Seu acesso é só para consultar a rede.":** a pessoa é Visualizador. Se ela precisa alterar a rede,
   mude o papel dela para Técnico.
 
+## Histórico (administrador)
+
+Mostra quem mudou o quê e quando na rede do provedor. Só o **Administrador** vê; é só consulta (não dá para
+desfazer por aqui).
+
+- **Abrir:** menu **Mais** da barra de cima, **Histórico**. Ou, na ficha de um cabo, caixa ou OLT, menu ⋮
+  **Ver histórico**; na ficha do cliente, o botão de histórico. Assim a lista já mostra só aquele item;
+  toque em **Ver tudo** para voltar à lista completa.
+- **Ler a lista:** os dias vêm em ordem, do mais novo ao mais antigo. Cada linha diz a hora, quem fez (e o papel
+  que a pessoa tem hoje) e o que fez, como "criou a caixa CTO-01". "Sistema" quer dizer que nenhuma pessoa fez
+  (rotina automática). Toque em **Carregar mais** para ver as mais antigas.
+- **Filtrar:** por tipo de item, ação (criou, alterou, excluiu), pessoa, período e pelo nome do item.
+- **Ver o detalhe:** toque numa linha. Numa alteração você vê cada campo com o valor de antes e o de depois; numa
+  criação ou exclusão, os campos do item. Excluir um cabo mostra também os tubos e as fibras que saíram junto
+  (se forem muitos, fica recolhido: toque em "Mostrar … itens de dentro"). **Esc** ou o X fecha.
+- **Ver no mapa:** no detalhe, toque em **Ver no mapa** (só aparece quando o item tinha posição) para ver onde o item ficava, mesmo depois de excluído. Ele
+  aparece em cinza tracejado, sem clique, com a faixa "Onde ficava …" (exclusão) ou "Onde ficava … antes da alteração" (o item foi movido: o tracejado é onde ele estava; o lugar novo é o do próprio item no mapa) ou "Posição de …" (criação e outras alterações); feche pelo X da faixa. Itens sem
+  posição (como uma pessoa da equipe) não têm o botão.
+
 ## Como usar o mapa
 
 Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a página não perde nada.
@@ -139,6 +158,9 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 - **Excluir:** na ficha da caixa, da OLT ou do cabo, toque em **⋮ (Mais ações) → Excluir** (ou use a
   lixeira do item na legenda). O sistema sempre pede confirmação. O servidor pode recusar (ex.:
   caixa que ainda tem cabos) e a mensagem explica o motivo.
+  **Cabo:** ao excluir, saem junto os tubos e as fibras livres; a confirmação diz quantos. Se alguma fibra
+  estiver **ligada** (fusão, conector, porta) ou **reservada**, o sistema não exclui e avisa: desfaça as
+  ligações ou libere a reserva e tente de novo.
 - **Ferramentas e controles:** à esquerda ficam só as ferramentas de edição (selecionar, novo
   elemento, traçar cabo, mover, editar traçado). No canto inferior esquerdo fica a barra de controles:
   **Camadas** (ruas ou satélite), **Legenda**, **Minha localização**, **Enquadrar** (mostra tudo) e
@@ -352,10 +374,11 @@ OLT. Para uma **porta PON** só, abra a aba **Portas PON** da OLT e toque no íc
 
 - o nome do item analisado, abaixo do título;
 - o resumo: "Se este cabo sair, 12 clientes ficam sem sinal, em 3 caixas.";
-- as contagens: clientes, caixas e OLTs que dependem do item;
+- as contagens: clientes, caixas, OLTs e cabos que dependem do item (sem contar o próprio item analisado);
 - a lista de clientes agrupada por caixa. Toque numa caixa para ver onde ela fica no mapa.
 
-No mapa, o cabo aparece em roxo e as caixas, clientes e OLTs afetados aparecem como marcadores. Se
+No mapa, o cabo analisado aparece em roxo grosso e os cabos que levam o sinal até os clientes afetados, em
+roxo mais fino; as caixas, clientes e OLTs afetados aparecem como marcadores. Se
 a lista for longa (mais de 2000 clientes), a ficha avisa, e o total continua o real.
 
 Só o caminho gravado conta: se existir outra ligação que não esteja cadastrada, ela não aparece aqui.
