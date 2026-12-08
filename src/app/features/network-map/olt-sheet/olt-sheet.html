@@ -90,6 +90,12 @@
           <section class="sheet__section">
             <div class="sheet__section-head"><h3>Portas PON <app-term-hint key="porta-pon" /></h3></div>
             <p class="sheet__hint">Cada porta PON manda o sinal para uma fibra, que segue até as caixas.</p>
+            @if (store.ports().length > 0) {
+              <button mat-stroked-button type="button" data-action="ligacoes" (click)="openLinks.emit()">
+                <mat-icon>cable</mat-icon>
+                {{ canEdit() ? 'Ligar fibras às portas' : 'Ver ligações' }}
+              </button>
+            }
 
             @for (group of store.slots(); track group.slot) {
               <div class="box__group">
@@ -123,9 +129,6 @@
                         <mat-icon>more_vert</mat-icon>
                       </button>
                       <mat-menu #portMenu="matMenu">
-                        <button mat-menu-item type="button" (click)="linkFiber(port)">
-                          {{ port.fiberId ? 'Trocar fibra…' : 'Ligar fibra…' }}
-                        </button>
                         @if (port.fiberId) {
                           <button mat-menu-item type="button" (click)="unlinkFiber(port)">Desligar fibra</button>
                         } @else {

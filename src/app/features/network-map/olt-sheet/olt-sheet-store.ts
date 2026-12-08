@@ -11,7 +11,8 @@ import { OltApi } from '../../../core/api/resources/olt-api';
 import { FiberIndex, indexFibers } from '../../../core/network/box-interior';
 import { describeOltSummary, groupPortsBySlot, planPorts } from '../../../core/network/olt-ports';
 import { NotificationService } from '../../../core/services/notification';
-import { FiberChoice } from '../box-sheet/box-sheet-store';
+import { parseApiError } from '../../../core/api/api-error';
+import { Done, FiberChoice } from '../box-sheet/box-sheet-store';
 import { loadCableFibers } from '../sheet-support';
 
 export type OltSheetState = 'idle' | 'loading' | 'ready' | 'error';
@@ -129,6 +130,36 @@ export class OltSheetStore {
       if (choice.fiberEnd) body.fiberEnd = choice.fiberEnd;
     }
     this.update(port, body, choice ? 'Fibra ligada à porta PON.' : 'Fibra desligada da porta PON.');
+  }
+
+  /**
+   * Liga (ou desliga, com `null`) sem aviso próprio: quem chama (o quadro de ligações) mostra o
+   * resultado com "Desfazer". `done` recebe o texto do erro, ou `null` quando gravou.
+   */
+  setPortFiber(port: OltPortResponse, choice: FiberChoice | null, done: Done): void {
+    const id = this._oltId();
+    if (!id || !port.id) return;
+    if (this._saving()) {
+      done('Aguarde a gravação anterior.');
+      return;
+    }
+    const body = this.positionOf(port);
+    if (choice) {
+      body.fiberId = choice.fiberId;
+      if (choice.fiberEnd) body.fiberEnd = choice.fiberEnd;
+    }
+    this._saving.set(true);
+    this.oltApi.updatePort(id, port.id, body).subscribe({
+      next: () => {
+        this._saving.set(false);
+        done(null);
+        this.reload();
+      },
+      error: (error: unknown) => {
+        this._saving.set(false);
+        done(parseApiError(error).message);
+      },
+    });
   }
 
   /** Situação manual (livre, reservada, com defeito) de uma porta sem fibra. */
