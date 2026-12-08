@@ -68,10 +68,11 @@
         </mat-form-field>
       }
 
-      @if (selectedKind() === 'ceo') {
+      @if (selectedKind() === 'ceo' || selectedKind() === 'cto') {
         <mat-form-field appearance="outline">
-          <mat-label>Bandejas de emenda</mat-label>
+          <mat-label>Quantas bandejas cabem (opcional)</mat-label>
           <input matInput type="number" formControlName="trayCapacity" min="1" max="64" step="1" />
+          <mat-hint>As bandejas são criadas sozinhas ao emendar; deixe em branco se não souber.</mat-hint>
         </mat-form-field>
       }
 

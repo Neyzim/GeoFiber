@@ -41,6 +41,18 @@ export function trayForNewSplice(
   return { kind: 'create', trayNumber, capacity: NEW_TRAY_CAPACITY };
 }
 
+/** "+ Bandeja": sempre a próxima (mesmo com posição livre nas outras), se a caixa ainda comporta. */
+export function newTray(trays: readonly TrayResponse[], boxTrayCapacity: number | null | undefined): TrayChoice {
+  const trayNumber = nextNumber(trays.map((tray) => tray.trayNumber ?? 0));
+  if (boxTrayCapacity != null && trayNumber > boxTrayCapacity) return { kind: 'full' };
+  return { kind: 'create', trayNumber, capacity: NEW_TRAY_CAPACITY };
+}
+
+/** Tamanhos oferecidos para a bandeja: 12 e 24 posições, mais o atual quando for outro. */
+export function traySizes(current: number): number[] {
+  return [...new Set([12, 24, current])].sort((a, b) => a - b);
+}
+
 const ROLE_RANK: Record<string, number> = { END: 0, PASS_THROUGH: 1, none: 1, START: 2 };
 
 /** O cabo que chega (ou passa) é a entrada e o que sai é a saída; empate: a primeira tocada entra. */

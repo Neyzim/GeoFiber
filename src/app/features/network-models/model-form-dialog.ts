@@ -50,14 +50,17 @@ export class ModelFormDialogComponent {
   private readonly dialogRef = inject(MatDialogRef<ModelFormDialogComponent, NetworkModelDraft>);
   private readonly formBuilder = inject(FormBuilder);
 
-  protected readonly form = this.formBuilder.nonNullable.group({
+  readonly form = this.formBuilder.nonNullable.group({
     kind: [(this.data.model?.kind ?? this.data.kind ?? 'cto') as NetworkModelKind, [Validators.required]],
     name: [this.data.model?.name ?? '', [Validators.required, Validators.maxLength(60)]],
     description: [this.data.model?.description ?? '', [Validators.maxLength(200)]],
     manufacturer: [this.data.model?.manufacturer ?? '', [Validators.maxLength(60)]],
     model: [this.data.model?.model ?? '', [Validators.maxLength(60)]],
     powerCapacity: [this.data.model?.powerCapacity ?? 8, [Validators.min(1), Validators.max(256)]],
-    trayCapacity: [this.data.model?.trayCapacity ?? 2, [Validators.min(1), Validators.max(64)]],
+    trayCapacity: [
+      this.data.model?.trayCapacity ?? ((this.data.model?.kind ?? this.data.kind) === 'ceo' ? 2 : (null as number | null)),
+      [Validators.min(1), Validators.max(64)],
+    ],
     role: [(this.data.model?.role ?? 'DISTRIBUTION') as CableRole],
     fiberCapacity: [this.data.model?.fiberCapacity ?? 12, [Validators.min(1)]],
   });
@@ -96,7 +99,7 @@ export class ModelFormDialogComponent {
     if (current.manufacturer.trim()) draft.manufacturer = current.manufacturer.trim();
     if (current.model.trim()) draft.model = current.model.trim();
     if (current.kind === 'cto') draft.powerCapacity = current.powerCapacity;
-    if (current.kind === 'ceo') draft.trayCapacity = current.trayCapacity;
+    if ((current.kind === 'ceo' || current.kind === 'cto') && current.trayCapacity) draft.trayCapacity = current.trayCapacity;
     if (current.kind === 'cabo') {
       draft.role = current.role;
       draft.fiberCapacity = current.fiberCapacity;

@@ -21,7 +21,7 @@ export interface NetworkModel {
   model?: string;
   /** Portas de atendimento — apenas CTO. */
   powerCapacity?: number;
-  /** Bandejas de emenda — apenas CEO. */
+  /** Quantas bandejas cabem (limite) — CEO e CTO, opcional. */
   trayCapacity?: number;
   /** Função do cabo — apenas cabo. */
   role?: CableRole;
@@ -87,7 +87,8 @@ export function networkModelSummary(model: NetworkModel): string {
     return model.fiberCapacity ? `${role} · ${model.fiberCapacity} fibras` : role;
   }
   if (model.kind === 'cto') {
-    return model.powerCapacity ? `${model.powerCapacity} portas de atendimento` : 'CTO';
+    const ports = model.powerCapacity ? `${model.powerCapacity} portas de atendimento` : 'CTO';
+    return model.trayCapacity ? `${ports} · ${model.trayCapacity} bandejas` : ports;
   }
   return model.trayCapacity ? `${model.trayCapacity} bandejas` : 'CEO';
 }

@@ -7,13 +7,14 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, map, startWith, tap } from 'rxjs';
 import {
   CableRequest,
   CableResponse,
   CableRole,
   CoordinateDto,
   InfrastructureStatus,
+  LooseTubeRequest,
 } from '../../core/api/api-types';
 import { toCoordinates } from '../../core/api/coordinates';
 import { GeoPoint } from '../../core/models/geo.model';
@@ -22,11 +23,12 @@ import {
   NetworkModel,
   networkModelSummary,
 } from '../../core/models/network-model.model';
+import { ElementRef, NetworkMapRepository } from '../../core/network/network-map-repository';
 import {
-  CableEndpoints,
-  ElementRef,
-  NetworkMapRepository,
-} from '../../core/network/network-map-repository';
+  FIBERS_PER_TUBE_OPTIONS,
+  planStructure,
+  structurePreview,
+} from '../../core/network/optical-catalog';
 import { CABLE_ROLES, INFRA_STATUSES, roleDefinition } from '../../core/network/network-catalog';
 import { NetworkModelStoreService } from '../../core/services/network-model-store';
 import { NotificationService } from '../../core/services/notification';
@@ -42,14 +44,28 @@ export type CableFormData =
       mode: 'create';
       points: readonly GeoPoint[];
       role: CableRole;
-      start?: CableEndSuggestion;
-      end?: CableEndSuggestion;
+      /** Caixas e OLTs clicadas no traçado, em ordem e sem repetir (ver `draftStops`). */
+      stops: readonly CableEndSuggestion[];
     }
   | { mode: 'edit'; cable: CableResponse };
 
+/** Encaixes do traçado viram paradas: em ordem, cada caixa/OLT uma vez só (RN-09 do backend). */
+export function draftStops(
+  snaps: readonly (CableEndSuggestion | null)[],
+): CableEndSuggestion[] {
+  const stops: CableEndSuggestion[] = [];
+  for (const snap of snaps) {
+    if (snap && !stops.some((s) => s.ref.kind === snap.ref.kind && s.ref.id === snap.ref.id)) {
+      stops.push(snap);
+    }
+  }
+  return stops;
+}
+
 /**
- * Cadastro/edição de um cabo. Na criação, sugere início e fim a partir dos elementos
- * em que o traçado começou e terminou; na edição, início/fim não são tocados.
+ * Cadastro/edição de um cabo. Na criação, as caixas clicadas no traçado viram a lista do cabo
+ * (início, passagens e fim, cada uma desmarcável) e os tubos e fibras já são montados (RI-58 e);
+ * na edição, lista e tubos não são tocados.
  */
 @Component({
   selector: 'app-cable-form-dialog',
@@ -76,17 +92,20 @@ export class CableFormDialogComponent {
   protected readonly roles = CABLE_ROLES;
   protected readonly statuses = INFRA_STATUSES;
   protected readonly fiberOptions = FIBER_OPTIONS;
+  protected readonly perTubeOptions = FIBERS_PER_TUBE_OPTIONS;
   protected readonly shortcuts = this.models.byKind('cabo');
   protected readonly isEdit = this.data.mode === 'edit';
-  protected readonly start = this.data.mode === 'create' ? this.data.start : undefined;
-  protected readonly end = this.data.mode === 'create' ? this.data.end : undefined;
+  protected readonly stops: readonly CableEndSuggestion[] =
+    this.data.mode === 'create' ? this.data.stops : [];
   protected readonly saving = signal(false);
   protected readonly extraErrors = signal<readonly string[]>([]);
 
   private readonly initial: CableResponse | null =
     this.data.mode === 'edit' ? this.data.cable : null;
 
-  readonly form = inject(FormBuilder).nonNullable.group({
+  private readonly fb = inject(FormBuilder).nonNullable;
+
+  readonly form = this.fb.group({
     name: [this.initial?.name ?? '', [Validators.required, Validators.maxLength(120)]],
     role: [
       (this.data.mode === 'create' ? this.data.role : (this.initial?.role ?? 'DISTRIBUTION')) as CableRole,
@@ -98,8 +117,40 @@ export class CableFormDialogComponent {
     model: [this.initial?.model ?? ''],
     fiberCapacity: [this.initial?.fiberCapacity ?? 12, [Validators.required, Validators.min(1)]],
     description: [this.initial?.description ?? ''],
-    useStart: [this.start !== undefined],
-    useEnd: [this.end !== undefined],
+    useStops: this.fb.array(this.stops.map(() => true)),
+    buildStructure: [true],
+    perTube: [12],
+  });
+
+  private readonly value = toSignal(
+    this.form.valueChanges.pipe(
+      startWith(null),
+      map(() => this.form.getRawValue()),
+    ),
+    { requireSync: true },
+  );
+
+  /** Paradas marcadas, na ordem do traçado. */
+  private readonly checkedStops = computed(() => {
+    const flags = this.value().useStops;
+    return this.stops.filter((_, index) => flags[index]);
+  });
+
+  /** "Começa em A → passa por B → termina em C"; vazio com menos de duas marcadas. */
+  readonly route = computed(() => {
+    const stops = this.checkedStops();
+    if (stops.length < 2) {
+      return '';
+    }
+    const middle = stops.slice(1, -1).map((stop) => `passa por ${stop.name}`);
+    return [`Começa em ${stops[0].name}`, ...middle, `termina em ${stops[stops.length - 1].name}`].join(
+      ' → ',
+    );
+  });
+
+  protected readonly structureText = computed(() => {
+    const value = this.value();
+    return structurePreview(value.fiberCapacity, value.perTube);
   });
 
   private readonly role = toSignal(this.form.controls.role.valueChanges, {
@@ -156,7 +207,8 @@ export class CableFormDialogComponent {
     // Enquanto salva, ESC e clique fora não fecham: senão o pedido termina sem a tela saber.
     this.dialogRef.disableClose = true;
     this.extraErrors.set([]);
-    this.save(body, value.useStart, value.useEnd).subscribe({
+    const tubes = value.buildStructure ? planStructure(value.fiberCapacity, value.perTube) : [];
+    this.save(body, tubes).subscribe({
       next: (saved) => {
         this.saving.set(false);
         this.dialogRef.close(saved);
@@ -169,24 +221,37 @@ export class CableFormDialogComponent {
     });
   }
 
-  private save(body: CableRequest, useStart: boolean, useEnd: boolean): Observable<CableResponse> {
+  private save(body: CableRequest, tubes: LooseTubeRequest[]): Observable<CableResponse> {
     if (this.initial?.id !== undefined) {
       return this.repository.updateCable(this.initial.id, body);
     }
-    const endpoints: CableEndpoints = {};
-    if (useStart && this.start) endpoints.start = this.start.ref;
-    if (useEnd && this.end) endpoints.end = this.end.ref;
-    const onlyOne = (endpoints.start === undefined) !== (endpoints.end === undefined);
-
-    return this.repository.createCable(body, endpoints).pipe(
+    const stops: ElementRef[] = this.checkedStops().map((stop) => stop.ref);
+    return this.repository.createCable(body, { stops, tubes }).pipe(
       tap((result) => {
-        if (result.attachmentsSaved === false) {
-          this.notifications.warning('Cabo salvo, mas a lista de início/fim não foi gravada.');
-        } else if (onlyOne) {
-          this.notifications.info('Cabo salvo. Defina início e fim na ficha do cabo (Etapa 2).');
+        const message = leftOutMessage(result.attachmentsSaved === false, result.structureSaved === false);
+        if (message) {
+          this.notifications.warning(message);
+        } else if (stops.length < 2) {
+          this.notifications.info(
+            'Cabo salvo. Para ligá-lo às caixas, marque início e fim na ficha do cabo.',
+          );
         }
       }),
       map((result) => result.cable),
     );
   }
+}
+
+/** Aviso do que não foi gravado depois de o cabo ser criado; vazio quando tudo deu certo. */
+function leftOutMessage(listFailed: boolean, tubesFailed: boolean): string {
+  if (listFailed && tubesFailed) {
+    return 'Cabo salvo, mas a lista de caixas e os tubos e fibras não foram gravados. Ajuste na ficha do cabo.';
+  }
+  if (listFailed) {
+    return 'Cabo salvo, mas a lista de caixas não foi gravada. Ajuste na ficha do cabo.';
+  }
+  if (tubesFailed) {
+    return 'Cabo salvo, mas os tubos e fibras não foram montados. Monte na ficha do cabo.';
+  }
+  return '';
 }

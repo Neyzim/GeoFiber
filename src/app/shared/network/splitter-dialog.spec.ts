@@ -14,11 +14,21 @@ describe('SplitterDialogComponent', { timeout: 20000 }, () => {
     return { fixture, dialogRef, el: fixture.nativeElement as HTMLElement };
   }
 
-  it('fecha com 1:8 por padrão', () => {
+  it('fecha com 1:8 e saídas para clientes por padrão, sem a palavra "conectorizado"', () => {
     const { el, dialogRef } = render();
-    expect(el.textContent).toContain('Conectorizado');
+    expect(el.textContent).toContain('Para onde vão as saídas?');
+    expect(el.textContent?.toLowerCase()).not.toContain('conectorizado');
     el.querySelector<HTMLButtonElement>('[data-action="adicionar"]')!.click();
-    expect(dialogRef.close).toHaveBeenCalledWith({ ratio: 'RATIO_1_8' });
+    expect(dialogRef.close).toHaveBeenCalledWith({ ratio: 'RATIO_1_8', connectorized: true });
+  });
+
+  it('saídas para fusões: o splitter não vira portas', () => {
+    const { el, fixture, dialogRef } = render();
+    const fusions = el.querySelector<HTMLInputElement>('input[value="fusoes"]')!;
+    fusions.click();
+    fixture.detectChanges();
+    el.querySelector<HTMLButtonElement>('[data-action="adicionar"]')!.click();
+    expect(dialogRef.close).toHaveBeenCalledWith({ ratio: 'RATIO_1_8', connectorized: false });
   });
 
   it('a divisão escolhida vai no resultado', () => {
@@ -28,7 +38,7 @@ describe('SplitterDialogComponent', { timeout: 20000 }, () => {
     select.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     el.querySelector<HTMLButtonElement>('[data-action="adicionar"]')!.click();
-    expect(dialogRef.close).toHaveBeenCalledWith({ ratio: 'RATIO_1_16' });
+    expect(dialogRef.close).toHaveBeenCalledWith({ ratio: 'RATIO_1_16', connectorized: true });
   });
 
   it('Cancelar fecha sem resultado', () => {

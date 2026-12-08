@@ -165,12 +165,13 @@ describe('BoxSheetComponent', { timeout: 20000 }, () => {
     expect(content).toContain('1/1 ocupadas');
   });
 
-  it('CTO: "Conectorizado" vem ligado e o novo splitter vai conectorizado; o nome mostra "· conectorizado"', () => {
+  it('CTO: "Saídas para clientes" vem ligado e vai no novo splitter; o nome mostra "· para clientes"', () => {
     const addSplitter = vi.fn();
     const fixture = render('CTO', { addSplitter });
     clickTab(fixture, 'portas');
-    expect(text(fixture)).toContain('Conectorizado (cada saída vira uma porta)');
-    expect(text(fixture)).toContain('Splitter 1:2 (balanceado) · conectorizado');
+    expect(text(fixture)).toContain('Saídas para clientes (cada saída vira uma porta)');
+    expect(text(fixture)).toContain('Splitter 1:2 (balanceado) · para clientes');
+    expect(text(fixture).toLowerCase()).not.toContain('conectorizado');
     const add = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(
       (button) => button.textContent?.includes('Novo splitter'),
     )!;
@@ -178,11 +179,39 @@ describe('BoxSheetComponent', { timeout: 20000 }, () => {
     expect(addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, true);
   });
 
+  it('CTO: troca o tipo do splitter (saídas para clientes → fusões e de volta)', () => {
+    const setSplitterType = vi.fn();
+    const fixture = render('CTO', {
+      setSplitterType,
+      splitters: signal([
+        { id: 'sp1', ratio: 'RATIO_1_2', balanced: true, connectorized: true, ports: [] },
+        { id: 'sp2', ratio: 'RATIO_1_8', balanced: true, connectorized: false, ports: [] },
+      ]),
+    });
+    clickTab(fixture, 'portas');
+    const buttons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('[data-splitter-type]'));
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(['Trocar para fusões', 'Trocar para clientes']);
+    buttons[0].click();
+    buttons[1].click();
+    expect(setSplitterType).toHaveBeenNthCalledWith(1, expect.objectContaining({ id: 'sp1' }), false);
+    expect(setSplitterType).toHaveBeenNthCalledWith(2, expect.objectContaining({ id: 'sp2' }), true);
+  });
+
+  it('sem troca de tipo na CEO nem para quem só vê', () => {
+    const ceo = render('CEO');
+    clickTab(ceo, 'splitters');
+    expect((ceo.nativeElement as HTMLElement).querySelector('[data-splitter-type]')).toBeNull();
+    TestBed.resetTestingModule();
+    const viewer = render('CTO', {}, false);
+    clickTab(viewer, 'portas');
+    expect((viewer.nativeElement as HTMLElement).querySelector('[data-splitter-type]')).toBeNull();
+  });
+
   it('CEO: o novo splitter não é conectorizado', () => {
     const addSplitter = vi.fn();
     const fixture = render('CEO', { addSplitter });
     clickTab(fixture, 'splitters');
-    expect(text(fixture)).not.toContain('Conectorizado');
+    expect(text(fixture)).not.toContain('Saídas para clientes');
     const add = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')).find(
       (button) => button.textContent?.includes('Novo splitter'),
     )!;

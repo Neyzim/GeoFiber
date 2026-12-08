@@ -85,17 +85,32 @@
       </mat-form-field>
     </div>
 
-    @if (start || end) {
-      <div class="network-form__ends">
-        @if (start) {
-          <mat-checkbox formControlName="useStart">Começa em {{ start.name }}</mat-checkbox>
+    @if (!isEdit) {
+      @if (stops.length > 0) {
+        <fieldset class="network-form__ends" data-cable-stops>
+          <legend class="network-form__legend">Caixas do cabo</legend>
+          @for (stop of stops; track stop.ref.id; let i = $index) {
+            <mat-checkbox [formControl]="form.controls.useStops.at(i)">{{ stop.name }}</mat-checkbox>
+          }
+          <p class="network-form__hint">
+            {{ route() || 'Marque ao menos duas para ligar o cabo às caixas.' }}
+          </p>
+        </fieldset>
+      }
+
+      <div class="network-form__ends" data-cable-structure>
+        <mat-checkbox formControlName="buildStructure">Montar tubos e fibras agora</mat-checkbox>
+        @if (form.controls.buildStructure.value) {
+          <mat-form-field appearance="outline">
+            <mat-label>Fibras por tubo</mat-label>
+            <mat-select formControlName="perTube">
+              @for (option of perTubeOptions; track option) {
+                <mat-option [value]="option">{{ option }}</mat-option>
+              }
+            </mat-select>
+            <mat-hint>{{ structureText() }}</mat-hint>
+          </mat-form-field>
         }
-        @if (end) {
-          <mat-checkbox formControlName="useEnd">Termina em {{ end.name }}</mat-checkbox>
-        }
-        <p class="network-form__hint">
-          Início e fim só são gravados quando os dois estão marcados.
-        </p>
       </div>
     }
 
