@@ -1,5 +1,10 @@
 <div class="history">
-  <app-page-header title="Histórico" description="Quem mudou o quê na rede, do mais recente para o mais antigo." />
+  <app-page-header title="Histórico" description="Quem mudou o quê na rede, do mais recente para o mais antigo.">
+    <button mat-stroked-button type="button" data-action="planilha" [disabled]="exporting()" (click)="exportCsv()">
+      <mat-icon>download</mat-icon>
+      {{ exporting() ? 'Preparando planilha...' : 'Baixar planilha' }}
+    </button>
+  </app-page-header>
 
   @if (itemMode()) {
     <div class="history__banner" role="status">

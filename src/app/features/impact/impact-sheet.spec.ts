@@ -5,10 +5,14 @@ import { ImpactResponse, ImpactKind } from '../../core/api/impact-types';
 import { ImpactApi } from '../../core/api/resources/impact-api';
 import { ImpactSheetComponent } from './impact-sheet';
 import { ImpactStore } from './impact-store';
+import { NetworkMapRepository } from '../../core/network/network-map-repository';
+import { CsvDownloadService } from '../../core/reports/csv-download';
+import { impactCsv } from '../../core/reports/report-csv';
 
 describe('ImpactSheetComponent', { timeout: 20000 }, () => {
   let fixture: ComponentFixture<ImpactSheetComponent>;
   let answer: () => Observable<ImpactResponse>;
+  const download = { save: vi.fn() };
 
   function render(source: () => Observable<ImpactResponse>) {
     answer = source;
@@ -17,6 +21,11 @@ describe('ImpactSheetComponent', { timeout: 20000 }, () => {
       providers: [
         ImpactStore,
         { provide: ImpactApi, useValue: { impact: (_kind: ImpactKind, _id: string) => answer() } },
+        {
+          provide: NetworkMapRepository,
+          useValue: { findCustomer: (id: string) => (id === 'k1' ? { contractCode: 'C-1', status: 'ACTIVE' } : undefined) },
+        },
+        { provide: CsvDownloadService, useValue: download },
       ],
     });
     fixture = TestBed.createComponent(ImpactSheetComponent);
@@ -93,4 +102,18 @@ describe('ImpactSheetComponent', { timeout: 20000 }, () => {
     render(() => throwError(() => new HttpErrorResponse({ status: 404 })));
     expect(el().querySelector('[role="alert"]')?.textContent).toContain('Não encontramos este item na rede.');
   });
+
+  it('Baixar planilha leva os clientes afetados com contrato e situação do cadastro', () => {
+    download.save.mockClear();
+    render(() => of(sample));
+    el().querySelector<HTMLElement>('[data-action="planilha"]')!.click();
+    const lookup = (id: string) => (id === 'k1' ? { contractCode: 'C-1', status: 'ACTIVE' as const } : undefined);
+    expect(download.save).toHaveBeenCalledWith('clientes-afetados.csv', impactCsv(sample, lookup));
+  });
+
+  it('sem clientes afetados não oferece a planilha', () => {
+    render(() => of({ ...sample, boxes: [], totals: { customers: 0, boxes: 0, olts: 0, cables: 0 } }));
+    expect(el().querySelector('[data-action="planilha"]')).toBeNull();
+  });
 });
+
