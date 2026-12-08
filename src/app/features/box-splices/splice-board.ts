@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 import { OpticalColor } from '../../core/api/api-types';
 import { opticalColor } from '../../core/network/optical-catalog';
-import { BoardRow, ColumnSource, SourceOption } from '../../core/network/splice-columns';
+import { BoardRow, ColumnSource, SourceOption, sourceKey } from '../../core/network/splice-columns';
 import { ROW_PITCH, ROW_TOP, autoScrollStep, curve, hitRow, rowY } from '../../core/network/splice-geometry';
 import { DragTracker } from '../../shared/common/drag-tracker';
 
@@ -230,7 +230,7 @@ export class SpliceBoardComponent {
 
   private optionOf(source: ColumnSource | null): SourceOption | null {
     if (!source) return null;
-    const key = source.kind === 'cable' ? `c:${source.cableId}` : `s:${source.splitterId}`;
+    const key = sourceKey(source);
     return this.options().find((item) => item.key === key) ?? null;
   }
 

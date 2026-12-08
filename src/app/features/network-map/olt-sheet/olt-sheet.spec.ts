@@ -218,3 +218,28 @@ describe('OltSheetComponent', { timeout: 20000 }, () => {
     expect(document.querySelector('[data-action="excluir"]')).toBeTruthy();
   });
 });
+
+describe('OltSheetComponent links board', { timeout: 20000 }, () => {
+  it('Portas PON leva ao quadro de ligações em vez do formulário', () => {
+    const fixture = render();
+    let emitted = 0;
+    fixture.componentInstance.openLinks.subscribe(() => emitted++);
+    clickTab(fixture, 'portas');
+    const root = fixture.nativeElement as HTMLElement;
+    const button = root.querySelector<HTMLElement>('[data-action="ligacoes"]')!;
+    expect(button.textContent).toContain('Ligar fibras às portas');
+    button.click();
+    expect(emitted).toBe(1);
+    root.querySelector<HTMLElement>('[aria-label="Mais ações"]')!.click();
+    fixture.detectChanges();
+    expect(document.body.textContent).not.toContain('Ligar fibra…');
+    expect(document.body.textContent).not.toContain('Trocar fibra…');
+  });
+
+  it('quem só vê também abre o quadro, para consultar', () => {
+    const fixture = render(false);
+    clickTab(fixture, 'portas');
+    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-action="ligacoes"]')!;
+    expect(button.textContent).toContain('Ver ligações');
+  });
+});

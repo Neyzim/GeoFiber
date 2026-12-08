@@ -1,0 +1,87 @@
+<div class="page">
+  <header class="page__header">
+    <button mat-icon-button type="button" data-action="voltar" matTooltip="Voltar ao mapa" aria-label="Voltar ao mapa"
+      (click)="back()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <span class="page__badge" [style.background]="group.color">{{ group.code }}</span>
+    <div class="page__titles">
+      <h1>{{ olt()?.name ?? 'OLT' }}</h1>
+      <p class="page__status">
+        @if (status(); as situation) {
+          <span class="page__dot" [style.background]="situation.color"></span>
+          {{ situation.label }} ·
+        }
+        Ligações das portas PON
+      </p>
+    </div>
+  </header>
+
+  @if (store.state() === 'loading') {
+    <mat-progress-bar class="page__progress" mode="indeterminate" />
+  }
+
+  @if (store.state() === 'error') {
+    <div class="page__error" role="alert">
+      <p>Não foi possível carregar a OLT. Ela pode ter sido excluída ou o servidor está fora do ar.</p>
+      <div class="page__error-actions">
+        <button mat-flat-button type="button" data-action="tentar-de-novo" (click)="retry()">Tentar novamente</button>
+        <button mat-button type="button" data-action="voltar-ao-mapa" (click)="back()">Voltar ao mapa</button>
+      </div>
+    </div>
+  } @else if (store.state() === 'ready') {
+    @if (progress().total > 0) {
+      <div class="page__meter">
+        <span>{{ progress().done }} de {{ progress().total }} portas ligadas</span>
+        <span class="page__bar" aria-hidden="true"><i [style.width.%]="(progress().done / progress().total) * 100"></i></span>
+      </div>
+    }
+
+    <div class="page__main" [class.has-panel]="!!selectedText()">
+      <section class="page__board" aria-label="Ligações da OLT">
+        @if (!hasPorts() || !hasFibers()) {
+          <div class="page__error">
+            @if (!hasPorts()) {
+              <p>Esta OLT ainda não tem portas PON.@if (canEdit()) { Crie as portas na ficha da OLT, aba Portas PON.}</p>
+            }
+            @if (!hasFibers()) {
+              <p>Nenhum cabo com fibras sai desta OLT.@if (canEdit()) { Trace um cabo começando nela e monte os tubos e as fibras.}</p>
+            }
+            <div class="page__error-actions">
+              <button mat-button type="button" data-action="voltar-ao-mapa" (click)="back()">Voltar ao mapa</button>
+            </div>
+          </div>
+        } @else {
+          <app-splice-board
+            [options]="options()"
+            [(left)]="left"
+            [(right)]="right"
+            [leftRows]="leftRows()"
+            [rightRows]="rightRows()"
+            [armedKey]="armed()?.row?.key ?? null"
+            [shakeKey]="shakeKey()"
+            [pendingKeys]="pendingKeys()"
+            [canEdit]="canEdit()"
+            (rowTap)="onRowTap($event)"
+            (dropOn)="onDrop($event)"
+          />
+        }
+      </section>
+
+      @if (selectedText(); as description) {
+        <aside class="page__panel page__link-panel" aria-label="Detalhe">
+          <p><strong>{{ description }}</strong></p>
+          <div class="page__error-actions">
+            @if (canEdit()) {
+              <button mat-stroked-button type="button" data-action="desligar" (click)="unlinkSelected()">Desligar</button>
+            }
+            <button mat-button type="button" data-action="fechar" (click)="closePanel()">Fechar</button>
+          </div>
+        </aside>
+      }
+    </div>
+  }
+
+  <app-undo-toast class="page__toast" [class.page__toast--raised]="!!selectedText()" [message]="toast()"
+    (undo)="onUndo()" (expired)="onToastExpired()" />
+</div>
