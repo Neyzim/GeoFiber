@@ -42,6 +42,8 @@ export class TopBarComponent {
   readonly canEdit = input(false);
   /** Só esconde os atalhos: as rotas têm guarda e o backend confere o papel. */
   readonly isAdmin = input(false);
+  /** Dentro de um provedor (há rede): mostra Relatórios. O dono da plataforma fora de um provedor não tem. */
+  readonly hasNetwork = input(false);
   readonly isPlatformAdmin = input(false);
   readonly isDark = input(false);
   /** Telas de apoio (RI-50): barra opaca no fluxo da página, sempre no tamanho cheio (sem a linha fina). */
@@ -51,6 +53,8 @@ export class TopBarComponent {
 
   readonly switchTenant = output<string>();
   readonly signOut = output<void>();
+  /** Trocar a própria senha (RI-61). */
+  readonly changePassword = output<void>();
   readonly toggleTheme = output<void>();
   readonly viewHelp = output<void>();
   readonly glossary = output<void>();

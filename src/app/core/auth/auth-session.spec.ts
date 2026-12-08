@@ -42,6 +42,7 @@ function setup() {
     me: vi.fn(() => of<MeResponse>(ME)),
     switchTenant: vi.fn(() => of<TokenResponse>({ accessToken: T_OTHER, expiresIn: 900 })),
     startDemo: vi.fn(() => of<TokenResponse>({ accessToken: T_TENANT, expiresIn: 900 })),
+    changePassword: vi.fn(() => of<TokenResponse>({ accessToken: T2, expiresIn: 900 })),
   };
   const router = { url: '/caixas/b1/fusoes', navigate: vi.fn(() => Promise.resolve(true)) };
   const reload = { to: vi.fn() };
@@ -147,6 +148,27 @@ describe('AuthSession', () => {
     expect(api.switchTenant).toHaveBeenCalledWith('t2');
     expect(session.token()).toBe(T_OTHER);
     expect(reload.to).toHaveBeenCalledWith('/');
+  });
+
+  it('trocar a senha guarda o token novo e continua na mesma tela', async () => {
+    const { session, api, reload, answer } = setup();
+    const started = session.start();
+    answer(0, T1);
+    await started;
+    let done = false;
+    session.changePassword('antiga-123', 'nova-12345').subscribe(() => (done = true));
+    expect(api.changePassword).toHaveBeenCalledWith({ currentPassword: 'antiga-123', newPassword: 'nova-12345' });
+    expect(done).toBe(true);
+    expect(session.token()).toBe(T2);
+    expect(reload.to).not.toHaveBeenCalled();
+  });
+
+  it('senha atual errada devolve a mensagem do servidor', () => {
+    const { session, api } = setup();
+    api.changePassword.mockReturnValueOnce(throwError(() => http(400, 'A senha atual não confere.')));
+    let message = '';
+    session.changePassword('x', 'nova-12345').subscribe({ error: (error: { message: string }) => (message = error.message) });
+    expect(message).toBe('A senha atual não confere.');
   });
 
   it('troca com erro devolve a mensagem e não recarrega', async () => {

@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { ChangePasswordDialogComponent } from '../../shared/shell/change-password-dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { AuthSession } from '../../core/auth/auth-session';
@@ -29,10 +30,12 @@ import { TopBarComponent } from '../../shared/shell/top-bar';
       [otherTenants]="session.otherTenants()"
       [canEdit]="session.canEditNetwork()"
       [isAdmin]="session.isAdmin()"
+      [hasNetwork]="session.tenantId() !== null"
       [isPlatformAdmin]="session.isPlatformAdmin()"
       [isDark]="theme.isDark()"
       (switchTenant)="switchTenant($event)"
       (signOut)="session.logout()"
+      (changePassword)="openChangePassword()"
       (toggleTheme)="theme.toggle()"
       (glossary)="openGlossary()"
     >
@@ -60,6 +63,10 @@ export class SupportShell {
   protected readonly roleLabel = computed(() => roleText(this.session.role()));
 
   /** Troca de provedor pelo menu da conta; com sucesso, o app recarrega do zero. */
+  protected openChangePassword(): void {
+    this.dialog.open(ChangePasswordDialogComponent, { width: '420px', maxWidth: '95vw' });
+  }
+
   protected switchTenant(tenantId: string): void {
     this.session.switchTenant(tenantId).subscribe({
       error: (error: { message: string }) => this.notifications.error(error.message),

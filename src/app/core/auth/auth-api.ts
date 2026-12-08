@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL, apiUrl } from '../api/api-config';
-import { DemoStatusResponse, LoginRequest, MeResponse, SwitchTenantRequest, TokenResponse } from '../api/api-types';
+import {
+  ChangePasswordRequest,
+  DemoStatusResponse,
+  LoginRequest,
+  MeResponse,
+  SwitchTenantRequest,
+  TokenResponse,
+} from '../api/api-types';
 
 /** Endpoints de autenticação (`/auth/*`). O cookie de refresh vai e volta pelo interceptor. */
 @Injectable({ providedIn: 'root' })
@@ -31,6 +38,11 @@ export class AuthApi {
   switchTenant(tenantId: string): Observable<TokenResponse> {
     const body: SwitchTenantRequest = { tenantId };
     return this.http.post<TokenResponse>(apiUrl(this.base, 'auth', 'switch-tenant'), body);
+  }
+
+  /** Troca a própria senha: token e cookie novos; as outras sessões caem. */
+  changePassword(body: ChangePasswordRequest): Observable<TokenResponse> {
+    return this.http.put<TokenResponse>(apiUrl(this.base, 'auth', 'password'), body);
   }
 
   /** Diz se a demonstração está ligada no servidor. */

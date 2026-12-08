@@ -34,6 +34,7 @@ const BACKEND_PT_DETAILS = new Set([
   'Este usuário também trabalha para outro provedor; só ele pode trocar a própria senha.',
   'E-mail já cadastrado.',
   'A senha precisa ter pelo menos 8 caracteres.',
+  'A senha atual não confere.',
   'Usuário não encontrado.',
   'Muitas tentativas de entrar. Espere 15 minutos e tente de novo.',
   'Muitas demonstrações abertas deste endereço. Espere uma hora e tente de novo.',

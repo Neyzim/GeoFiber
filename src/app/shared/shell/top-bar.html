@@ -79,6 +79,12 @@
       <span class="top-bar__item"><strong>Importar KMZ/KML</strong><small>Traga a rede de outro sistema</small></span>
     </a>
   }
+  @if (hasNetwork()) {
+    <a mat-menu-item routerLink="/relatorios" data-link="relatorios">
+      <mat-icon>table_view</mat-icon>
+      <span class="top-bar__item"><strong>Relatórios</strong><small>Planilhas de ocupação e resumo da rede</small></span>
+    </a>
+  }
   @if (isAdmin()) {
     <a mat-menu-item routerLink="/usuarios" data-link="usuarios">
       <mat-icon>manage_accounts</mat-icon>
@@ -115,6 +121,10 @@
     }
   }
   <mat-divider />
+  <button mat-menu-item type="button" data-action="trocar-senha" (click)="changePassword.emit()">
+    <mat-icon>key</mat-icon>
+    <span>Trocar minha senha</span>
+  </button>
   <button mat-menu-item type="button" data-action="sair" (click)="signOut.emit()">
     <mat-icon>logout</mat-icon>
     <span>Sair</span>
