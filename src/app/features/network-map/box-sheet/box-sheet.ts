@@ -182,7 +182,7 @@ export class BoxSheetComponent {
   }
 
   protected splitterName(splitter: SplitterResponse): string {
-    return isConnectorized(splitter) ? `${splitterLabel(splitter)} · conectorizado` : splitterLabel(splitter);
+    return isConnectorized(splitter) ? `${splitterLabel(splitter)} · para clientes` : splitterLabel(splitter);
   }
 
   protected inputOf(splitter: SplitterResponse): SplitterPortResponse | undefined {
@@ -270,6 +270,12 @@ export class BoxSheetComponent {
 
   protected addSplitter(): void {
     this.store.addSplitter(this.newRatio(), this.newBalanced(), this.isCto() && this.newConnectorized());
+  }
+
+  protected readonly isConnectorized = isConnectorized;
+
+  protected switchSplitterType(splitter: SplitterResponse): void {
+    this.store.setSplitterType(splitter, !isConnectorized(splitter));
   }
 
   protected deleteSplitter(splitter: SplitterResponse): void {

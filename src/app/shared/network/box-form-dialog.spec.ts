@@ -30,6 +30,16 @@ function setup(data: BoxFormData, createBox = vi.fn(() => of({ id: 'b1' }))) {
 const position = { lat: -5.8, lng: -35.2 };
 
 describe('BoxFormDialogComponent', () => {
+  it('campo de bandejas: opcional, com o que ele significa, também na CTO', () => {
+    setup({ mode: 'create', position, type: 'CTO' });
+    const fixture = TestBed.createComponent(BoxFormDialogComponent);
+    fixture.detectChanges();
+    const text = ((fixture.nativeElement as HTMLElement).textContent ?? '').replace(/\s+/g, ' ');
+    expect(text).toContain('Quantas bandejas cabem (opcional)');
+    expect(text).toContain('As bandejas são criadas sozinhas ao emendar; deixe em branco se não souber.');
+    expect(text).not.toContain('Bandejas de emenda');
+  });
+
   it('sends service ports for a CTO', () => {
     const { component, repository, close } = setup({ mode: 'create', position, type: 'CTO' });
     component.form.patchValue({ name: 'CTO-01', powerCapacity: 8 });

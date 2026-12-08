@@ -70,8 +70,9 @@
       }
 
       <mat-form-field appearance="outline">
-        <mat-label>Bandejas de emenda</mat-label>
+        <mat-label>Quantas bandejas cabem (opcional)</mat-label>
         <input matInput type="number" formControlName="trayCapacity" min="1" step="1" />
+        <mat-hint>As bandejas são criadas sozinhas ao emendar; deixe em branco se não souber.</mat-hint>
         @if (form.controls.trayCapacity.hasError('api')) {
           <mat-error>{{ form.controls.trayCapacity.getError('api') }}</mat-error>
         }

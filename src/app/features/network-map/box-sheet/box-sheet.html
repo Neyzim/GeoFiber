@@ -221,6 +221,15 @@
               <mat-icon>route</mat-icon>
             </button>
           }
+          @if (canEdit() && isCto()) {
+            @let toCustomers = !isConnectorized(splitter);
+            <button mat-icon-button type="button" data-splitter-type [disabled]="store.saving()"
+              [matTooltip]="toCustomers ? 'Trocar para clientes (cada saída vira uma porta)' : 'Trocar para fusões (as saídas recebem fibras)'"
+              [attr.aria-label]="toCustomers ? 'Trocar para clientes' : 'Trocar para fusões'"
+              (click)="switchSplitterType(splitter)">
+              <mat-icon>{{ toCustomers ? 'settings_input_hdmi' : 'call_split' }}</mat-icon>
+            </button>
+          }
           @if (canEdit()) {
             <button mat-icon-button type="button" matTooltip="Excluir splitter" aria-label="Excluir splitter"
               (click)="deleteSplitter(splitter)">
@@ -295,7 +304,7 @@
         </mat-slide-toggle>
         @if (isCto()) {
           <mat-slide-toggle [checked]="newConnectorized()" (change)="newConnectorized.set($event.checked)">
-            Conectorizado (cada saída vira uma porta)
+            Saídas para clientes (cada saída vira uma porta)
           </mat-slide-toggle>
         }
       </div>
