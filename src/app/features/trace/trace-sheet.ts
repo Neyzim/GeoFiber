@@ -11,6 +11,8 @@ import {
   headline,
   splitterSummary,
   stepKindLabel,
+  traceTrunk,
+  trunkBreaks,
 } from '../../core/network/trace-view';
 import { TraceStore } from './trace-store';
 
@@ -57,12 +59,16 @@ export class TraceSheetComponent {
     const response = this.store.response();
     return response ? headline(response) : '';
   });
-  protected readonly steps = computed(() => this.store.response()?.steps ?? []);
-  protected readonly breaks = computed(() => this.store.response()?.breaks ?? []);
+  /** Só o tronco: os ramos do splitter aparecem no mapa e em "Saídas". */
+  protected readonly steps = computed(() => traceTrunk(this.store.response()?.steps ?? []));
+  /** Só as do tronco; as de cada saída aparecem no resumo das saídas. */
+  protected readonly breaks = computed(() => trunkBreaks(this.store.response()?.breaks ?? []));
   protected readonly customers = computed(() => this.store.response()?.customers ?? []);
   protected readonly branches = computed(() => this.store.response()?.branches ?? []);
+  /** Descendo: sempre no splitter (mesmo sem saída ligada) e em qualquer ponto que chegue a um. */
   protected readonly showBranches = computed(
-    () => this.store.kind() === 'SPLITTER' && this.store.direction() === 'DOWNSTREAM',
+    () =>
+      this.store.direction() === 'DOWNSTREAM' && (this.store.kind() === 'SPLITTER' || this.branches().length > 0),
   );
   protected readonly summary = computed(() => splitterSummary(this.branches()));
 
@@ -85,7 +91,7 @@ export class TraceSheetComponent {
     return branchLine(branch);
   }
 
-  /** Só saídas com algo ligado podem ser abertas; livre não tem clientes para mostrar. */
+  /** Só saídas com algo ligado podem ser abertas; a livre não tem caminho nem clientes. */
   protected canOpenBranch(branch: TraceBranch): boolean {
     return branch.status !== 'FREE' && !!branch.traceRef;
   }
