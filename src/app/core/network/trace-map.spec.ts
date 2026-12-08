@@ -12,6 +12,20 @@ const cable = (label: string, coords: [number, number][], fiber?: { color: 'YELL
 const mainOf = (paths: ReturnType<typeof tracePaths>) => paths.filter((p) => !p.id.endsWith('-casing'));
 
 describe('trace-map', () => {
+  it('desenha todos os ramos da árvore', () => {
+    const response: TraceResponse = {
+      direction: 'DOWNSTREAM',
+      steps: [
+        { ...cable('TRONCO', [[-51.57, -10.65], [-51.58, -10.66]]), stepId: '0' },
+        { kind: 'SPLITTER', stepId: '1', parentStepId: '0' },
+        { ...cable('RAMO-1', [[-51.58, -10.66], [-51.59, -10.67]]), stepId: '2', parentStepId: '1', outputNumber: 1 },
+        { ...cable('RAMO-2', [[-51.58, -10.66], [-51.6, -10.68]]), stepId: '3', parentStepId: '1', outputNumber: 2 },
+      ],
+    };
+
+    expect(tracePaths(response)).toHaveLength(6);
+  });
+
   it('desenha cada trecho de cabo na cor da própria fibra, com contorno escuro por baixo', () => {
     const response: TraceResponse = {
       direction: 'UPSTREAM',
@@ -61,6 +75,20 @@ describe('trace-map', () => {
       ],
     };
     expect(tracePaths(response)).toEqual([]);
+  });
+
+  it('não marca no mapa as quebras de dentro das saídas do splitter', () => {
+    const at = { kind: 'SERVICE_PORT' as const, id: 'p', label: 'CTO-2 · porta 3', coordinates: [{ longitude: -51.59, latitude: -10.67 }] };
+    const response: TraceResponse = {
+      direction: 'DOWNSTREAM',
+      steps: [],
+      breaks: [
+        { reason: 'NO_CUSTOMER', at, branchOutput: 1 },
+        { reason: 'NO_CONNECTION', at },
+      ],
+    };
+
+    expect(traceMarkers(response).markers.map((m) => m.message)).toEqual(['Esta ponta não está ligada a nada.']);
   });
 
   it('marca cada quebra no ponto onde ela está, com a frase do motivo', () => {
