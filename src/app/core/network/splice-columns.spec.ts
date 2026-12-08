@@ -153,3 +153,53 @@ describe('splice-columns', () => {
     expect(initialSources(overview, index)).toEqual([null, null]);
   });
 });
+
+/** Sangria: cabo que passa pela caixa com a fibra 1 cortada em `cutBox` (dois pedaços) e a 2 inteira. */
+function buildCut(cutBox: string, both = true) {
+  const pieces: Fiber[] = [
+    { ...fiber('c4f1', 1), endBoxId: cutBox },
+    { ...fiber('c4f1b', 1), startBoxId: cutBox },
+    fiber('c4f2', 2),
+  ];
+  const overview = {
+    box: { id: 'box1', name: 'CEO-01', type: 'CEO' },
+    cables: [{ cableId: 'c4', name: 'CABO-04', attachmentRole: 'PASS_THROUGH', fiberCapacity: 12 }],
+    trays: [],
+    splices: [],
+    splitters: [],
+    servicePorts: [],
+    connections: [],
+    customers: [],
+  } as unknown as BoxOverviewResponse;
+  const index = indexFibers([{ cableId: 'c4', name: 'CABO-04', fibers: both ? pieces : pieces.slice(1) }]);
+  return { overview, index };
+}
+
+describe('splice-columns: fibra cortada (sangria)', () => {
+  it('na caixa do corte, a fibra aparece em duas linhas: a que chega (ponta B) e a que segue (ponta A)', () => {
+    const { overview, index } = buildCut('box1');
+    const rows = columnRows(overview, index, cable('c4'), new Set());
+    expect(rows.map((r) => r.label)).toEqual(['Verde · chega', 'Verde · segue', 'Amarelo']);
+    expect(rows.map((r) => r.endpoint)).toEqual([
+      { kind: 'fiber', fiberId: 'c4f1', end: 'B' },
+      { kind: 'fiber', fiberId: 'c4f1b', end: 'A' },
+      { kind: 'fiber', fiberId: 'c4f2', end: 'B' },
+    ]);
+    expect(rows.map((r) => r.cut)).toEqual(['arrives', 'leaves', undefined]);
+    expect(rows.map((r) => r.state)).toEqual(['free', 'free', 'free']);
+  });
+
+  it('fibra que passa direto e está livre é marcada para poder ser cortada', () => {
+    const { overview, index } = buildCut('box1');
+    const rows = columnRows(overview, index, cable('c4'), new Set());
+    expect(rows.map((r) => r.passThrough)).toEqual([undefined, undefined, true]);
+  });
+
+  it('em outra caixa, o pedaço que passa ali é uma fibra comum em passagem', () => {
+    const { overview, index } = buildCut('boxX', false);
+    const rows = columnRows(overview, index, cable('c4'), new Set());
+    expect(rows.map((r) => r.label)).toEqual(['Verde', 'Amarelo']);
+    expect(rows.map((r) => r.cut)).toEqual([undefined, undefined]);
+    expect(rows.map((r) => r.passThrough)).toEqual([true, true]);
+  });
+});

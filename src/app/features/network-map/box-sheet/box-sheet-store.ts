@@ -14,11 +14,13 @@ import {
   SplitterPortResponse,
   SplitterPortUpdateRequest,
   SplitterRatio,
+  SplitterResponse,
 } from '../../../core/api/api-types';
 import { parseApiError } from '../../../core/api/api-error';
 import { BoxApi } from '../../../core/api/resources/box-api';
 import { CableApi } from '../../../core/api/resources/cable-api';
 import { ConnectionApi } from '../../../core/api/resources/connection-api';
+import { FiberApi } from '../../../core/api/resources/fiber-api';
 import { ServicePortApi } from '../../../core/api/resources/service-port-api';
 import { SpliceApi } from '../../../core/api/resources/splice-api';
 import { SplitterApi } from '../../../core/api/resources/splitter-api';
@@ -63,6 +65,7 @@ export class BoxSheetStore {
   private readonly connectionApi = inject(ConnectionApi);
   private readonly splitterApi = inject(SplitterApi);
   private readonly servicePortApi = inject(ServicePortApi);
+  private readonly fiberApi = inject(FiberApi);
   private readonly notifications = inject(NotificationService);
   private readonly repository = inject(NetworkMapRepository);
 
@@ -123,7 +126,7 @@ export class BoxSheetStore {
       .overview(id)
       .pipe(
         switchMap((overview) =>
-          loadCableFibers(this.cableApi, overview.cables ?? []).pipe(
+          loadCableFibers(this.cableApi, overview.cables ?? [], id).pipe(
             map((list) => ({ overview, list })),
           ),
         ),
@@ -142,6 +145,16 @@ export class BoxSheetStore {
   }
 
   // --- Bandejas e fusões ----------------------------------------------------
+
+  addTray(tray: { trayNumber: number; capacity: number }): void {
+    const id = this._boxId();
+    if (id) this.run(this.trayApi.create(id, tray), `Bandeja ${tray.trayNumber} criada.`);
+  }
+
+  updateTray(trayId: string, tray: { trayNumber: number; capacity: number }): void {
+    const id = this._boxId();
+    if (id) this.run(this.trayApi.update(id, trayId, tray), `Bandeja ${tray.trayNumber} com ${tray.capacity} posições.`);
+  }
 
   deleteTray(trayId: string): void {
     const id = this._boxId();
@@ -266,6 +279,17 @@ export class BoxSheetStore {
     this.run(this.splitterApi.create(id, body), 'Splitter criado.');
   }
 
+  /** Troca para onde vão as saídas (o backend recusa se alguma saída tiver fibra ou cliente). */
+  setSplitterType(splitter: Pick<SplitterResponse, 'id' | 'ratio' | 'balanced'>, connectorized: boolean): void {
+    const id = this._boxId();
+    if (!id || !splitter.id || !splitter.ratio) return;
+    const body: SplitterRequest = { ratio: splitter.ratio, balanced: splitter.balanced ?? true, connectorized };
+    this.run(
+      this.splitterApi.update(id, splitter.id, body),
+      connectorized ? 'Agora as saídas vão para clientes.' : 'Agora as saídas vão para fusões.',
+    );
+  }
+
   deleteSplitter(splitterId: string): void {
     const id = this._boxId();
     if (id) this.run(this.splitterApi.delete(id, splitterId), 'Splitter excluído.');
@@ -286,6 +310,20 @@ export class BoxSheetStore {
     this.runQuiet(this.splitterApi.updatePort(splitterId, port.id, splitterPortBody(port, choice)), (error) =>
       done(error),
     );
+  }
+
+  // --- Sangria (fibra cortada nesta caixa) --------------------------------------
+
+  /** Corta a fibra nesta caixa; `done` recebe o erro traduzido ou nulo. */
+  cutFiber(fiberId: string, done: Done): void {
+    const id = this._boxId();
+    if (id) this.runQuiet(this.fiberApi.cut(fiberId, id), (error) => done(error));
+  }
+
+  /** Junta de volta os pedaços cortados nesta caixa (`fiberId` é qualquer um dos dois). */
+  uncutFiber(fiberId: string, done: Done): void {
+    const id = this._boxId();
+    if (id) this.runQuiet(this.fiberApi.uncut(fiberId, id), (error) => done(error));
   }
 
   // --- Portas de atendimento --------------------------------------------------

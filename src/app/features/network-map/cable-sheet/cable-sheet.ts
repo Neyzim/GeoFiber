@@ -137,7 +137,7 @@ export class CableSheetComponent {
   }
 
   protected tubeUse(tube: TubeView) {
-    return tubeOccupancy(tube.fibers);
+    return tubeOccupancy(tube.numbers);
   }
 
   protected fiberStatus(status: FiberStatus | undefined) {

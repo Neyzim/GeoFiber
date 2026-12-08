@@ -17,6 +17,9 @@ em qual porta.
 - **Continuar conectado:** você não precisa entrar de novo a cada vez que abre o sistema; a sessão se
   renova sozinha. Ela termina quando você sai, depois de 14 dias sem uso, ou se o administrador
   desativar sua conta ou trocar sua senha.
+- **Trocar sua senha:** no menu da conta (o círculo com a sua inicial, no alto à direita), toque em
+  **Trocar minha senha**, informe a atual e a nova duas vezes. Você continua onde estava; nos outros
+  aparelhos será preciso entrar de novo com a senha nova.
 - **"Sua sessão expirou. Entre novamente.":** entre de novo; o sistema volta para a tela em que você
   estava. O que estava sendo digitado e não foi salvo se perde.
 - **"Não foi possível conectar ao servidor do Geo Fiber.":** o servidor não respondeu. Confira a
@@ -149,9 +152,12 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
   ou no X para parar de criar. Ao entrar na criação, o item que estava selecionado deixa de estar e a
   ficha dele fecha.
 - **Traçar cabo:** escolha "Traçar cabo" e a função (Backbone, Alimentação...). Clique no mapa para
-  marcar o caminho; **clique numa OLT ou caixa** para começar ou terminar nela. Termine com duplo
-  clique. O formulário já vem com "Começa em …" e "Termina em …" marcados; o início e o fim só são
-  gravados com os dois marcados.
+  marcar o caminho; **clique numa OLT ou caixa** para começar ou terminar nela. Termine com
+  **Concluir**, na faixa do topo (no computador, o duplo clique também termina); o X cancela. Toda
+  caixa ou OLT em que você clicou no caminho aparece em "Caixas do cabo", já marcada: a primeira é o
+  início, a última o fim e as do meio são passagens. Desmarque a que não faz parte do cabo; com menos
+  de duas marcadas o cabo fica sem lista. **Montar tubos e fibras agora** já vem marcado: escolha as
+  fibras por tubo e o cabo nasce pronto para emendar.
 - **Mover:** "Mover elemento" deixa arrastar OLTs e caixas; "Mover cabo" deixa arrastar os pontos
   do cabo clicado. A posição é salva ao soltar; se o servidor recusar, o item volta para onde
   estava.
@@ -280,20 +286,37 @@ portas ocupadas").
 - **Toque numa fibra emendada** para ver as duas fibras, a perda ("Perda não informada" quando não
   foi medida) e o lugar ("Bandeja 1, posição 2"), com **Desfazer fusão**, **Rastrear sinal** e
   **Concluir**.
-- **Splitter:** um splitter que não é conectorizado aparece no seletor da coluna, com a entrada e as
-  saídas. Arraste uma fibra até ele para ligar. O conectorizado aparece só com a entrada (as saídas
-  estão na aba Portas).
-- **Bandejas:** o rodapé mostra cada bandeja com a ocupação ("Bandeja 1 · 3/12"). Uma bandeja vazia
-  tem **Excluir**. Quando a caixa já tem o máximo de bandejas, o aviso diz e nada é gravado.
+- **Splitter:** um splitter com saídas para fusões aparece no seletor da coluna, com a entrada e as
+  saídas. Arraste uma fibra até ele para ligar. O de saídas para clientes aparece só com a entrada (as
+  saídas estão na aba Portas).
+- **Bandejas:** não é preciso criar bandeja antes de emendar: a primeira fusão cria uma com 12
+  posições, e outra quando a anterior enche. O rodapé mostra cada bandeja com a ocupação
+  ("Bandeja 1 · 3/12"); o número de posições pode ser trocado (12 ou 24), sem ficar abaixo das usadas.
+  **+ Bandeja** cria a próxima antes de emendar. Uma bandeja vazia tem **Excluir**. O campo "Quantas
+  bandejas cabem" do cadastro da caixa (CEO ou CTO, opcional) é o limite: chegando nele, o "+ Bandeja"
+  fica desligado e diz "Cabem N bandejas nesta caixa.".
+
+**Sangria (cortar uma fibra na caixa)**
+
+- Num cabo que **passa** pela caixa, as fibras seguem direto. Para usar uma delas aqui (por exemplo,
+  levar o sinal a um splitter e mandar o resto adiante), toque na fibra e escolha **Cortar aqui**.
+- A fibra cortada aparece em duas linhas: **"· chega"** é a parte que vem de antes da caixa e **"· segue"**
+  é a parte que continua até o fim do cabo. Cada uma se emenda como qualquer fibra. As outras fibras do
+  cabo continuam passando direto.
+- Enquanto as duas partes estão livres, tocar numa delas mostra **Desfazer corte**, que junta a fibra de
+  novo.
+- Nas outras caixas do cabo aparece só a parte da fibra que passa por ali. Enquanto houver fibra
+  cortada numa caixa, ela não pode sair da lista de caixas do cabo nem mudar de lugar nela.
 
 **Portas (só na CTO)**
 
-- **Com splitter conectorizado:** o splitter ("1:8") se abre em linhas até as portas P1…P8. Linha
+- **Com splitter de saídas para clientes:** o splitter ("1:8") se abre em linhas até as portas P1…P8. Linha
   cheia é porta ocupada; tracejada, porta livre. Cada porta mostra o cliente e o contrato, ou
   "Livre".
 - **Sem splitter:** cada porta mostra a bolinha da fibra que a alimenta, ou "Sem sinal". O aviso
-  "Esta CTO atende direto pelas fibras do cabo." tem o botão **+ Splitter** (cria um conectorizado:
-  cada saída vira uma porta).
+  "Esta CTO atende direto pelas fibras do cabo." tem o botão **+ Splitter**, que pergunta **para onde vão as
+  saídas**: **Clientes** (cada saída vira uma porta desta CTO) ou **Fusões** (cada saída emenda numa fibra
+  que segue para outra caixa, como no primeiro nível de uma rede em cascata).
 - **Aguardando instalação:** lista os clientes ativos, ainda sem porta, cuja CTO mais próxima é esta
   (até 500 m). Arraste o cliente até uma porta livre, ou toque nele e depois na porta.
 - **Toque numa porta ocupada** para ver o cliente, o endereço, o contrato e a situação, com
@@ -310,8 +333,10 @@ ou como ligar clientes. Ele abre quando você passa o mouse por cima; no celular
 O diagrama ocupa a tela inteira. Quando você escolhe uma fibra, uma emenda ou uma porta, os detalhes
 aparecem à direita (no computador) ou embaixo (no celular).
 
-Na ficha da caixa, ao criar um splitter numa CTO, a opção **Conectorizado (cada saída vira uma
-porta)** já vem ligada. Desligue para um splitter cujas saídas vão ser emendadas em fibras.
+Na ficha da caixa, ao criar um splitter numa CTO, a opção **Saídas para clientes (cada saída vira uma
+porta)** já vem ligada. Desligue para um splitter cujas saídas vão ser emendadas em fibras. Para mudar
+depois, use **Trocar para fusões** ou **Trocar para clientes** no splitter, na ficha da caixa. Só dá
+enquanto nenhuma saída tiver fibra ou cliente ligado.
 
 ### Importar a rede de um KMZ ou KML
 
@@ -354,11 +379,18 @@ A ficha **Por onde passa o sinal** mostra:
 
 - **Até a OLT**: de onde vem o sinal.
 - **Até os clientes**: para onde o sinal vai.
-- **Caminho**: os passos em ordem, com a fibra (cor e tubo) em cada cabo. No mapa, o caminho aparece na **cor da própria fibra** (amarelo, verde, etc.), com contorno escuro, e o resto do mapa fica mais claro.
+- **Caminho**: os passos em ordem, com a fibra (cor e tubo) em cada cabo, até o primeiro splitter. No mapa, o caminho aparece na **cor da própria fibra** (amarelo, verde, etc.), com contorno escuro, e o resto do mapa fica mais claro.
+- **Até os clientes, a rede inteira aparece no mapa**: depois de cada splitter, todos os ramos são
+  desenhados, até as últimas caixas. Cada cabo aparece só no pedaço por onde o sinal passa (se o cabo
+  segue adiante da caixa, o resto dele não fica destacado).
 - **Onde para**: se o caminho para em algum ponto, aparece a frase do motivo. No mapa, esse ponto
   tem um marcador vermelho; toque nele para ver a frase.
-- **Saídas** (só no splitter, até os clientes): quantas saídas têm cliente e quantas estão livres.
-  "Ver clientes desta saída" abre a saída; "Voltar" volta.
+- **Saídas** (até os clientes, quando o caminho chega a um splitter, por exemplo a partir de uma porta
+  da OLT): quantas saídas têm cliente, quantas estão livres e quantas estão **ligadas, sem clientes**
+  (já levam o sinal até outra caixa, mas ninguém foi ligado lá ainda). "Ver esta saída" mostra só
+  aquela saída; "Voltar" volta. Numa rede muito grande, algumas saídas dizem "abra para ver os
+  clientes": o mapa não mostrou tudo de uma vez, então abra a saída para ver o resto. Em **Onde para**
+  aparecem só os problemas antes do primeiro splitter; os de cada saída estão no resumo dela.
 
 **Voltar** aparece sempre que o rastreio veio de outro item: se você abriu uma saída de splitter, volta
 para o rastreio anterior; se não, fecha o rastreio e reabre o cabo, a caixa ou a OLT de onde você saiu.
@@ -400,8 +432,24 @@ placa mostra quantas portas estão ocupadas, ex.: "6/8 ocupadas").
 
 - **Adicionar portas:** escolha a placa e quantas portas (1, 4, 8 ou 16). A numeração continua de
   onde a placa parou. Enquanto cria, a ficha mostra "Criando porta 3 de 16…".
-- Pelo menu ⋮ de cada porta: **Ligar fibra** (a fibra do cabo que leva o sinal para a rede),
-  **Desligar fibra**, marcar como **reservada** ou **com defeito**, ou **excluir** (só sem fibra).
+- **Ligar fibras às portas:** abre o quadro de ligações, igual ao de fusões. À esquerda ficam as
+  portas PON de uma placa; à direita, as fibras de um cabo que sai da OLT (troque placa, cabo e tubo
+  nos seletores do topo). Arraste a fibra até a porta, ou toque numa e depois na outra. O aviso tem
+  **Desfazer**. Toque numa porta ligada para ver a fibra e **Desligar**.
+- Pelo menu ⋮ de cada porta: **Desligar fibra**, marcar como **reservada** ou **com defeito**, ou
+  **excluir** (só sem fibra).
+
+### Relatórios em planilha
+
+No menu **Mais**, **Relatórios** baixa planilhas para abrir no Excel ou no Google Planilhas:
+
+- **Ocupação das portas PON:** cada porta da OLT e quantos clientes ela atende.
+- **Ocupação das CTOs:** portas livres, ocupadas e indisponíveis de cada CTO.
+- **Resumo da rede:** quilômetros de cabo por função e situação, caixas, OLTs, clientes e portas.
+
+Em **De onde**, escolha a rede toda ou só a área que estava na tela do mapa (abra o mapa, enquadre a
+região e volte). A lista de **clientes afetados** baixa na ficha de impacto e o **histórico**, na tela
+Histórico; os dois também pelo botão **Baixar planilha**.
 
 ### Clientes
 
@@ -479,6 +527,7 @@ O caminho do sinal, em resumo: **OLT → cabos → caixas de emenda → caixa de
 | **Razão do splitter** | Em quantas saídas o sinal é dividido: 1:2, 1:4, 1:8, 1:16, 1:32 ou 1:64. |
 | **Porta de atendimento** | Saída da CTO onde o drop de um cliente é conectado. |
 | **Atenuação (dB)** | Quanto de sinal se perde numa emenda ou conexão. Quanto menor, melhor. |
+| **Sangria** | Cortar só algumas fibras de um cabo que passa por uma caixa, para usar o sinal ali; as outras seguem direto. |
 
 ### Situações (status)
 

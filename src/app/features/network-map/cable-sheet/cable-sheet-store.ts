@@ -26,7 +26,10 @@ export interface TubeView {
   tubeNumber: number;
   capacity: number;
   color: LooseTubeResponse['color'];
+  /** Fibras do tubo; uma fibra cortada (sangria) aparece em pedaços, na ordem do cabo. */
   fibers: CableFiberResponse[];
+  /** Uma entrada por número de fibra (os pedaços contam uma vez; ocupada se algum pedaço estiver). */
+  numbers: { numberInTube: number; status: CableFiberResponse['status'] }[];
 }
 
 /**
@@ -60,7 +63,7 @@ export class CableSheetStore {
   readonly route = computed(() => describeCableRoute(this._attachments()));
   readonly routeItems = computed(() => toRouteItems(this._attachments()));
   readonly fiberCount = computed(() =>
-    this._tubes().reduce((total, tube) => total + tube.fibers.length, 0),
+    this._tubes().reduce((total, tube) => total + tube.numbers.length, 0),
   );
 
   /** Chaves (`olt:id` / `box:id`) dos elementos do cabo — rascunho durante a edição. */
@@ -198,12 +201,12 @@ export class CableSheetStore {
     this.fiberApi.setStatus(fiber.tubeId, fiber.id, { status }).subscribe({
       next: (saved) =>
         this._tubes.update((tubes) =>
-          tubes.map((tube) => ({
-            ...tube,
-            fibers: tube.fibers.map((item) =>
+          tubes.map((tube) => {
+            const fibers = tube.fibers.map((item) =>
               item.id === fiber.id ? { ...item, status: saved.status ?? status } : item,
-            ),
-          })),
+            );
+            return { ...tube, fibers, numbers: fiberNumbers(fibers) };
+          }),
         ),
       error: (error: unknown) => this.notifications.apiError(error),
     });
@@ -223,6 +226,23 @@ function groupFibers(
       color: tube.color,
       fibers: fibers
         .filter((fiber) => fiber.tubeId === tube.id)
-        .sort((a, b) => (a.numberInTube ?? 0) - (b.numberInTube ?? 0)),
-    }));
+        .sort((a, b) => (a.numberInTube ?? 0) - (b.numberInTube ?? 0) || pieceOrder(a) - pieceOrder(b)),
+    }))
+    .map((tube) => ({ ...tube, numbers: fiberNumbers(tube.fibers) }));
+}
+
+/** Pedaço do começo do cabo primeiro, o do fim por último (cortes no meio ficam entre eles). */
+function pieceOrder(fiber: CableFiberResponse): number {
+  if (!fiber.startBoxId) return 0;
+  return fiber.endBoxId ? 1 : 2;
+}
+
+function fiberNumbers(fibers: readonly CableFiberResponse[]): TubeView['numbers'] {
+  const byNumber = new Map<number, CableFiberResponse['status']>();
+  for (const fiber of fibers) {
+    const number = fiber.numberInTube ?? 0;
+    const current = byNumber.get(number);
+    byNumber.set(number, current === undefined || fiber.status === 'OCCUPIED' ? fiber.status : current);
+  }
+  return [...byNumber].map(([numberInTube, status]) => ({ numberInTube, status }));
 }

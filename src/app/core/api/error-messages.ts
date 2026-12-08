@@ -35,6 +35,20 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
     message: (m) => `A fibra está ${FIBER_STATUS_LABELS[m[1]]} e não pode ser ligada.`,
   },
   fixed(/^Fiber is connected$/, 'A fibra está ligada. Desfaça as ligações antes de continuar.'),
+  // Sangria (fibra cortada numa caixa de passagem)
+  fixed(
+    /^Fiber can only be cut at a pass-through box inside its piece$/,
+    'Só dá para cortar a fibra numa caixa por onde ela passa.',
+  ),
+  fixed(/^Fiber is not cut at this box$/, 'Esta fibra não está cortada nesta caixa.'),
+  fixed(/^Cut fiber ends are in use$/, 'Desfaça as emendas das duas partes antes de desfazer o corte.'),
+  fixed(
+    /^Cable has fibers cut at a box that would leave or move$/,
+    'Este cabo tem fibras cortadas numa caixa que sairia ou mudaria de lugar na lista.',
+  ),
+  fixed(/^Fiber is cut; undo the cuts first$/, 'Esta fibra está cortada; desfaça os cortes antes.'),
+  fixed(/^Fiber is BROKEN and cannot be cut$/, 'Fibra rompida não pode ser cortada.'),
+  fixed(/^Fiber is RESERVED and cannot be cut$/, 'Fibra reservada não pode ser cortada.'),
   fixed(
     /^Cable still has fibers connected at a detached element$/,
     'O cabo ainda tem fibras ligadas no elemento que você tentou remover.',
@@ -45,7 +59,11 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
   ),
   fixed(
     /^Connectorized splitter outputs do not take fibers$/,
-    'Este splitter é conectorizado: cada saída já é uma porta de atendimento e não recebe fibra.',
+    'Este splitter tem saídas para clientes: cada saída já é uma porta de atendimento e não recebe fibra.',
+  ),
+  fixed(
+    /^Splitter outputs are in use$/,
+    'Não dá para trocar: alguma saída deste splitter tem fibra ou cliente ligado.',
   ),
   fixed(/^Splitter port already feeds a fiber$/, 'Esta saída do splitter já está ligada a uma fibra.'),
   fixed(

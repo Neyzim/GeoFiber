@@ -24,7 +24,7 @@ Documentação de rede FTTH sobre um mapa. Dois públicos: o **técnico** que do
 
 | Arquivo | Tipo | O que tem |
 |---|---|---|
-| `docs/SPECS.md` | Funcional | Escopo e regras de interface RI-01…RI-53. Nova regra = nova RI, em ordem. |
+| `docs/SPECS.md` | Funcional | Escopo e regras de interface RI-01…RI-61. Nova regra = nova RI, em ordem. |
 | `docs/ARQUITETURA.md` | Arquitetura | Onde está cada coisa, padrões do código, regras do backend que o front respeita, serviços, testes. **Ler o §2 antes de procurar código.** |
 | `DESIGN.md`, `PRODUCT.md` | Design | Identidade visual e produto (formato do Impeccable, na raiz; o `.impeccable/design.json` é local). |
 | `docs/DECISOES.md` | Decisões | Escolhas feitas sem o dono, por assunto. |
@@ -48,8 +48,8 @@ Documentação de rede FTTH sobre um mapa. Dois públicos: o **técnico** que do
 - No Bash deste ambiente, heredocs com apóstrofo falham: para edições grandes, escrever um script
   Python no scratchpad e rodar com `python -I script.py "$(pwd)"`.
 
-## Situação (2026-12-06)
+## Situação (2026-12-07)
 
-- Últimas entregas: **clientes afetados por uma porta PON** (RI-54), **cabos afetados no impacto** (RI-55), **histórico de alterações** (RI-56) e **exclusão do cabo em cascata** (RI-57), todas não commitadas (o backend do histórico também, em `geofiber-backend`). Lista do que falta conferir no navegador e das entregas anteriores em `docs/HISTORICO.md`.
-- Próximos: orçamento óptico, etapa 1; ajustes que vierem do teste com técnico.
-- Testes: 143 arquivos / 977 passando; build ok.
+- Última entrega: **árvore do sinal** (RI-36, rastreio descendo com a rede inteira; front e backend, não commitada). Anteriores: **clientes afetados por uma porta PON** (RI-54), **cabos afetados no impacto** (RI-55), **histórico de alterações** (RI-56) e **exclusão do cabo em cascata** (RI-57), commitadas em `92d1b7a` e `ae912a0` (o backend do histórico em `77b0147`, no `geofiber-backend`). Lista do que falta conferir no navegador e das entregas anteriores em `docs/HISTORICO.md`.
+- Próximos: roteiro por fases em `docs/SPECS.md` §1.3. Fase 1 completa e não commitada: itens 3 a 7 (RI-58 a–e), 8 (ligações da OLT, RI-59), 9 (relatórios em planilha, RI-60; backend RT-21) e 10 (trocar a própria senha, RI-61; backend RN-45). Fase 2: item 11 feito (rede carregada de uma vez no backend, RT-22; impacto de 48 s para ~0,5 s); item 12 (ligações dentro da caixa) em duas partes: sangria feita (RI-62; backend RN-46, RT-23), falta splitter ligado a splitter; depois, o orçamento óptico.
+- Testes: 150 arquivos / 1094 passando; build ok. Backend: 353 testes (+ `gradlew scaleTest`, medição à parte).

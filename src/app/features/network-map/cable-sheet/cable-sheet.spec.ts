@@ -38,6 +38,10 @@ function fakeStore() {
           { id: 'f1', numberInTube: 1, absoluteNumber: 1, color: 'GREEN' as const, status: 'OCCUPIED' as const, ends: [] },
           { id: 'f2', numberInTube: 2, absoluteNumber: 2, color: 'YELLOW' as const, status: 'AVAILABLE' as const, ends: [] },
         ],
+        numbers: [
+          { numberInTube: 1, status: 'OCCUPIED' as const },
+          { numberInTube: 2, status: 'AVAILABLE' as const },
+        ],
       },
     ]),
     fiberCount: signal(2),

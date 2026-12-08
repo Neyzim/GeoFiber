@@ -5,7 +5,7 @@ import { PortCell } from '../../core/network/port-board';
 
 /** O que o painel de baixo mostra (um estado por vez). */
 export type PanelView =
-  | { kind: 'armed'; title: string; text: string }
+  | { kind: 'armed'; title: string; text: string; cut?: 'cut' | 'uncut' }
   | { kind: 'splice'; spliceId: string; from: string; to: string; loss: string; place: string }
   | { kind: 'port'; cell: PortCell };
 
@@ -25,6 +25,8 @@ export class BoardPanelComponent {
   readonly canEdit = input(false);
 
   readonly cancel = output<void>();
+  readonly cutFiber = output<void>();
+  readonly uncutFiber = output<void>();
   readonly undoSplice = output<void>();
   readonly trace = output<void>();
   readonly release = output<void>();

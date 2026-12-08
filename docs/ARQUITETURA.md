@@ -20,6 +20,8 @@ Estilo em SCSS puro com os tokens `--gf-*` (sem Tailwind nem outra biblioteca de
 | `src/app/features/platform/` | `/plataforma`: `platform-store`, `platform-page`, `tenant-form-dialog`; equipe `tenant-team-page` + `tenant-members-api`; `people-page`/`people-store` em `/plataforma/pessoas`. |
 | `src/app/core/network/` | Regras puras e estado do mapa: `network-catalog` (grupos, funções, situações, estilo das linhas), `map-element`, `network-map-repository` (único ponto que fala com a API para o mapa), `network-map-state` (seleção, busca, filtros), `optical-catalog`, `cable-route`, `box-interior`, `olt-ports`, `customer-rules`, `glossary`, `view-summary`, `unifilar`, `occupancy`, `line-state-style`, `sheet-drag`, `map-panels`, `popup-pan`, `cable-stops`, `global-search`. |
 | `src/app/features/network-map/` | Página do mapa e as fichas: `cable-sheet/`, `box-sheet/` (com `fiber-link-dialog`), `olt-sheet/`, `customer-sheet/`; `sheet-support.ts`; `sheet-frame.scss` (moldura comum: topo fixo, corpo rola, 400px / gaveta arrastável < 900px). |
+| `src/app/features/reports/` | Relatórios `/relatorios` (RI-60): `reports-page` baixa as planilhas; regras em `core/reports/report-csv.ts` (CSV, filtro por área, montagem de cada planilha) e download em `core/reports/csv-download.ts`; dados de `core/api/resources/report-api.ts` (`GET /reports/occupancy`) e do `NetworkMapRepository`; área em `MapViewportService.lastArea` (gravada pelo `geo-map`). Histórico (`HistoryStore.exportEntries`) e impacto também usam `report-csv`. |
+| `src/app/features/olt-links/` | Ligações da OLT `/olts/:oltId/ligacoes` (RI-59): `olt-links-page` reaproveita `splice-board` e `undo-toast` da tela de fusões; colunas em `core/network/olt-link-columns.ts` (`ColumnSource` `pon` e `BoardEndpoint` `olt-port` em `splice-columns`); grava por `OltSheetStore.setPortFiber` (sem aviso próprio; `done` com o erro). |
 | `src/app/features/box-splices/` | Fusões e portas `/caixas/:boxId/fusoes`: `box-splices-page`, `splice-board` (duas colunas, SVG, arrasto), `port-board` (leque e portas), `waiting-list`, `board-panel`, `board-help`, `undo-toast`. Regras em `core/network/{splice-columns,splice-geometry,port-board,fiber-destinations,splice-plan,splice-board}.ts`; arrasto em `shared/common/drag-tracker`; "+ Splitter" em `shared/network/splitter-dialog`; volta ao mapa por `core/services/map-return.ts`. |
 | `src/app/core/import/` | Importação de KMZ/KML: `network-file` (zip e encoding), `kml-reader`, `import-groups`, `import-match` (duplicados), `import-request` (pedido e ligação de pontas), `import-preview`. |
 | `src/app/features/network-import/` | Tela `/importar`: `network-import-store`, `network-import-page`, `import-group-row`. |
@@ -30,7 +32,7 @@ Estilo em SCSS puro com os tokens `--gf-*` (sem Tailwind nem outra biblioteca de
 | `src/app/shared/shell/` | `app-top-bar` (barra superior; `solid` nas telas de apoio), `app-global-search` e `app-page-header`. |
 | `src/app/shared/map/` | `geo-map` (Leaflet; entrada `historyMarkers` desenha os itens do histórico como círculos cinza tracejados), marcadores, barra de ferramentas, `map-controls`, legenda, barra de status, faixa "Criar …" (`create-banner`). |
 | `src/app/shared/network/` | Formulários de OLT, caixa e cliente (`form-support.ts` compartilhado). |
-| `src/app/shared/cable/` | Formulário do cabo. |
+| `src/app/shared/cable/` | Formulário do cabo; na criação, `draftStops` transforma os encaixes do traçado em paradas e o formulário escolhe quais entram na lista e se monta os tubos. |
 | `src/app/shared/help/` | Glossário, "?" nos termos, "O que estou vendo?". |
 | `src/app/shared/demo/` | `app-demo-banner`: faixa da demonstração (tempo em `core/auth/demo-time`). |
 | `src/app/shared/common/` | `app-fiber-dot` (bolinha ABNT), `app-occupancy-badge` ("3/12"), `app-sheet-tabs`, `appSheetDrag`. |
@@ -86,6 +88,7 @@ Estilo em SCSS puro com os tokens `--gf-*` (sem Tailwind nem outra biblioteca de
 | `core/api/resources/user-api.ts` | `GET /users` (lista por nome), `POST /users` (cadastro), `PATCH /users/{id}/active` (`{active}`) e `PUT /users/{id}/password` (`{password}`), só administrador. |
 | `features/auth/sign-in-page.ts` | Página `/entrar`: e-mail e senha, aviso de sessão expirada, erros em português, aviso de conexão com "Tentar novamente". |
 | `shared/users/user-form-dialog.ts` | Diálogo "Cadastrar usuário": nome, e-mail, senha (≥ 8), papel; 409 no campo e-mail, 400 de senha no campo senha. |
+| `shared/shell/change-password-dialog.ts` | "Trocar minha senha" (RI-61), aberto pelo menu da conta da `top-bar` (saída `changePassword`, tratada no mapa e no `SupportShell`): atual, nova (≥ 8) e repetição; chama `AuthSession.changePassword` (`PUT /auth/password`), que aceita o token novo sem recarregar; "A senha atual não confere." vai para o campo da atual. |
 | `shared/users/password-dialog.ts` | Diálogo "Trocar senha de <nome>": senha nova (≥ 8, mostrar/ocultar); 400 no campo; sucesso "Senha de <nome> trocada. Passe a nova senha para ela." Na própria conta avisa antes, mostra "Sua senha foi trocada. Entre de novo com a senha nova." e sai (o backend encerra as sessões). |
 | `features/users/users-store.ts` | Lista da página: `load()`, `setActive(user, active)` (uma troca por vez em `busyId`; sucesso avisa "Conta de <nome> desativada/reativada." e recarrega; erro só avisa). |
 | `features/users/users-page.ts` | Página `/usuarios`: lista (nome, e-mail, papel · situação), "(você)" na própria linha, Trocar senha, Desativar (com confirmação) / Reativar, Cadastrar. |
@@ -132,14 +135,14 @@ Todos os caminhos são relativos a `/api/v1`.
 |---|---|
 | `network-catalog.ts` | Catálogo visual: grupos de elemento (OLT, CTO, CEO, DIO, cliente), funções de cabo, situações, cores e `cableLineStyle(função, situação)`. |
 | `map-element.ts` | Converte as respostas da API em `MapElement` (marcador) e `MapCable` (linha); itens sem localização ou com menos de 2 pontos ficam fora do mapa. |
-| `network-map-repository.ts` | Único ponto em que o mapa fala com a API: carrega as 4 listas e aplica as escritas. |
+| `network-map-repository.ts` | Único ponto em que o mapa fala com a API: carrega as 4 listas e aplica as escritas. `createCable(body, { stops, tubes })` cria o cabo, grava a lista (início, passagens, fim; só com duas paradas ou mais) e monta os tubos; devolve `attachmentsSaved` e `structureSaved` (`true`, `false` ou `null` = não tentou), sem desfazer o cabo quando uma parte falha. |
 | `network-map-state.ts` | Estado da tela: `canEdit`, seleção, busca, filtro de situação, grupos ocultos e as listas filtradas/visíveis. |
 | `legend-sections.ts` | Monta a árvore da legenda ("Elementos" por tipo, "Cabos" por função). |
 | `line-state-style.ts` | Forma da linha por estado (`active`, `planned`, `reserved`, `disabled`, `broken`): `lineStateOf` (situação de infra/cliente), `fiberLineState` e `lineStyleByState` (`stroke-dasharray`). |
 | `unifilar.ts` | Lados da linha do topo das fichas: `boxSides`, `cableSides`, `oltSides`, `customerSides`; `splitVisible` mostra até 3 de cada lado e o "+N". |
 | `occupancy.ts` | Contas de ocupação: portas de atendimento, saídas de splitter, portas PON e fibras do tubo. |
 | `splice-board.ts` | Regras da emenda: `usedEnd` (ponta pelo papel do cabo), `fiberPick` (livre ou o motivo), `attachmentText`, `defaultSpliceCables`, `describeTraySummary`. |
-| `fiber-destinations.ts` | Diagrama de fusões: `boxFiberMap` (cabos na ordem chega → passa → sai, tubos com ocupação, cada fibra com o destino em frase: "→ CABO · Verde 1", "→ Splitter 1:8", "→ porta 3 · Maria", "livre"…) e `boxSplitters` (entrada e saídas). |
+| `fiber-destinations.ts` | Diagrama de fusões: `boxFiberMap` (cabos na ordem chega → passa → sai, tubos com ocupação, cada fibra com o destino em frase: "→ CABO · Verde 1", "→ Splitter 1:8", "→ porta 3 · Maria", "livre"…) e `boxSplitters` (entrada e saídas). `fiberRoleAt`: papel da fibra na caixa — pedaço de fibra cortada ali (sangria, RI-62) chega (`endBoxId`) ou sai (`startBoxId`); senão, o do cabo. `splice-columns` marca `passThrough` (pode cortar) e `cut` ("· chega" / "· segue"). |
 | `splice-plan.ts` | `trayForNewSplice` (primeira bandeja com espaço, senão criar a próxima com 12 posições, ou caixa cheia pelo `trayCapacity`), `spliceSides` (quem é entrada: chega antes de passa antes de sai; pontas explícitas) e `trayChoiceText`. |
 
 Os formulários ficam em `shared/network/` (OLT e caixa) e `shared/cable/` (cabo); cada um salva
@@ -177,7 +180,7 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 | `features/network-map/sheet-frame.scss` | Moldura comum das fichas: topo fixo, corpo rolável, 400px no computador, gaveta arrastável no celular (< 900px; altura `--gf-sheet-height`, 35dvh ao abrir). |
 | `core/network/sheet-drag.ts` | Gaveta do celular: `SHEET_OPEN` 0,35, `SHEET_MAX` 0,9, `SHEET_DISMISS` 0,2; `dragHeight` e `dragEnd` (RI-40). |
 | `shared/common/sheet-drag.directive.ts` | `appSheetDrag`: alça `[data-sheet-grip]` muda a altura da ficha no celular; soltar abaixo de 20% emite `sheetDismiss` (a ficha fecha). |
-| `shared/map/create-banner.ts` | `app-create-banner`: faixa "Criar CTO" no topo do mapa depois de escolher o tipo; tocar reabre a escolha, X encerra a criação. |
+| `shared/map/create-banner.ts` | `app-create-banner`: faixa "Criar CTO" no topo do mapa depois de escolher o tipo; tocar reabre a escolha, X encerra a criação; com `canFinish` (traçado do cabo) mostra "Concluir". |
 | `core/services/map-viewport.ts` | `focus(point, zoom, bottomInset)` e `focusAll(points, maxZoom, bottomInset)`: no celular o centro desce metade da gaveta para o item ficar à vista. |
 | `shared/map/map-focus.ts` | Foco no mapa: classe `gf-map--focus`, `pathOpacity` (cabos não selecionados a 0,35) e `frontOrder` (destaques na ordem da lista e o selecionado por cima). |
 | `core/services/map-preferences.ts` | Camada base salva; uma chave que não existe mais (CARTO "Claro"/"Escuro") volta para ruas. |
@@ -204,7 +207,7 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 
 | Arquivo | Responsabilidade |
 |---|---|
-| `box-splices-page.ts` | Página da rota `caixas/:boxId/fusoes` (provê o `BoxSheetStore`), RI-52: abas Fusões \| Portas (só CTO; padrão Portas; `?aba=`), progresso ("N de M fibras emendadas" / "N de M portas ocupadas"), toque e arrasto viram emenda (`spliceSides` + `trayForNewSplice` + `spliceFibersQuiet`) ou ligação de splitter (`setSplitterPortFiber`), cliente arrastado até a porta (`DragTracker` próprio, acerto por `portAt`), aviso com Desfazer, tremor no destino ocupado, rodapé das bandejas, caixa sem cabos e erro. Trocar de caixa volta às colunas padrão. Por link direto na CTO, pede `NetworkMapRepository.load()`. |
+| `box-splices-page.ts` | Página da rota `caixas/:boxId/fusoes` (provê o `BoxSheetStore`), RI-52: abas Fusões \| Portas (só CTO; padrão Portas; `?aba=`), progresso ("N de M fibras emendadas" / "N de M portas ocupadas"), toque e arrasto viram emenda (`spliceSides` + `trayForNewSplice` + `spliceFibersQuiet`) ou ligação de splitter (`setSplitterPortFiber`), cliente arrastado até a porta (`DragTracker` próprio, acerto por `portAt`), aviso com Desfazer, tremor no destino ocupado, rodapé das bandejas ("+ Bandeja" por `newTray`, troca de posições por `traySizes` e `BoxSheetStore.addTray`/`updateTray`), caixa sem cabos ou com cabos sem fibras e erro. Trocar de caixa volta às colunas padrão. Por link direto na CTO, pede `NetworkMapRepository.load()`. |
 | `splice-board.ts` | Quadro de fusões: seletores nativos de cabo/splitter e tubo, duas colunas com pontos ABNT (24px em alvo 48×34, linhas a cada 34px, `touch-action: none` só nos pontos), SVG com as curvas das ligações visíveis, linha fantasma (`ants`), alvo `is-hover`, livres `is-seeking`, ocupados `is-blocked`, `is-fresh`/`is-dim`/`is-shake`; rolagem automática perto das bordas. Emite `rowTap`, `dropOn` e `dragMiss`. |
 | `port-board.ts` | Portas da CTO: leque do splitter conectorizado (cheio na cor da entrada quando ocupada, tracejado quando livre), portas diretas com a bolinha da fibra, aviso e "+ Splitter" sem splitter; `portAt(x, y)`. |
 | `waiting-list.ts` | "Aguardando instalação": iniciais, nome, endereço e alça; `pick` no `pointerdown`, `tapItem` no toque. |
@@ -240,10 +243,10 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 |---|---|
 | `core/api/trace-types.ts` | Apelidos dos tipos gerados do rastreio (`npm run api:types`). |
 | `core/api/resources/trace-api.ts` | `TraceApi.trace(kind, id, direction)`. |
-| `core/network/trace-view.ts` | Frases pt-BR (quebras, títulos, saídas do splitter, tipo de passo, fibra) e leitura de `?trace=KIND:ID`. |
-| `core/network/trace-map.ts` | `tracePaths` (traçado dos trechos de cabo) e `traceMarkers` (marcadores vermelhos). |
+| `core/network/trace-view.ts` | Frases pt-BR (quebras, títulos, saídas do splitter, tipo de passo, fibra), `traceTrunk` (passos antes do primeiro ramo), `trunkBreaks` (quebras do tronco) e leitura de `?trace=KIND:ID`. |
+| `core/network/trace-map.ts` | `tracePaths` (traçado de todos os trechos de cabo da árvore; o backend já manda só o pedaço percorrido) e `traceMarkers` (marcadores vermelhos). |
 | `features/trace/trace-store.ts` | Consulta atual, sentido, saída aberta e "Voltar". Provido pela página do mapa. |
-| `features/trace/trace-sheet.ts` | Ficha: caminho em ordem, quebras, saídas do splitter e clientes. |
+| `features/trace/trace-sheet.ts` | Ficha: tronco do caminho, quebras, saídas do primeiro splitter (em qualquer ponto de partida, descendo) e clientes. |
 
 Entradas: "Rastrear" no cabeçalho da caixa e em cada splitter, em cada fibra da ficha do cabo e em cada
 emenda da tela de fusões (que volta ao mapa com `?trace=SPLICE:<id>`).
@@ -280,7 +283,7 @@ tem `cableDeleteMessage` (confirmação com tubos e fibras; os tubos vêm de `Ca
 | `core/network/olt-ports.ts` | Portas por placa, numeração de novas portas por placa e o resumo da OLT. |
 | `olt-sheet-store.ts` | Portas (`GET /olts/{id}/ports`), cabos (`GET /olts/{id}/cables`) e fibras deles; criação em lote sequencial, ligar/desligar fibra, situação manual e exclusão. |
 | `olt-sheet.ts` | Painel à direita do mapa (reaproveita o diálogo de fibras da Etapa 3). |
-| `../sheet-support.ts` | `loadCableFibers`: fibras de cada cabo ligado (usado pelas fichas de caixa e OLT); `boxTabs`: abas da ficha da caixa conforme o tipo (RI-29). |
+| `../sheet-support.ts` | `loadCableFibers`: fibras de cada cabo ligado (usado pelas fichas de caixa e OLT); na caixa pede `?boxId=` (o backend manda só os pedaços de fibra cortada que passam por ela), na OLT fica com o pedaço que encosta nela; `boxTabs`: abas da ficha da caixa conforme o tipo (RI-29). |
 
 ### Clientes
 

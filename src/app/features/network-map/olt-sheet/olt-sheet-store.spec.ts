@@ -31,7 +31,7 @@ function setup() {
       { provide: NotificationService, useValue: notifications },
     ],
   });
-  return { store: TestBed.inject(OltSheetStore), oltApi, notifications };
+  return { store: TestBed.inject(OltSheetStore), oltApi, cableApi, notifications };
 }
 
 describe('OltSheetStore', () => {
@@ -42,6 +42,19 @@ describe('OltSheetStore', () => {
     expect(store.slots()[0].ports.map((port) => port.id)).toEqual(['p1', 'p2']);
     expect(store.fiberIndex().get('f1')?.cableName).toBe('CABO-01');
     expect(store.summary()).toBe('Esta OLT tem 2 portas PON (1 em uso). 1 cabo sai dela.');
+  });
+
+  it('mostra só o pedaço de fibra cortada que chega à OLT', () => {
+    const { store, oltApi, cableApi } = setup();
+    oltApi.listCables.mockReturnValueOnce(of([{ cableId: 'c1', name: 'CABO-01', attachmentRole: 'START' }]));
+    cableApi.listFibers.mockReturnValueOnce(
+      of([
+        { id: 'f1', tubeNumber: 1, numberInTube: 1, absoluteNumber: 1, endBoxId: 'x' },
+        { id: 'f1b', tubeNumber: 1, numberInTube: 1, absoluteNumber: 1, startBoxId: 'x' },
+      ]),
+    );
+    store.open('o1');
+    expect([...store.fiberIndex().keys()]).toEqual(['f1']);
   });
 
   it('ignores the answer of an OLT that is no longer open', () => {
@@ -112,6 +125,35 @@ describe('OltSheetStore', () => {
     });
     store.linkPort(ports[1], null);
     expect(oltApi.updatePort).toHaveBeenLastCalledWith('o1', 'p2', { slotNumber: 1, portNumber: 2 });
+  });
+
+  it('links a fiber quietly and answers through the callback', () => {
+    const { store, oltApi, notifications } = setup();
+    store.open('o1');
+    const done = vi.fn();
+    store.setPortFiber(ports[0], { fiberId: 'f9', fiberEnd: 'A' }, done);
+    expect(oltApi.updatePort).toHaveBeenCalledWith('o1', 'p1', {
+      slotNumber: 1,
+      portNumber: 1,
+      fiberId: 'f9',
+      fiberEnd: 'A',
+    });
+    expect(done).toHaveBeenCalledWith(null);
+    expect(notifications.success).not.toHaveBeenCalled();
+    expect(oltApi.listPorts).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives the error text to the callback when linking fails', () => {
+    const { store, oltApi, notifications } = setup();
+    store.open('o1');
+    oltApi.updatePort.mockReturnValueOnce(
+      throwError(() => ({ status: 409, error: { detail: 'Fiber end is already connected' } })),
+    );
+    const done = vi.fn();
+    store.setPortFiber(ports[0], null, done);
+    expect(done).toHaveBeenCalledWith(expect.any(String));
+    expect(done.mock.calls[0][0]).not.toBeNull();
+    expect(notifications.apiError).not.toHaveBeenCalled();
   });
 
   it('sets the manual status of a free port', () => {

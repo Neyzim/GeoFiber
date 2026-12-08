@@ -49,6 +49,113 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
 - Restaurar ou desfazer pelo histórico (o backend só consulta).
 - Trocar a própria senha, "esqueci a senha" e excluir conta (sem endpoint no backend).
 
+### 1.3 Roteiro
+
+Por fases, numeradas em sequência. O critério é misto: primeiro as dependências; entre os itens livres,
+o mais fácil vem antes. Quase todos os itens precisam de mudança no backend antes; o dono implementa lá.
+Os ajustes que vierem do teste com técnico entram em qualquer fase. O isolamento entre provedores já
+existe no backend (RT-14…RT-17) e não bloqueia nenhum item.
+
+**Fase 0: fechar o que já foi entregue**
+
+1. **Conferência no navegador** dos itens pendentes listados em [`HISTORICO.md`](HISTORICO.md), dos mais
+   novos para os mais antigos.
+2. **Teste com técnico**, pelo [`ROTEIRO-TESTE-USABILIDADE.md`](ROTEIRO-TESTE-USABILIDADE.md).
+
+**Fase 1: ajustes do primeiro teste e ganhos rápidos**
+
+Os itens 3 a 8 vieram das anotações do teste ([`ROTEIRO-TESTE-USABILIDADE.md`](ROTEIRO-TESTE-USABILIDADE.md)).
+
+3. **Desenhar cabo no celular.** Botões "Concluir" e "Cancelar" na faixa enquanto se traça o cabo (hoje
+   é duplo clique para terminar e Esc para cancelar, que não existem no celular).
+4. **Caixa sem fusões para quem só vê.** O visualizador que abre uma CEO ou CTO sem nada dentro vê uma
+   tela estranha; deve ver uma mensagem simples ("Nenhuma fusão nesta caixa").
+5. **Bandejas.** Hoje as bandejas nascem do número no formulário da caixa e a tela de fusões só deixa
+   excluir (uma lista que só tem "Excluir"); na CTO não há como criar. Decidir um caminho só: criar e
+   excluir bandejas na tela de fusões, e o formulário deixa de pedir o número, ou o contrário.
+6. **Criação de splitter.** O "+ Splitter" pergunta se as saídas vão para clientes (portas de
+   atendimento) ou para fusões; o tipo pode ser trocado depois, enquanto não houver nada ligado; o
+   termo "conectorizado" vira algo claro na tela.
+7. **Cabo em menos passos.** Hoje: traçar, abrir o cabo, montar tubos e fibras, editar a lista de
+   caixas que ele atende e só então emendar. Ao traçar, as caixas em que se clica entram na lista do
+   cabo (início, passagens e fim) e a capacidade já monta tubos e fibras. Cabo planejado pode ser
+   traçado passando por várias caixas, não só início e fim.
+8. **Ligar a OLT como na tela de fusões.** A porta PON é ligada à fibra arrastando, como uma emenda, em
+   vez do formulário "Ligar fibra".
+9. **Relatórios em planilha (CSV)**, só com dados que já existem:
+   - **Ocupação:** por OLT e porta PON (clientes por porta) e por CTO (portas livres e ocupadas), com
+     filtro por região. Serve para planejar expansão.
+   - **Clientes afetados:** a lista do impacto de manutenção (cabo, caixa, OLT ou porta PON), para o
+     atendimento avisar os clientes.
+   - **Histórico de alterações** com os filtros da tela.
+   - **Resumo da rede:** quilômetros de cabo por função e situação (planejado ou instalado), quantidade
+     de caixas, OLTs, clientes e portas.
+10. **Trocar a própria senha.**
+
+**Fase 2: média dificuldade**
+
+11. **Medir o rastreio e o impacto** numa rede do tamanho de um provedor real (2 OLTs, 16 portas cada,
+    cascata 1:8 + 1:8, alguns milhares de clientes). Passando de ~300 ms, **carregar a rede de uma vez**
+    (poucas consultas) e andar nela na memória. O impacto refaz o caminho de cada cliente; o orçamento
+    óptico e o OTDR vão usar o mesmo percurso.
+12. **Ligações dentro da caixa:** sangria (cortar uma fibra numa caixa de passagem e usar as duas
+    partes) e saída de um splitter ligada direto na entrada de outro. Sem isso, a derivação com
+    desbalanceados não pode ser documentada; vem antes do item 13. Sangria feita (RI-62); falta o
+    splitter ligado a splitter.
+13. **Orçamento óptico, etapa 1: splitters** (desbalanceados e perda por saída). O design já foi aprovado.
+14. **Módulo da porta PON (SFP).** Cada porta da OLT diz qual módulo usa: tecnologia (GPON, XGS-PON) e
+   classe (B+, C+, C++). Da classe vêm a potência de saída e a sensibilidade, que são o começo e o limite
+   do cálculo de sinal. Cada provedor tem sua lista de modelos, e a porta escolhe um deles.
+15. **Relatórios para imprimir ou salvar em PDF**, para levar ao campo:
+   - **Plano de fusões de uma caixa:** bandejas, fusões, splitters e portas.
+   - **Caminho de um cliente:** da OLT até a casa, com portas, caixas e cabos (o rastreio, impresso).
+16. **"Esqueci a senha" e excluir conta.** O "esqueci a senha" precisa de envio de e-mail.
+17. **Exportar KMZ/KML** e importar clientes pelo arquivo. O KMZ só carrega o desenho da rede (pontos e
+    traçados), sem fusões. Por isso a exportação baixa um ZIP com dois arquivos:
+    - **o KMZ:** o balão de cada caixa traz um resumo ("12 fusões, 1 splitter 1:8, 6 de 8 portas
+      ocupadas"), que aparece no Google Earth;
+    - **uma planilha de ligações (CSV):** uma linha por ligação, com caixa, tipo (fusão, conector,
+      splitter, porta), bandeja e posição, as duas pontas (cabo, tubo e fibra, com o nome da cor) e a
+      atenuação. Quando a ponta é uma porta de atendimento, a linha traz também o cliente ligado nela.
+
+    A planilha serve para consulta e para levar a outro sistema. Ela não volta pela importação:
+    reimportar ligações seria uma etapa à parte.
+18. **Consulta de viabilidade.** Dado um endereço ou um ponto no mapa, mostra as CTOs com porta livre até
+    uma distância. O sinal esperado no local entra com o item 23.
+
+**Fase 3: rede física**
+
+19. **DIO na central e cordões.** O DIO já existe como tipo de caixa. Falta o cordão que liga a porta PON
+    a uma posição do DIO. Ele conta como conector (com perda) e é atravessado pelo rastreio, pelo impacto
+    e pelo cálculo. A OLT e o DIO da mesma central aparecem juntos.
+20. **Postes e caixas subterrâneas (pontos de apoio).** São pontos no mapa com identificação (número da
+    plaqueta), dono (provedor ou concessionária, por causa do aluguel) e altura opcional. O traçado do
+    cabo passa por eles, e a caixa pode ficar presa num poste. Para cada poste, dá para ver os cabos e as
+    caixas que ele segura.
+21. **Reserva técnica.** São as sobras de cabo enroladas num poste ou numa caixa, em metros. Elas entram
+    no comprimento real do cabo, usado na perda por quilômetro e no item 24.
+22. **Relatório de postes por dono** (planilha): postes de cada concessionária, com os cabos e as caixas
+    presos neles. Serve para conferir o aluguel de postes.
+
+**Fase 4: cálculo e campo**
+
+23. **Orçamento óptico, etapas 2 e 3:** sinal esperado no cliente (módulo, cordões, fusões, conectores,
+    splitters e comprimento com as reservas) e leituras medidas. Com ele, a viabilidade (item 18) mostra
+    o sinal esperado no local e sai o relatório de sinal por cliente (esperado e medido, com os clientes
+    fora da faixa em destaque).
+24. **Localizar rompimento pelo OTDR.** O técnico escolhe a porta ou a fibra e informa a distância
+    medida. O mapa marca o ponto no caminho da fibra, contando as reservas e as passagens pelas caixas.
+
+**Fase 5: escala**
+
+25. **Restaurar ou desfazer pelo histórico.**
+26. **Busca por área e cache (escala "B"):** o mapa deixa de carregar a rede inteira. Sobe de fase se
+    um provedor com rede grande entrar antes.
+
+**Fora do escopo:** o Geo Fiber documenta a rede e não controla estoque. Não entram quantidade em
+almoxarifado, número de série, compra, custo de material, nem ordem de serviço. Modelos (de módulo,
+cabo, caixa) existem só para dar as características usadas no cálculo.
+
 ---
 
 ## 2. Regras de interface
@@ -201,8 +308,18 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   a ficha do cabo, da caixa ou da OLT, e selecionar um desses fecha o rastreio. O traçado usa a
   cor da própria fibra com contorno escuro; o resto do mapa esmaece (mesmo foco da seleção, RI-31). Sentido "Até a OLT"
   ou "Até os clientes" (muda o caminho, não a cor). Só a última consulta chega à tela: resposta de uma consulta
-  anterior é descartada. Splitter descendo mostra o resumo ("8 saídas: 5 com cliente, 3 livres");
-  "Ver clientes desta saída" abre a saída (`SPLITTER_PORT`) e "Voltar" retorna. Sem saída aberta, "Voltar"
+  anterior é descartada. **Árvore (2026-12-07):** descendo, o backend devolve a rede inteira a partir do
+  ponto (todas as saídas de todos os splitters, `steps` em pré-ordem com `stepId`/`parentStepId` e
+  `outputNumber` no primeiro passo de cada ramo); o mapa desenha **todos** os trechos de cabo, cada um
+  só no **pedaço percorrido** (entre a caixa onde o sinal entra na fibra e onde sai). "Caminho" lista só
+  o **tronco**: os passos antes do primeiro ramo (`traceTrunk`). "Saídas" aparece descendo no splitter e
+  em qualquer ponto que chegue a um (inclusive a porta PON, que parte de `FIBER`): resumo ("8 saídas: 5
+  com cliente, 2 livres, 1 ligadas sem clientes"); saída `CONNECTED` diz "ligada, sem clientes".
+  "Ver esta saída" abre a saída (`SPLITTER_PORT`) e "Voltar" retorna. Acima de 2.000 passos, a quebra
+  diz "A rede a partir daqui é grande demais para mostrar tudo de uma vez. Abra uma saída para ver o
+  resto." e as saídas cortadas (`TRUNCATED`) dizem "abra para ver os clientes" (resumo: "N para abrir à
+  parte"). "Onde para" e os marcadores vermelhos mostram só as quebras do **tronco** (`trunkBreaks`: sem
+  `branchOutput`) e o aviso de limite; as de dentro das saídas ficam no resumo de cada saída. Sem saída aberta, "Voltar"
   fecha o rastreio e reabre o item de origem (cabo, caixa ou OLT), guardado ao abrir. A porta PON
   ligada a uma fibra abre o rastreio dessa fibra no sentido descendo (`FIBER`, `DOWNSTREAM`). Saída livre não abre.
   Quebras viram marcador vermelho no mapa, na posição do item ou, sem posição, na última caixa do
@@ -425,8 +542,8 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   tag: desenho 550ms, formigas, alvo 1,35×, pulso 1,4s, tremor 360ms, painel e aviso sobem 10px em 320ms;
   `prefers-reduced-motion` desliga. (h) A dica de uso fica num "?" no canto superior direito (abre com o
   mouse por cima; no toque, ao tocar); sem nada escolhido não há painel e o quadro ocupa a tela inteira (pedido
-  do dono, 2026-12-04). O aviso com Desfazer fica embaixo, no meio. (g) Ficha da caixa: "Conectorizado (cada saída vira uma porta)" (só CTO)
-  envia `connectorized`; o nome do splitter ganha "· conectorizado". O campo `connectorized` vem do backend
+  do dono, 2026-12-04). O aviso com Desfazer fica embaixo, no meio. (g) Ficha da caixa: "Saídas para clientes (cada saída vira uma porta)" (só CTO)
+  envia `connectorized`; o nome do splitter ganha "· para clientes" (RI-58 d). O campo `connectorized` vem do backend
   (RN-24/RN-25 lá; saída de splitter conectorizado não recebe fibra: "Este splitter é conectorizado…").
 - **RI-53 Papéis de acesso.** (backend RN-43/RT-15) A rede é do provedor. Papéis
   por provedor: **Administrador** (`ADMIN`: edita a rede e cuida da equipe), **Técnico** (`MEMBER`: edita a rede) e
@@ -481,6 +598,82 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
   recusa se alguma fibra estiver ligada ("O cabo tem fibras ligadas. Desfaça as fusões e ligações antes de
   excluir.") ou reservada ("O cabo tem fibras reservadas. Libere-as antes de excluir."). Enquanto a exclusão
   corre, o botão não aceita um segundo toque. Substitui "exclua os tubos primeiro".
+
+- **RI-58 Ajustes do primeiro teste com técnico** (roteiro §1.3, itens 3 a 8). (a) Ao traçar o cabo, a
+  faixa "Criar …" mostra **Concluir** (desligado até haver dois pontos), que faz o mesmo que o duplo
+  clique; o X cancela. Os avisos terminam em "Concluir termina; o X cancela" e não citam duplo clique
+  nem Esc, que não existem no celular (`create-banner`, entrada `canFinish`: `null` esconde o botão).
+  (b) Na tela de fusões, caixa cujos cabos ainda não têm fibras (nenhum cabo ou splitter para escolher)
+  mostra "Os cabos desta caixa ainda não têm fibras." e "Voltar ao mapa", em vez de dois seletores
+  vazios. A instrução de edição ("Monte os tubos e as fibras na ficha do cabo.", e na caixa sem cabos
+  "Inclua esta caixa na lista de um cabo…") só aparece para quem pode editar.
+  (c) **Bandejas.** Continuam nascendo sozinhas ao emendar (12 posições, `trayForNewSplice`). O rodapé da
+  tela de fusões aparece para quem edita mesmo sem bandeja ("Nenhuma ainda; a primeira é criada ao
+  emendar."), com **+ Bandeja** (a próxima, 12 posições, `newTray`; desligado com "Cabem N bandejas
+  nesta caixa." no limite) e a troca de posições de cada bandeja (12, 24 ou a atual, `traySizes`;
+  opções abaixo das usadas ficam desligadas; `PUT /boxes/{id}/trays/{trayId}`). O campo do cadastro
+  da caixa e dos modelos de rede vira "Quantas bandejas cabem (opcional)", com a dica "As bandejas
+  são criadas sozinhas ao emendar; deixe em branco se não souber.", e o modelo de CTO também o tem.
+  (d) **Criação de splitter.** O "+ Splitter" da aba Portas pergunta "Para onde vão as saídas?":
+  **Clientes** (padrão; `connectorized: true`) ou **Fusões** (`false`). "Conectorizado" sai da tela:
+  vira "saídas para clientes" (ficha da caixa, nome do splitter, histórico e a mensagem "Este splitter
+  tem saídas para clientes: …"). Na ficha da caixa (CTO, quem edita), cada splitter tem **Trocar para
+  fusões** / **Trocar para clientes** (`BoxSheetStore.setSplitterType`: `PUT` com a razão, o balanceado e
+  o `connectorized` novo). Com fibra ou cliente numa saída, o backend recusa: "Não dá para trocar: alguma
+  saída deste splitter tem fibra ou cliente ligado.".
+  (e) **Cabo em menos passos.** Cada OLT ou caixa clicada no traçado vira uma parada do cabo, em ordem e
+  sem repetir (`draftStops`). O formulário de cabo novo mostra "Caixas do cabo", uma caixa de marcar por
+  parada, e a frase "Começa em A → passa por B → termina em C" (com menos de duas marcadas: "Marque ao
+  menos duas para ligar o cabo às caixas."). Com duas ou mais, a primeira é o início, a última o fim e
+  as do meio são passagens (`PUT /cables/{id}/attachments`). **Montar tubos e fibras agora** vem marcado,
+  com "Fibras por tubo" (12 por padrão) e a prévia ("2 tubos de 12 fibras = 24 fibras"); ao salvar,
+  `POST /cables/{id}/structure` com os tubos de `planStructure`. Lista e tubos são pedidos depois do
+  cabo: se um falhar, o cabo fica criado e o aviso diz o que faltou ("…a lista de caixas não foi
+  gravada…", "…os tubos e fibras não foram montados…" ou os dois). A edição não mostra nem altera
+  lista e tubos.
+- **RI-59 Ligações da OLT arrastando** (roteiro §1.3, item 8). A aba Portas PON da ficha da OLT tem
+  **Ligar fibras às portas** (quem só vê: **Ver ligações**), que abre `/olts/:oltId/ligacoes`: o mesmo
+  quadro da tela de fusões, com as portas PON de uma placa numa coluna ("Placa N · portas PON") e as
+  fibras de um cabo da OLT na outra (cabo e tubo no seletor). A ponta da fibra na OLT é A quando o
+  cabo sai dela e B quando chega (`oltEnd`). Arrastar uma fibra livre até uma porta livre (ou tocar
+  numa e na outra) grava `PUT /olts/{id}/ports/{portId}` com `fiberId` e `fiberEnd`, e o aviso
+  "Amarelo 2 ligada à PON 2." tem **Desfazer**. Porta reservada, com defeito ou já ligada, e fibra
+  rompida, reservada ou com a ponta ligada em outro lugar, tremem e dizem o motivo. Tocar numa porta
+  ou fibra ligada abre o painel "PON 1 → AL-01, Verde 1" com **Desligar** (com Desfazer). Sem portas
+  ou sem cabo com fibras, a tela explica o que falta. O formulário "Ligar fibra…" sai do menu da porta;
+  "Desligar fibra", situação e excluir continuam lá. O topo mostra "N de M portas ligadas".
+- **RI-60 Relatórios em planilha (CSV)** (roteiro §1.3, item 9). Arquivo com ";" como separador,
+  vírgula decimal e BOM (`core/reports/report-csv`), baixado pelo navegador (`CsvDownloadService`).
+  (a) Tela **Relatórios** (`/relatorios`, menu **Mais**, qualquer papel dentro de um provedor): "De
+  onde" escolhe **Rede toda** ou **Só a última área vista no mapa** (`MapViewportService.lastArea`,
+  guardada a cada movimento do mapa; sem área, a opção fica desligada com "Abra o mapa e deixe na tela a
+  região que quer; depois volte aqui."). Três planilhas: **Ocupação das portas PON** (OLT, placa, porta,
+  situação, clientes; `ocupacao-portas-pon.csv`), **Ocupação das CTOs** (portas, ocupadas, livres,
+  indisponíveis, ocupação %; `ocupacao-ctos.csv`) e **Resumo da rede** (km de cabo por função e situação
+  e total, caixas por tipo, OLTs, clientes, portas PON e em uso, portas de atendimento e ocupadas;
+  `resumo-da-rede.csv`; o cabo conta inteiro quando algum ponto está na área; desligado com "Carregando
+  a rede..." até a rede carregar). A ocupação vem de `GET /reports/occupancy`, pedida uma vez por visita.
+  (b) Na ficha de impacto com clientes, **Baixar planilha** (`clientes-afetados.csv`: caixa, cliente,
+  contrato e situação do cadastro). (c) No Histórico, **Baixar planilha** com os filtros da tela
+  (`historico.csv`: quando, quem, o que foi feito, itens afetados), até 5.000 entradas; cortando, avisa
+  "A planilha tem as 5.000 alterações mais recentes. Use os filtros para ver as outras.".
+- **RI-61 Trocar a própria senha** (roteiro §1.3, item 10). No menu da conta, **Trocar minha senha**
+  (qualquer papel, também o dono da plataforma) abre um diálogo com senha atual, nova (mínimo de 8) e
+  repetir a nova ("As duas senhas novas não são iguais." sem enviar). `PUT /auth/password`; "A senha
+  atual não confere." aparece no campo da atual e o diálogo fica aberto. Com sucesso, a pessoa continua
+  na mesma tela com o token novo e vê "Senha trocada. Nos outros aparelhos será preciso entrar de
+  novo." (o backend encerra as outras sessões).
+- **RI-62 Sangria: cortar uma fibra na caixa** (roteiro §1.3, item 12, primeira parte; backend RN-46).
+  Na tela de fusões, a fibra livre de um cabo que passa direto pela caixa, quando escolhida por quem
+  edita, mostra **Cortar aqui** no painel (`FiberApi.cut`). Com sucesso: "Fibra Amarelo 2 cortada aqui.
+  As duas partes podem ser emendadas.", com Desfazer. A fibra cortada aparece em duas linhas na coluna
+  do cabo: "Verde · chega" (ponta B do pedaço que vem de antes) e "Verde · segue" (ponta A do pedaço que
+  continua); cada uma se emenda como uma fibra que chega ou sai (`fiberRoleAt`). Escolhendo uma das
+  duas, com a outra livre, aparece **Desfazer corte**. As fibras de cada cabo da caixa vêm com
+  `?boxId=`: nas outras caixas aparece só o pedaço que passa ali; na OLT, o pedaço que encosta nela. Na
+  ficha do cabo, os pedaços aparecem em ordem ("até o corte" / "depois do corte"), mas a contagem e a
+  ocupação contam a fibra uma vez. No histórico, os limites do pedaço aparecem como "Começa num corte"
+  / "Termina num corte" (Sim/Não), sem o id da caixa.
 
 ---
 

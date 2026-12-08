@@ -164,12 +164,16 @@ export function fakeBoxStore(data: FakeBoxData = {}) {
     close: vi.fn(),
     reload: vi.fn(),
     deleteTray: vi.fn(),
+    addTray: vi.fn(),
+    updateTray: vi.fn(),
     spliceFibersQuiet: vi.fn(),
     removeSplice: vi.fn(),
     restoreSplice: vi.fn(),
     setSplitterPortFiber: vi.fn(),
     assignCustomer: vi.fn(),
     addSplitter: vi.fn(),
+    cutFiber: vi.fn(),
+    uncutFiber: vi.fn(),
   };
 }
 

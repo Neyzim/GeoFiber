@@ -1,6 +1,6 @@
 import { BoxOverviewResponse, CableFiberResponse } from '../api/api-types';
 import { indexFibers } from './box-interior';
-import { boxFiberMap, boxSplitters, splitterShort } from './fiber-destinations';
+import { boxFiberMap, boxSplitters, fiberRoleAt, splitterShort } from './fiber-destinations';
 
 type Fiber = CableFiberResponse;
 
@@ -147,5 +147,26 @@ describe('fiber-destinations', () => {
     overview.cables = [...(overview.cables ?? []), { cableId: 'c3', name: 'DROP', attachmentRole: 'START' }];
     const last = boxFiberMap(overview, index).at(-1);
     expect(last).toMatchObject({ cableId: 'c3', roleText: 'sai daqui', empty: true, tubes: [] });
+  });
+});
+
+describe('fiberRoleAt (fibra cortada)', () => {
+  const info = (startBoxId?: string, endBoxId?: string) =>
+    indexFibers([
+      {
+        cableId: 'c',
+        name: 'C',
+        fibers: [{ id: 'f', tubeNumber: 1, numberInTube: 1, absoluteNumber: 1, startBoxId, endBoxId }],
+      },
+    ]).get('f')!;
+
+  it('o pedaço que termina na caixa chega; o que começa nela sai', () => {
+    expect(fiberRoleAt(info(undefined, 'b1'), 'b1', 'PASS_THROUGH')).toBe('END');
+    expect(fiberRoleAt(info('b1'), 'b1', 'PASS_THROUGH')).toBe('START');
+  });
+
+  it('sem corte na caixa, vale o papel do cabo', () => {
+    expect(fiberRoleAt(info('b0', 'b2'), 'b1', 'PASS_THROUGH')).toBe('PASS_THROUGH');
+    expect(fiberRoleAt(info(), 'b1', 'END')).toBe('END');
   });
 });

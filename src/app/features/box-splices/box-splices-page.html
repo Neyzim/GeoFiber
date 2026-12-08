@@ -69,9 +69,13 @@
             (pick)="onPick($event)"
             (tapItem)="onWaitingTap($event)"
           />
-        } @else if (!hasCables()) {
+        } @else if (!hasCables() || options().length === 0) {
           <div class="page__error">
-            <p>Nenhum cabo chega aqui ainda. Inclua esta caixa na lista de um cabo, na ficha do cabo.</p>
+            @if (!hasCables()) {
+              <p>Nenhum cabo chega aqui ainda.@if (canEdit()) { Inclua esta caixa na lista de um cabo, na ficha do cabo.}</p>
+            } @else {
+              <p>Os cabos desta caixa ainda não têm fibras.@if (canEdit()) { Monte os tubos e as fibras na ficha do cabo.}</p>
+            }
             <div class="page__error-actions">
               <button mat-button type="button" data-action="voltar-ao-mapa" (click)="back()">Voltar ao mapa</button>
             </div>
@@ -93,17 +97,40 @@
             (dropOn)="onDrop($event)"
           />
 
-          @if (trayRows().length) {
+          @if (trayRows().length || canEdit()) {
             <footer class="page__trays" aria-label="Bandejas">
               <span class="page__trays-title">Bandejas:</span>
               @for (item of trayRows(); track item.tray.id) {
                 <span class="page__tray">
-                  Bandeja {{ item.tray.trayNumber }} · <span class="gf-data">{{ item.used }}/{{ item.tray.capacity }}</span>
+                  Bandeja {{ item.tray.trayNumber }} · <span class="gf-data">{{ item.used }}/</span>
+                  @if (canEdit()) {
+                    <select class="page__tray-size gf-data" [attr.data-tray-capacity]="item.tray.trayNumber"
+                      [attr.aria-label]="'Posições da bandeja ' + item.tray.trayNumber"
+                      (change)="resizeTray(item.tray, $any($event.target).value)">
+                      @for (size of item.sizes; track size) {
+                        <option [value]="size" [selected]="size === item.tray.capacity" [disabled]="size < item.used">{{ size }}</option>
+                      }
+                    </select>
+                  } @else {
+                    <span class="gf-data">{{ item.tray.capacity }}</span>
+                  }
                   @if (canEdit() && item.used === 0) {
                     <button mat-button type="button" class="page__danger" [attr.data-tray-delete]="item.tray.trayNumber"
                       (click)="deleteTray(item.tray)">Excluir</button>
                   }
                 </span>
+              } @empty {
+                <span class="page__trays-hint">Nenhuma ainda; a primeira é criada ao emendar.</span>
+              }
+              @if (canEdit()) {
+                <button mat-button type="button" data-action="nova-bandeja" [disabled]="nextTray().kind === 'full'"
+                  (click)="addTray()">
+                  <mat-icon>add</mat-icon>
+                  Bandeja
+                </button>
+                @if (nextTray().kind === 'full') {
+                  <span class="page__trays-hint">Cabem {{ box()?.trayCapacity }} bandejas nesta caixa.</span>
+                }
               }
             </footer>
           }
@@ -116,6 +143,8 @@
             [view]="view"
             [canEdit]="canEdit()"
             (cancel)="cancelArmed()"
+            (cutFiber)="cutArmedFiber()"
+            (uncutFiber)="uncutArmedFiber()"
             (undoSplice)="undoSelectedSplice()"
             (trace)="traceSelectedSplice()"
             (release)="releaseSelectedPort()"

@@ -29,4 +29,12 @@ describeEndpoints(FiberApi, [
     path: '/tubes/t1/fibers/f1/status',
     body: status,
   },
+  {
+    name: 'cut',
+    call: (api) => api.cut('f1', 'b1'),
+    method: 'POST',
+    path: '/fibers/f1/cuts',
+    body: { boxId: 'b1' },
+  },
+  { name: 'uncut', call: (api) => api.uncut('f1', 'b1'), method: 'DELETE', path: '/fibers/f1/cuts/b1' },
 ]);
