@@ -136,6 +136,12 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
   pedaço sem caixa de corte do lado da OLT.
 - Na ficha do cabo, os pedaços aparecem um a um (cada um tem pontas e situação próprias), mas contam
   como uma fibra.
+- **Splitter ligado em splitter fica guardado na entrada** do splitter de baixo (a saída que a alimenta
+  e a perda, opcional), sem tabela nova: o histórico, o isolamento por provedor e a exclusão junto com
+  as portas já valem. A ligação não ocupa bandeja nem posição: é uma ligação da caixa.
+- Na tela, a ligação se faz no mesmo arrasto das fusões (saída sobre entrada, em qualquer ordem), e o
+  desfazer fica no painel que abre ao tocar numa das duas portas. No histórico aparece só "Ligada a
+  outro splitter" (Sim/Não) e a perda, sem o id da outra porta.
 
 ## Desempenho do rastreio e do impacto (roteiro §1.3, item 11)
 

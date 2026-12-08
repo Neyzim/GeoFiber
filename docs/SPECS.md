@@ -100,8 +100,8 @@ Os itens 3 a 8 vieram das anotações do teste ([`ROTEIRO-TESTE-USABILIDADE.md`]
     óptico e o OTDR vão usar o mesmo percurso.
 12. **Ligações dentro da caixa:** sangria (cortar uma fibra numa caixa de passagem e usar as duas
     partes) e saída de um splitter ligada direto na entrada de outro. Sem isso, a derivação com
-    desbalanceados não pode ser documentada; vem antes do item 13. Sangria feita (RI-62); falta o
-    splitter ligado a splitter.
+    desbalanceados não pode ser documentada; vem antes do item 13. Feito: sangria (RI-62) e splitter
+    ligado em splitter (RI-63).
 13. **Orçamento óptico, etapa 1: splitters** (desbalanceados e perda por saída). O design já foi aprovado.
 14. **Módulo da porta PON (SFP).** Cada porta da OLT diz qual módulo usa: tecnologia (GPON, XGS-PON) e
    classe (B+, C+, C++). Da classe vêm a potência de saída e a sensibilidade, que são o começo e o limite
@@ -674,6 +674,17 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   ficha do cabo, os pedaços aparecem em ordem ("até o corte" / "depois do corte"), mas a contagem e a
   ocupação contam a fibra uma vez. No histórico, os limites do pedaço aparecem como "Começa num corte"
   / "Termina num corte" (Sim/Não), sem o id da caixa.
+- **RI-63 Splitter ligado em splitter (derivação)** (roteiro §1.3, item 12, segunda parte; backend RN-47,
+  RT-24). Na tela de fusões, com um splitter numa coluna e outro na outra, quem edita arrasta (ou toca uma
+  e depois a outra) a saída de um até a entrada do outro, em qualquer ordem: `SplitterApi.feed`. Com
+  sucesso: "Saída 1 do Splitter 1:2 ligada à entrada do Splitter 1:8.", com Desfazer. Outras duas portas
+  de splitter: "Ligue a saída de um splitter à entrada de outro.". As duas linhas ficam ligadas entre si
+  (com "→ Splitter 1:8, entrada" / "→ Splitter 1:2, saída 1" quando a outra não está visível). Tocar numa
+  delas abre o painel da ligação ("Saída 1 do Splitter 1:2 → Splitter 1:8"), com **Desfazer ligação**
+  (só quem edita) e Concluir. Na lista de splitters a saída mostra "→ Splitter 1:8" e a entrada
+  "← Splitter 1:2 · saída 1"; na aba Portas da CTO, o 1:8 alimentado mostra "Entrada: Splitter 1:2 ·
+  saída 1" em vez de "Sem fibra na entrada". No histórico, "Ligada a outro splitter" (Sim/Não) e "Perda da
+  ligação". O rastreio, o impacto e os relatórios seguem a ligação no backend; a tela não muda.
 
 ---
 

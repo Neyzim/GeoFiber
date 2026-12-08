@@ -34,4 +34,12 @@ describeEndpoints(SplitterApi, [
     path: '/splitters/sp1/ports/p1',
     body: port,
   },
+  {
+    name: 'feed',
+    call: (api) => api.feed('sp1', 'o1', { inputPortId: 'in2' }),
+    method: 'PUT',
+    path: '/splitters/sp1/ports/o1/feed',
+    body: { inputPortId: 'in2' },
+  },
+  { name: 'unfeed', call: (api) => api.unfeed('sp1', 'o1'), method: 'DELETE', path: '/splitters/sp1/ports/o1/feed' },
 ]);

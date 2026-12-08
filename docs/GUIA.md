@@ -308,6 +308,17 @@ portas ocupadas").
 - Nas outras caixas do cabo aparece só a parte da fibra que passa por ali. Enquanto houver fibra
   cortada numa caixa, ela não pode sair da lista de caixas do cabo nem mudar de lugar nela.
 
+**Splitter ligado em splitter (derivação)**
+
+- Para documentar uma derivação (por exemplo, um 1:2 desbalanceado cuja saída menor entra num 1:8 na
+  mesma caixa), escolha um splitter numa coluna e o outro na outra coluna.
+- Arraste a **saída** de um até a **entrada** do outro (ou toque numa e depois na outra). Não precisa de
+  cabo entre os dois. Aparece "Saída 1 do Splitter 1:2 ligada à entrada do Splitter 1:8.", com Desfazer.
+- Tocar na saída ou na entrada ligadas mostra a ligação, com **Desfazer ligação**.
+- A saída de um splitter "para clientes" não se liga a outro splitter, e a ligação não pode fazer o
+  sinal voltar ao mesmo splitter.
+- O rastreio e o impacto passam pela ligação: o cliente do 1:8 aparece no caminho da OLT.
+
 **Portas (só na CTO)**
 
 - **Com splitter de saídas para clientes:** o splitter ("1:8") se abre em linhas até as portas P1…P8. Linha
@@ -528,6 +539,8 @@ O caminho do sinal, em resumo: **OLT → cabos → caixas de emenda → caixa de
 | **Porta de atendimento** | Saída da CTO onde o drop de um cliente é conectado. |
 | **Atenuação (dB)** | Quanto de sinal se perde numa emenda ou conexão. Quanto menor, melhor. |
 | **Sangria** | Cortar só algumas fibras de um cabo que passa por uma caixa, para usar o sinal ali; as outras seguem direto. |
+| **Derivação** | Tirar parte do sinal num ponto da rede e mandar o resto adiante, em geral com um splitter desbalanceado ligado a outro splitter. |
+| **Desbalanceado** | Splitter que divide o sinal em partes diferentes (por exemplo, 70% numa saída e 30% na outra). |
 
 ### Situações (status)
 

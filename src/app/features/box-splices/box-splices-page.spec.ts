@@ -181,6 +181,100 @@ describe('BoxSplicesPage: sangria', { timeout: 30000 }, () => {
   });
 });
 
+/** CEO com um 1:2 e um 1:8 para fusões; `linked` liga a saída 1 do 1:2 na entrada do 1:8. */
+function feedStore(linked = false) {
+  return fakeBoxStore({
+    overview: {
+      splitters: [
+        {
+          id: 'up',
+          ratio: 'RATIO_1_2',
+          connectorized: false,
+          ports: [
+            { id: 'up-in', portNumber: 1, direction: 'INPUT' },
+            { id: 'up-o1', portNumber: 2, direction: 'OUTPUT', ...(linked ? { linkedPortId: 'down-in' } : {}) },
+            { id: 'up-o2', portNumber: 3, direction: 'OUTPUT' },
+          ],
+        },
+        {
+          id: 'down',
+          ratio: 'RATIO_1_8',
+          connectorized: false,
+          ports: [
+            { id: 'down-in', portNumber: 1, direction: 'INPUT', ...(linked ? { linkedPortId: 'up-o1' } : {}) },
+            { id: 'down-o1', portNumber: 2, direction: 'OUTPUT' },
+          ],
+        },
+      ],
+    },
+  });
+}
+
+function splitterColumns(fixture: Fixture): void {
+  const component = board(fixture);
+  component.left.set({ kind: 'splitter', splitterId: 'up' });
+  component.right.set({ kind: 'splitter', splitterId: 'down' });
+  fixture.detectChanges();
+}
+
+describe('BoxSplicesPage: splitter ligado em splitter', { timeout: 30000 }, () => {
+  it('soltar uma saída na entrada do outro liga os dois e avisa com Desfazer', () => {
+    const { fixture, store } = render({ store: feedStore() });
+    splitterColumns(fixture);
+    drop(fixture, 's:up-o1', 's:down-in');
+    expect(store.feedSplitter).toHaveBeenCalledWith('up', 'up-o1', 'down-in', expect.any(Function));
+    finish(store.feedSplitter, null);
+    fixture.detectChanges();
+    expect(text(fixture)).toContain('Saída 1 do Splitter 1:2 ligada à entrada do Splitter 1:8.');
+    click(fixture, '[data-action="desfazer"]');
+    expect(store.unfeedSplitter).toHaveBeenCalledWith('up', 'up-o1', expect.any(Function));
+  });
+
+  it('soltar a entrada na saída também vale', () => {
+    const { fixture, store } = render({ store: feedStore() });
+    splitterColumns(fixture);
+    drop(fixture, 's:down-in', 's:up-o1');
+    expect(store.feedSplitter).toHaveBeenCalledWith('up', 'up-o1', 'down-in', expect.any(Function));
+  });
+
+  it('entrada sobre entrada: pede saída com entrada', () => {
+    const { fixture, store } = render({ store: feedStore() });
+    splitterColumns(fixture);
+    drop(fixture, 's:up-in', 's:down-in');
+    expect(store.feedSplitter).not.toHaveBeenCalled();
+    expect(text(fixture)).toContain('Ligue a saída de um splitter à entrada de outro.');
+  });
+
+  it('tocar na saída ligada abre a ligação; "Desfazer ligação" desfaz', () => {
+    const { fixture, store } = render({ store: feedStore(true) });
+    splitterColumns(fixture);
+    click(fixture, '[data-row="s:up-o1"]');
+    expect(root(fixture).querySelector('[data-panel="feed"]')).not.toBeNull();
+    expect(text(fixture)).toMatch(/Saída 1 do Splitter 1:2\s*→\s*Splitter 1:8/);
+    click(fixture, '[data-action="desfazer-ligacao"]');
+    expect(store.unfeedSplitter).toHaveBeenCalledWith('up', 'up-o1', expect.any(Function));
+    finish(store.unfeedSplitter, null);
+    fixture.detectChanges();
+    expect(text(fixture)).toContain('Ligação desfeita.');
+  });
+
+  it('tocar na entrada alimentada abre a mesma ligação', () => {
+    const { fixture } = render({ store: feedStore(true) });
+    splitterColumns(fixture);
+    click(fixture, '[data-row="s:down-in"]');
+    expect(text(fixture)).toMatch(/Saída 1 do Splitter 1:2\s*→\s*Splitter 1:8/);
+  });
+
+  it('quem só vê não liga nem vê "Desfazer ligação"', () => {
+    const { fixture, store } = render({ store: feedStore(true), canEdit: false });
+    splitterColumns(fixture);
+    drop(fixture, 's:up-o2', 's:down-in');
+    expect(store.feedSplitter).not.toHaveBeenCalled();
+    click(fixture, '[data-row="s:up-o1"]');
+    expect(root(fixture).querySelector('[data-action="desfazer-ligacao"]')).toBeNull();
+  });
+});
+
 describe('BoxSplicesPage', { timeout: 30000 }, () => {
   afterEach(() => vi.useRealTimers());
 

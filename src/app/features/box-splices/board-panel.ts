@@ -7,6 +7,7 @@ import { PortCell } from '../../core/network/port-board';
 export type PanelView =
   | { kind: 'armed'; title: string; text: string; cut?: 'cut' | 'uncut' }
   | { kind: 'splice'; spliceId: string; from: string; to: string; loss: string; place: string }
+  | { kind: 'feed'; from: string; to: string; splitterId: string; outputPortId: string }
   | { kind: 'port'; cell: PortCell };
 
 /**
@@ -28,6 +29,7 @@ export class BoardPanelComponent {
   readonly cutFiber = output<void>();
   readonly uncutFiber = output<void>();
   readonly undoSplice = output<void>();
+  readonly undoFeed = output<void>();
   readonly trace = output<void>();
   readonly release = output<void>();
   readonly openCustomer = output<void>();

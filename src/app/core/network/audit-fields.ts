@@ -35,8 +35,11 @@ export interface ItemNode {
 
 const EMPTY = '—';
 
-/** Limites do pedaço de fibra cortada (sangria): mostrados como Sim/Não, nunca com o id da caixa. */
-const CUT_KEYS: ReadonlySet<string> = new Set(['startBoxId', 'endBoxId']);
+/**
+ * Limites do pedaço de fibra cortada (sangria) e a porta ligada a outro splitter: mostrados como
+ * Sim/Não, nunca com o id.
+ */
+const CUT_KEYS: ReadonlySet<string> = new Set(['startBoxId', 'endBoxId', 'linkedPortId']);
 
 /** Rótulos por chave; chaves de rótulo próprio por tipo ficam em `kindLabel`. */
 const LABELS: Readonly<Record<string, string>> = {
@@ -61,6 +64,8 @@ const LABELS: Readonly<Record<string, string>> = {
   absoluteNumber: 'Número',
   startBoxId: 'Começa num corte',
   endBoxId: 'Termina num corte',
+  linkedPortId: 'Ligada a outro splitter',
+  linkAttenuationDb: 'Perda da ligação',
   color: 'Cor',
   sequenceNumber: 'Ordem',
   ratio: 'Divisão',
@@ -206,6 +211,7 @@ function valueText(kind: AuditKind | undefined, key: string, value: unknown): st
     case 'lengthMeters':
       return typeof value === 'number' ? lengthText(value) : text;
     case 'attenuationDb':
+    case 'linkAttenuationDb':
       return typeof value === 'number' ? `${value.toLocaleString('pt-BR')} dB` : text;
     default:
       return typeof value === 'number' ? value.toLocaleString('pt-BR') : text;

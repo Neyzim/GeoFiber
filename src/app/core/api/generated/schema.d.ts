@@ -76,6 +76,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/splitters/{splitterId}/ports/{portId}/feed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Liga esta saída à entrada de outro splitter da mesma caixa (splitter em splitter) */
+        put: operations["feed"];
+        post?: never;
+        /** Desfaz a ligação desta saída com a entrada de outro splitter */
+        delete: operations["unfeed"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/users/{id}/password": {
         parameters: {
             query?: never;
@@ -1319,6 +1337,28 @@ export interface components {
             fiberEnd?: "A" | "B";
             /** Format: uuid */
             servicePortId?: string;
+            /**
+             * Format: uuid
+             * @description Ligação entre splitters (RN-47): na saída, a entrada que ela alimenta; na entrada, a saída que a alimenta
+             */
+            linkedPortId?: string;
+            /**
+             * Format: double
+             * @description Perda da ligação entre splitters, em dB
+             */
+            linkAttenuationDb?: number;
+        };
+        SplitterFeedRequest: {
+            /**
+             * Format: uuid
+             * @description Entrada do splitter alimentado, na mesma caixa
+             */
+            inputPortId: string;
+            /**
+             * Format: double
+             * @description Perda da ligação em dB, opcional
+             */
+            attenuationDb?: number;
         };
         OltPortRequest: {
             /** Format: int32 */
@@ -2598,6 +2638,108 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["SplitterPortResponse"];
                 };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    feed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                splitterId: string;
+                portId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SplitterFeedRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitterPortResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    unfeed: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                splitterId: string;
+                portId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
             400: {

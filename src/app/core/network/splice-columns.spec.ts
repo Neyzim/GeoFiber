@@ -203,3 +203,38 @@ describe('splice-columns: fibra cortada (sangria)', () => {
     expect(rows.map((r) => r.passThrough)).toEqual([true, true]);
   });
 });
+
+describe('splice-columns: splitter ligado em splitter', () => {
+  /** A saída 1 do 1:4 alimenta a entrada de um 1:8 na mesma caixa. */
+  function buildFeed() {
+    const { overview, index } = build(false);
+    const [sp1] = overview.splitters ?? [];
+    const ports = (sp1.ports ?? []).map((port) => (port.id === 'sp1-o1' ? { ...port, linkedPortId: 'sp2-in' } : port));
+    const sp2 = {
+      id: 'sp2',
+      ratio: 'RATIO_1_8',
+      balanced: true,
+      connectorized: false,
+      ports: [
+        { id: 'sp2-in', portNumber: 1, direction: 'INPUT', linkedPortId: 'sp1-o1' },
+        { id: 'sp2-o1', portNumber: 2, direction: 'OUTPUT' },
+      ],
+    };
+    return { overview: { ...overview, splitters: [{ ...sp1, ports }, sp2] } as BoxOverviewResponse, index };
+  }
+  const splitter = (splitterId: string) => ({ kind: 'splitter' as const, splitterId });
+
+  it('a saída ligada aponta para a entrada do outro splitter', () => {
+    const { overview, index } = buildFeed();
+    const out1 = columnRows(overview, index, splitter('sp1'), new Set()).find((r) => r.key === 's:sp1-o1');
+    expect(out1).toMatchObject({ state: 'linked', linkedKey: 's:sp2-in', awayText: '→ Splitter 1:8, entrada' });
+  });
+
+  it('a entrada alimentada aponta para a saída que a alimenta; sem awayText se ela está visível', () => {
+    const { overview, index } = buildFeed();
+    const away = columnRows(overview, index, splitter('sp2'), new Set())[0];
+    expect(away).toMatchObject({ state: 'linked', linkedKey: 's:sp1-o1', awayText: '→ Splitter 1:4, saída 1' });
+    const near = columnRows(overview, index, splitter('sp2'), new Set(['s:sp1-o1']))[0];
+    expect(near.awayText).toBeUndefined();
+  });
+});

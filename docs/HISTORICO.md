@@ -27,21 +27,23 @@ modelos de rede são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.
 | 2026-12-06 | Cabos afetados no mapa do impacto | RI-55 | `ae912a0` |
 | 2026-12-06 | Histórico de alterações (tela, rastro no mapa, "Ver histórico" nas fichas) e exclusão do cabo em cascata | RI-56, RI-57 | `ae912a0` |
 | 2026-12-06 | Backend: histórico `GET /audit` (RN-44/RT-20) e exclusão do cabo em cascata | — | `77b0147` (repositório `geofiber-backend`) |
-| 2026-12-07 | Árvore do sinal: rastreio descendo mostra a rede inteira no mapa, cada cabo só no pedaço percorrido; saídas a partir da porta PON; "ligada, sem clientes" (front e backend RT-12) | RI-36 | não commitado (front e `geofiber-backend`) |
-| 2026-12-07 | Traçar cabo: botão "Concluir" na faixa (sem duplo clique nem Esc no celular) | RI-58 (a) | não commitado |
-| 2026-12-07 | Tela de fusões: caixa com cabos sem fibras explica em vez de mostrar seletores vazios; sem instrução de edição para o visualizador | RI-58 (b) | não commitado |
-| 2026-12-07 | Bandejas: "+ Bandeja" e troca de posições na tela de fusões; campo "Quantas bandejas cabem (opcional)" na caixa e nos modelos, também na CTO | RI-58 (c) | não commitado |
-| 2026-12-07 | Splitter: "+ Splitter" pergunta se as saídas vão para clientes ou fusões; "conectorizado" vira "saídas para clientes" na tela | RI-58 (d) | não commitado |
-| 2026-12-07 | Backend: trocar o tipo do splitter no `PUT` (RN-24) | — | não commitado (repositório `geofiber-backend`) |
-| 2026-12-07 | Cabo em menos passos: caixas clicadas no traçado entram na lista do cabo (com passagens) e os tubos e fibras são montados ao salvar | RI-58 (e) | não commitado |
-| 2026-12-07 | Ligações da OLT arrastando: quadro `/olts/:id/ligacoes` (portas PON × fibras), no lugar do formulário "Ligar fibra" | RI-59 | não commitado |
-| 2026-12-07 | Relatórios em planilha: tela Relatórios (ocupação das portas PON e das CTOs, resumo da rede, por área do mapa), planilha de clientes afetados e do histórico | RI-60 | não commitado |
-| 2026-12-07 | Backend: ocupação para relatório `GET /reports/occupancy` (RT-21) | — | não commitado (repositório `geofiber-backend`) |
-| 2026-12-07 | Trocar a própria senha pelo menu da conta | RI-61 | não commitado |
-| 2026-12-07 | Backend: `PUT /auth/password` (RN-45) | — | não commitado (repositório `geofiber-backend`) |
-| 2026-12-08 | Backend: rastreio, impacto e ocupação com a rede carregada de uma vez (impacto de 48 s para ~0,5 s numa rede de 2.048 clientes); medição `gradlew scaleTest` | RT-22 (backend) | não commitado (repositório `geofiber-backend`) |
-| 2026-12-08 | Sangria: "Cortar aqui" na fibra que passa pela caixa; as duas partes ("· chega" / "· segue") se emendam; Desfazer corte | RI-62 | não commitado |
-| 2026-12-08 | Backend: cortar e juntar fibra `POST/DELETE /fibers/{id}/cuts`, fibras por caixa `?boxId=`, rastreio pelo pedaço (RN-46, RT-23) | — | não commitado (repositório `geofiber-backend`) |
+| 2026-12-07 | Árvore do sinal: rastreio descendo mostra a rede inteira no mapa, cada cabo só no pedaço percorrido; saídas a partir da porta PON; "ligada, sem clientes" (front e backend RT-12) | RI-36 | `0affc3f` (backend `b436e73`) |
+| 2026-12-07 | Traçar cabo: botão "Concluir" na faixa (sem duplo clique nem Esc no celular) | RI-58 (a) | `c616f3b` |
+| 2026-12-07 | Tela de fusões: caixa com cabos sem fibras explica em vez de mostrar seletores vazios; sem instrução de edição para o visualizador | RI-58 (b) | `c616f3b` |
+| 2026-12-07 | Bandejas: "+ Bandeja" e troca de posições na tela de fusões; campo "Quantas bandejas cabem (opcional)" na caixa e nos modelos, também na CTO | RI-58 (c) | `c616f3b` |
+| 2026-12-07 | Splitter: "+ Splitter" pergunta se as saídas vão para clientes ou fusões; "conectorizado" vira "saídas para clientes" na tela | RI-58 (d) | `c616f3b` |
+| 2026-12-07 | Backend: trocar o tipo do splitter no `PUT` (RN-24) | — | `2c330ff` (`geofiber-backend`) |
+| 2026-12-07 | Cabo em menos passos: caixas clicadas no traçado entram na lista do cabo (com passagens) e os tubos e fibras são montados ao salvar | RI-58 (e) | `c616f3b` |
+| 2026-12-07 | Ligações da OLT arrastando: quadro `/olts/:id/ligacoes` (portas PON × fibras), no lugar do formulário "Ligar fibra" | RI-59 | `cb61719` |
+| 2026-12-07 | Relatórios em planilha: tela Relatórios (ocupação das portas PON e das CTOs, resumo da rede, por área do mapa), planilha de clientes afetados e do histórico | RI-60 | `5f9cace` |
+| 2026-12-07 | Backend: ocupação para relatório `GET /reports/occupancy` (RT-21) | — | `7cca522` (`geofiber-backend`) |
+| 2026-12-07 | Trocar a própria senha pelo menu da conta | RI-61 | `19986f6` |
+| 2026-12-07 | Backend: `PUT /auth/password` (RN-45) | — | `497d647` (`geofiber-backend`) |
+| 2026-12-08 | Backend: rastreio, impacto e ocupação com a rede carregada de uma vez (impacto de 48 s para ~0,5 s numa rede de 2.048 clientes); medição `gradlew scaleTest` | RT-22 (backend) | `ef9ff83` (`geofiber-backend`) |
+| 2026-12-08 | Sangria: "Cortar aqui" na fibra que passa pela caixa; as duas partes ("· chega" / "· segue") se emendam; Desfazer corte | RI-62 | `33547a1` |
+| 2026-12-08 | Backend: cortar e juntar fibra `POST/DELETE /fibers/{id}/cuts`, fibras por caixa `?boxId=`, rastreio pelo pedaço (RN-46, RT-23) | — | `088b82f` (`geofiber-backend`) |
+| 2026-12-08 | Splitter ligado em splitter: arrastar a saída de um até a entrada do outro na tela de fusões; Desfazer ligação | RI-63 | branch `feature/splitter_feed` |
+| 2026-12-08 | Backend: `PUT/DELETE /splitters/{id}/ports/{portId}/feed`, rastreio e impacto pela ligação (RN-47, RT-24) | — | branch `feature/splitter_feed` (`geofiber-backend`) |
 
 ## Conferência no navegador
 
@@ -58,6 +60,9 @@ Ainda sem registro de conferência pelo dono:
   leque, em 390×844 e 1440×900, tema escuro).
 - Papéis de acesso.
 - Clientes afetados por uma porta PON (ícone na aba Portas PON da OLT).
+- Derivação de ponta a ponta: numa CEO de passagem, cortar uma fibra, ligar a parte que chega num 1:2,
+  a saída 1 do 1:2 na entrada de um 1:8 (arrastando) e a saída 2 na parte que segue; rastrear de cada
+  cliente até a OLT e ver o impacto da porta PON com os dois lados.
 - Barra fina: ícones a 10px um do outro e o do tema alinhado (corrigido em 2026-12-06).
 - Cabos afetados no impacto (roxo fino; cabo analisado por cima).
 - Histórico: gaveta do detalhe em tela cheia no celular e Escape fechando no computador.

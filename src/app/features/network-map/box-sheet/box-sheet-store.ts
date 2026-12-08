@@ -312,6 +312,16 @@ export class BoxSheetStore {
     );
   }
 
+  /** Liga a saída de um splitter à entrada de outro desta caixa, sem snackbar (diagrama com Desfazer). */
+  feedSplitter(splitterId: string, outputPortId: string, inputPortId: string, done: Done): void {
+    this.runQuiet(this.splitterApi.feed(splitterId, outputPortId, { inputPortId }), (error) => done(error));
+  }
+
+  /** Desfaz a ligação da saída com o outro splitter. */
+  unfeedSplitter(splitterId: string, outputPortId: string, done: Done): void {
+    this.runQuiet(this.splitterApi.unfeed(splitterId, outputPortId), (error) => done(error));
+  }
+
   // --- Sangria (fibra cortada nesta caixa) --------------------------------------
 
   /** Corta a fibra nesta caixa; `done` recebe o erro traduzido ou nulo. */

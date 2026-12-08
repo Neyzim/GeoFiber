@@ -37,6 +37,22 @@
         <button mat-flat-button type="button" data-action="concluir" (click)="done.emit()">Concluir</button>
       </div>
     }
+    @case ('feed') {
+      <strong class="panel__title">Ligação entre splitters</strong>
+      <p class="panel__link">
+        <span>{{ v.from }}</span>
+        <span aria-hidden="true">→</span>
+        <span>{{ v.to }}</span>
+      </p>
+      <div class="panel__actions">
+        @if (canEdit()) {
+          <button mat-stroked-button type="button" class="panel__danger" data-action="desfazer-ligacao" (click)="undoFeed.emit()">
+            Desfazer ligação
+          </button>
+        }
+        <button mat-flat-button type="button" data-action="concluir" (click)="done.emit()">Concluir</button>
+      </div>
+    }
     @case ('port') {
       <strong class="panel__title">Porta P{{ v.cell.number }}</strong>
       @if (v.cell.customer; as customer) {

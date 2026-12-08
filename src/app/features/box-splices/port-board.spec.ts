@@ -61,6 +61,13 @@ describe('PortBoardComponent', { timeout: 20000 }, () => {
     expect(el().textContent).toContain('Sem fibra na entrada');
   });
 
+  it('entrada alimentada por outro splitter mostra de onde vem o sinal', () => {
+    render([{ ...splitterGroup(), inputFeed: 'Splitter 1:2 · saída 1' }]);
+    const input = el().querySelector('.ports__input');
+    expect(input?.textContent).toContain('Entrada: Splitter 1:2 · saída 1');
+    expect(input?.classList.contains('ports__input--none')).toBe(false);
+  });
+
   it('leque da porta ocupada na cor da fibra de entrada; livre tracejado', () => {
     const group = splitterGroup();
     group.inputFiber = {

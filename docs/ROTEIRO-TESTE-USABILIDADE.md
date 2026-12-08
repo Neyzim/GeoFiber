@@ -34,6 +34,9 @@ Leia uma de cada vez. Para cada uma, anote: se conseguiu, quanto tempo levou, on
    Observe: se entende tubo e fibra pelas cores; se acha a aba Fibras.
 4. **Fazer uma fusão.** "Na CEO, emende a fibra 1 do cabo que chega com a fibra 1 do cabo novo."
    Observe: se encontra o diagrama de fusões; se os dois toques para emendar parecem naturais.
+   Se der tempo: "Nessa CEO, corte a fibra 2 do cabo que passa, ligue a parte que chega num splitter 1:2
+   e a saída 1 dele num 1:8." Observe: se acha "Cortar aqui"; se arrastar uma saída até a entrada do
+   outro splitter parece natural.
 5. **Ligar a OLT.** "Ligue a porta PON 1 da OLT na fibra que leva o sinal para a rede."
    Observe: se entende "Ligar fibra"; se sabe qual fibra escolher.
 6. **Cadastrar um cliente.** "Cadastre um cliente perto da CTO-02 e ligue ele numa porta livre."

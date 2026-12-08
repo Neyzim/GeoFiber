@@ -69,6 +69,27 @@ describe('BoardPanelComponent', { timeout: 20000 }, () => {
     expect(events).toEqual(['undo', 'done', 'trace']);
   });
 
+  it('ligação entre splitters: de onde para onde, Desfazer ligação e Concluir; só leitura sem desfazer', () => {
+    const view: PanelView = {
+      kind: 'feed',
+      from: 'Saída 1 do Splitter 1:2',
+      to: 'Splitter 1:8',
+      splitterId: 'up',
+      outputPortId: 'up-o1',
+    };
+    render(view);
+    expect(text()).toMatch(/Saída 1 do Splitter 1:2\s*→\s*Splitter 1:8/);
+    const events: string[] = [];
+    fixture.componentInstance.undoFeed.subscribe(() => events.push('undo'));
+    fixture.componentInstance.done.subscribe(() => events.push('done'));
+    button('desfazer-ligacao')!.click();
+    button('concluir')!.click();
+    expect(events).toEqual(['undo', 'done']);
+    fixture.componentRef.setInput('canEdit', false);
+    fixture.detectChanges();
+    expect(button('desfazer-ligacao')).toBeNull();
+  });
+
   it('porta ocupada: cliente, Liberar e Abrir ficha', () => {
     render({ kind: 'port', cell: OCCUPIED });
     expect(text()).toContain('Maria');

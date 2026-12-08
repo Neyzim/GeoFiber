@@ -50,6 +50,18 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
   fixed(/^Fiber is BROKEN and cannot be cut$/, 'Fibra rompida não pode ser cortada.'),
   fixed(/^Fiber is RESERVED and cannot be cut$/, 'Fibra reservada não pode ser cortada.'),
   fixed(
+    /^(Only an output can feed another splitter|Only an input can be fed)$/,
+    'Ligue a saída de um splitter à entrada de outro.',
+  ),
+  fixed(/^A splitter cannot feed itself$/, 'Um splitter não pode alimentar a si mesmo.'),
+  fixed(/^Splitters must be in the same box$/, 'Os dois splitters precisam estar na mesma caixa.'),
+  fixed(/^Splitter port is not free$/, 'Essa porta do splitter já está em uso.'),
+  fixed(/^This link would make a loop$/, 'Essa ligação faria o sinal voltar para o mesmo splitter.'),
+  fixed(
+    /^Splitter port is linked to another splitter$/,
+    'Essa porta está ligada a outro splitter; desfaça essa ligação antes.',
+  ),
+  fixed(
     /^Cable still has fibers connected at a detached element$/,
     'O cabo ainda tem fibras ligadas no elemento que você tentou remover.',
   ),

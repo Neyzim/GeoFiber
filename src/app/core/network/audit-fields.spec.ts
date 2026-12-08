@@ -110,6 +110,16 @@ describe('audit-fields', () => {
       expect(afterOf('FIBER', 'startBoxId', 'x')).toEqual({ key: 'startBoxId', label: 'Começa num corte', before: '', after: 'Sim' });
     });
 
+    it('splitter ligado em splitter: mostra se a porta está ligada e a perda, sem o id da outra porta', () => {
+      const rows = fieldRows(
+        item('SPLITTER_PORT', 'UPDATE', { linkedPortId: null, linkAttenuationDb: null }, { linkedPortId: 'x', linkAttenuationDb: 0.5 }),
+      );
+      expect(rows).toEqual([
+        { key: 'linkedPortId', label: 'Ligada a outro splitter', before: 'Não', after: 'Sim' },
+        { key: 'linkAttenuationDb', label: 'Perda da ligação', before: '—', after: '0,5 dB' },
+      ]);
+    });
+
     it('rótulos por chave e por tipo', () => {
       const label = (kind: AuditKind, key: string) => afterOf(kind, key, 'x')?.label;
       expect(label('BOX', 'type')).toBe('Tipo');

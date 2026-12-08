@@ -142,7 +142,7 @@ Todos os caminhos são relativos a `/api/v1`.
 | `unifilar.ts` | Lados da linha do topo das fichas: `boxSides`, `cableSides`, `oltSides`, `customerSides`; `splitVisible` mostra até 3 de cada lado e o "+N". |
 | `occupancy.ts` | Contas de ocupação: portas de atendimento, saídas de splitter, portas PON e fibras do tubo. |
 | `splice-board.ts` | Regras da emenda: `usedEnd` (ponta pelo papel do cabo), `fiberPick` (livre ou o motivo), `attachmentText`, `defaultSpliceCables`, `describeTraySummary`. |
-| `fiber-destinations.ts` | Diagrama de fusões: `boxFiberMap` (cabos na ordem chega → passa → sai, tubos com ocupação, cada fibra com o destino em frase: "→ CABO · Verde 1", "→ Splitter 1:8", "→ porta 3 · Maria", "livre"…) e `boxSplitters` (entrada e saídas). `fiberRoleAt`: papel da fibra na caixa — pedaço de fibra cortada ali (sangria, RI-62) chega (`endBoxId`) ou sai (`startBoxId`); senão, o do cabo. `splice-columns` marca `passThrough` (pode cortar) e `cut` ("· chega" / "· segue"). |
+| `fiber-destinations.ts` | Diagrama de fusões: `boxFiberMap` (cabos na ordem chega → passa → sai, tubos com ocupação, cada fibra com o destino em frase: "→ CABO · Verde 1", "→ Splitter 1:8", "→ porta 3 · Maria", "livre"…) e `boxSplitters` (entrada e saídas). `fiberRoleAt`: papel da fibra na caixa — pedaço de fibra cortada ali (sangria, RI-62) chega (`endBoxId`) ou sai (`startBoxId`); senão, o do cabo. `splice-columns` marca `passThrough` (pode cortar) e `cut` ("· chega" / "· segue"). `splitterPortName`: "Splitter 1:2 · saída 1"; splitter ligado em splitter (RI-63) vem em `linkedPortId` nas duas portas: a saída fica "→ Splitter 1:8" e a entrada "← Splitter 1:2 · saída 1". |
 | `splice-plan.ts` | `trayForNewSplice` (primeira bandeja com espaço, senão criar a próxima com 12 posições, ou caixa cheia pelo `trayCapacity`), `spliceSides` (quem é entrada: chega antes de passa antes de sai; pontas explícitas) e `trayChoiceText`. |
 
 Os formulários ficam em `shared/network/` (OLT e caixa) e `shared/cable/` (cabo); cada um salva
@@ -212,12 +212,12 @@ linhas das fichas (topo e diagramas) usam a forma de `line-state-style.ts` (RI-2
 | `port-board.ts` | Portas da CTO: leque do splitter conectorizado (cheio na cor da entrada quando ocupada, tracejado quando livre), portas diretas com a bolinha da fibra, aviso e "+ Splitter" sem splitter; `portAt(x, y)`. |
 | `waiting-list.ts` | "Aguardando instalação": iniciais, nome, endereço e alça; `pick` no `pointerdown`, `tapItem` no toque. |
 | `board-help.ts` | "?" no canto superior direito: a dica de uso (e a legenda 1–12 na aba Fusões) abre com o mouse por cima ou o foco pelo teclado; no toque, abre e fecha. |
-| `board-panel.ts` | Painel de baixo (celular) / coluna de 360px (computador), só com algo escolhido: escolhido com Cancelar, emenda (fibras, perda, lugar, Desfazer fusão, Rastrear sinal, Concluir), porta (cliente, Liberar, Abrir ficha). |
+| `board-panel.ts` | Painel de baixo (celular) / coluna de 360px (computador), só com algo escolhido: escolhido com Cancelar, emenda (fibras, perda, lugar, Desfazer fusão, Rastrear sinal, Concluir), ligação entre splitters (`feed`: Desfazer ligação, Concluir), porta (cliente, Liberar, Abrir ficha). |
 | `undo-toast.ts` | Aviso com Desfazer por 2,8s (`UNDO_MS`), `role="status"` e `aria-live="polite"`. |
 | `shared/network/splitter-dialog.ts` | "+ Splitter": só a divisão (padrão 1:8); a página cria conectorizado e balanceado. |
-| `core/network/splice-columns.ts` | Opções das colunas (cabos chega → passa → sai, depois splitters; conectorizado só com a entrada), linhas (`BoardRow`: livre, ligada com `linkedKey`/`spliceId`, ocupada com o motivo de `fiberPick`; `awayText` quando a outra ponta não está visível), colunas iniciais. |
+| `core/network/splice-columns.ts` | Opções das colunas (cabos chega → passa → sai, depois splitters; conectorizado só com a entrada), linhas (`BoardRow`: livre, ligada com `linkedKey`/`spliceId` (porta de splitter ligada a outro splitter: `linkedKey` `s:`), ocupada com o motivo de `fiberPick`; `awayText` quando a outra ponta não está visível), colunas iniciais. |
 | `core/network/splice-geometry.ts` | `rowY`, `curve`, `hitRow`, `autoScrollStep`, `fanPaths`. |
-| `core/network/port-board.ts` | `isConnectorized` (`connectorized` do backend; se faltar: alguma saída com porta), `ctoPortGroups`, `waitingCustomers` (ACTIVE, sem porta, CTO mais próxima é esta, até 500m). |
+| `core/network/port-board.ts` | `isConnectorized` (`connectorized` do backend; se faltar: alguma saída com porta), `ctoPortGroups` (`inputFeed` quando a entrada vem de outro splitter), `waitingCustomers` (ACTIVE, sem porta, CTO mais próxima é esta, até 500m). |
 | `shared/common/drag-tracker.ts` | Toque × arrasto (6px), sem Angular. |
 | `core/services/map-return.ts` | Recado em memória para o mapa: selecionar (e centralizar) a caixa ou o cabo quando a rede carregar. |
 
