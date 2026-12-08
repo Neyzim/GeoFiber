@@ -1,10 +1,13 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { EMPTY, Observable, Subscription, expand, map, reduce } from 'rxjs';
 import { parseApiError } from '../../core/api/api-error';
 import { AuditDetail, AuditEntry, AuditFilters } from '../../core/api/audit-types';
 import { AuditApi } from '../../core/api/resources/audit-api';
 
 const PAGE_SIZE = 30;
+/** Planilha do histórico: páginas de 100, até 50 (5.000 entradas). */
+const EXPORT_PAGE_SIZE = 100;
+const EXPORT_MAX_PAGES = 50;
 
 /**
  * Lista do histórico de alterações (`HistoryPage`, `/historico`). Mudar filtro volta à primeira página;
@@ -78,6 +81,30 @@ export class HistoryStore {
         this._detailLoading.set(false);
       },
     });
+  }
+
+  /**
+   * Todas as entradas com os filtros atuais, para a planilha (RI-60): pede página por página até
+   * acabar ou chegar a 5.000; `truncated` diz se ficou algo de fora.
+   */
+  exportEntries(): Observable<{ entries: readonly AuditEntry[]; truncated: boolean }> {
+    const filters = this._filters();
+    const fetchPage = (page: number) =>
+      this.api.list({ ...filters, page, size: EXPORT_PAGE_SIZE }).pipe(map((result) => ({ page, result })));
+    return fetchPage(0).pipe(
+      expand(({ page, result }) =>
+        result.hasMore === true && page + 1 < EXPORT_MAX_PAGES ? fetchPage(page + 1) : EMPTY,
+      ),
+      reduce(
+        (acc, { page, result }) => {
+          const known = new Set(acc.entries.map((e) => e.id));
+          const entries = [...acc.entries, ...(result.items ?? []).filter((e) => !known.has(e.id))];
+          const truncated = result.hasMore === true && page + 1 >= EXPORT_MAX_PAGES;
+          return { entries, truncated };
+        },
+        { entries: [] as AuditEntry[], truncated: false as boolean },
+      ),
+    );
   }
 
   private fetch(page: number, append: boolean): void {

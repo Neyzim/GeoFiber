@@ -11,6 +11,9 @@ import { entrySentence, groupByDay, periodBounds, personName, timeLabel } from '
 import { PageHeaderComponent } from '../../shared/shell/page-header';
 import { HistoryDetail } from './history-detail';
 import { HistoryStore } from './history-store';
+import { CsvDownloadService } from '../../core/reports/csv-download';
+import { auditCsv } from '../../core/reports/report-csv';
+import { NotificationService } from '../../core/services/notification';
 
 const SEARCH_DELAY_MS = 300;
 
@@ -32,6 +35,9 @@ export class HistoryPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly download = inject(CsvDownloadService);
+  private readonly notifications = inject(NotificationService);
+  protected readonly exporting = signal(false);
 
   protected readonly kinds: readonly { value: AuditKind; label: string }[] = [
     { value: 'OLT', label: 'OLT' },
@@ -132,5 +138,27 @@ export class HistoryPage implements OnInit {
   private clearSearchTimer(): void {
     if (this.searchTimer !== null) clearTimeout(this.searchTimer);
     this.searchTimer = null;
+  }
+
+  /** "Baixar planilha": todas as entradas com os filtros da tela (até 5.000), em CSV (RI-60). */
+  protected exportCsv(): void {
+    if (this.exporting()) return;
+    this.exporting.set(true);
+    this.store
+      .exportEntries()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ entries, truncated }) => {
+          this.exporting.set(false);
+          this.download.save('historico.csv', auditCsv(entries));
+          if (truncated) {
+            this.notifications.info('A planilha tem as 5.000 alterações mais recentes. Use os filtros para ver as outras.');
+          }
+        },
+        error: (error: unknown) => {
+          this.exporting.set(false);
+          this.notifications.apiError(error);
+        },
+      });
   }
 }

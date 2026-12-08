@@ -494,6 +494,13 @@ export class GeoMapComponent implements OnDestroy {
       return;
     }
     const center = map.getCenter();
+    const bounds = map.getBounds();
+    this.viewport.rememberArea({
+      south: bounds.getSouth(),
+      west: bounds.getWest(),
+      north: bounds.getNorth(),
+      east: bounds.getEast(),
+    });
     this.viewChanged.emit({ center: { lat: center.lat, lng: center.lng }, zoom: map.getZoom() });
   }
 

@@ -7,6 +7,9 @@ import { UserResponse } from '../../core/api/api-types';
 import { MembersApi } from '../../core/api/resources/members-api';
 import { HistoryPage } from './history-page';
 import { HistoryStore } from './history-store';
+import { CsvDownloadService } from '../../core/reports/csv-download';
+import { NotificationService } from '../../core/services/notification';
+import { auditCsv } from '../../core/reports/report-csv';
 
 const maria: UserResponse = { id: 'u1', name: 'Maria Silva', email: 'm@x.com', role: 'MEMBER', active: true };
 
@@ -37,12 +40,15 @@ interface FakeStore {
   load: ReturnType<typeof vi.fn>;
   more: ReturnType<typeof vi.fn>;
   select: ReturnType<typeof vi.fn>;
+  exportEntries: ReturnType<typeof vi.fn>;
   detail: WritableSignal<AuditDetail | null>;
   detailLoading: WritableSignal<boolean>;
   detailError: WritableSignal<string | null>;
 }
 
-function setup(options: { item?: string; entries?: AuditEntry[]; members?: UserResponse[] } = {}) {
+function setup(options: { item?: string; entries?: AuditEntry[]; members?: UserResponse[]; truncated?: boolean } = {}) {
+  const download = { save: vi.fn() };
+  const notifications = { info: vi.fn(), apiError: vi.fn(), success: vi.fn(), warning: vi.fn() };
   const store: FakeStore = {
     entries: signal(
       options.entries ?? [entry('e1', localAt(0, 10, 30)), entry('e2', localAt(1, 9, 5), 'u9', 'Pedro')],
@@ -56,6 +62,7 @@ function setup(options: { item?: string; entries?: AuditEntry[]; members?: UserR
     load: vi.fn(),
     more: vi.fn(),
     select: vi.fn(),
+    exportEntries: vi.fn(() => of({ entries: [entry('e1', '2026-12-06T10:00:00Z')], truncated: options.truncated ?? false })),
     detail: signal(null),
     detailLoading: signal(false),
     detailError: signal(null),
@@ -65,6 +72,8 @@ function setup(options: { item?: string; entries?: AuditEntry[]; members?: UserR
     providers: [
       provideRouter([]),
       { provide: MembersApi, useValue: { list: () => of(options.members ?? [maria]) } },
+      { provide: CsvDownloadService, useValue: download },
+      { provide: NotificationService, useValue: notifications },
       {
         provide: ActivatedRoute,
         useValue: { snapshot: { queryParamMap: convertToParamMap(options.item ? { item: options.item } : {}) } },
@@ -74,7 +83,7 @@ function setup(options: { item?: string; entries?: AuditEntry[]; members?: UserR
   TestBed.overrideComponent(HistoryPage, { set: { providers: [{ provide: HistoryStore, useValue: store }] } });
   const fixture = TestBed.createComponent(HistoryPage);
   fixture.detectChanges();
-  return { fixture, store };
+  return { fixture, store, download, notifications };
 }
 
 type Fixture = ComponentFixture<HistoryPage>;
@@ -248,4 +257,19 @@ describe('HistoryPage', { timeout: 20000 }, () => {
     fixture.detectChanges();
     expect(root(fixture).querySelector('[data-action="carregar-mais"]')).toBeNull();
   });
+
+  it('Baixar planilha leva as entradas com os filtros da tela', () => {
+    const { fixture, store, download, notifications } = setup();
+    q(fixture, '[data-action="planilha"]').click();
+    expect(store.exportEntries).toHaveBeenCalled();
+    expect(download.save).toHaveBeenCalledWith('historico.csv', auditCsv([entry('e1', '2026-12-06T10:00:00Z')]));
+    expect(notifications.info).not.toHaveBeenCalled();
+  });
+
+  it('planilha cortada em 5.000 avisa', () => {
+    const { fixture, notifications } = setup({ truncated: true });
+    q(fixture, '[data-action="planilha"]').click();
+    expect(notifications.info).toHaveBeenCalledWith('A planilha tem as 5.000 alterações mais recentes. Use os filtros para ver as outras.');
+  });
 });
+

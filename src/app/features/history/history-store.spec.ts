@@ -135,4 +135,28 @@ describe('HistoryStore', () => {
     a.next({ id: 'A', items: [] });
     expect(store.detail()?.id).toBe('B');
   });
+
+  it('exportEntries junta as páginas de 100 com os filtros até acabar', () => {
+    const { store, api } = setup([
+      { items: [entry('a'), entry('b')], hasMore: true },
+      { items: [entry('a'), entry('b')], hasMore: true },
+      { items: [entry('c')], hasMore: false },
+    ]);
+    store.setFilters({ kind: 'CABLE' });
+    let result: { entries: readonly AuditEntry[]; truncated: boolean } | undefined;
+    store.exportEntries().subscribe((value) => (result = value));
+    expect(api.list).toHaveBeenCalledWith({ kind: 'CABLE', page: 0, size: 100 });
+    expect(api.list).toHaveBeenLastCalledWith({ kind: 'CABLE', page: 1, size: 100 });
+    expect(result?.entries.map((e) => e.id)).toEqual(['a', 'b', 'c']);
+    expect(result?.truncated).toBe(false);
+  });
+
+  it('exportEntries para em 50 páginas e avisa que cortou', () => {
+    const { store, api } = setup([{ items: [entry('a')], hasMore: true }]);
+    let result: { entries: readonly AuditEntry[]; truncated: boolean } | undefined;
+    store.exportEntries().subscribe((value) => (result = value));
+    expect(api.list).toHaveBeenCalledTimes(50);
+    expect(result?.truncated).toBe(true);
+  });
 });
+

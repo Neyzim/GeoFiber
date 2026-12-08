@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import * as L from 'leaflet';
 import { GeoPoint } from '../models/geo.model';
+import type { GeoArea } from '../reports/report-csv';
 
 /** Zoom aplicado ao centralizar em um único elemento. */
 const FOCUS_ZOOM = 17;
@@ -28,12 +29,19 @@ export interface ViewTarget {
 @Injectable({ providedIn: 'root' })
 export class MapViewportService {
   private readonly map = signal<L.Map | null>(null);
+  private readonly _lastArea = signal<GeoArea | null>(null);
+  /** Última área vista no mapa (fica depois que o mapa sai da tela): "região" dos relatórios. */
+  readonly lastArea = this._lastArea.asReadonly();
   private pending: ViewTarget | null = null;
   private pendingTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Registra (ou limpa, com `null`) o mapa ativo. */
   register(map: L.Map | null): void {
     this.map.set(map);
+  }
+
+  rememberArea(area: GeoArea): void {
+    this._lastArea.set(area);
   }
 
   /** `true` quando já existe um mapa pronto para navegar. */

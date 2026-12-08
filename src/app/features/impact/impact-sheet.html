@@ -33,6 +33,13 @@
         <p class="sheet__hint" data-truncated>{{ note }}</p>
       }
 
+      @if (hasCustomers()) {
+        <button mat-stroked-button type="button" data-action="planilha" (click)="exportCsv()">
+          <mat-icon>download</mat-icon>
+          Baixar planilha
+        </button>
+      }
+
       @for (box of boxes(); track box.id) {
         <section class="sheet__section">
           <button type="button" class="sheet__link" data-box (click)="focusBox.emit(box.id!)">
