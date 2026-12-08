@@ -17,6 +17,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ComponentType } from '@angular/cdk/portal';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { ChangePasswordDialogComponent } from '../../shared/shell/change-password-dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TraceSheetComponent } from '../trace/trace-sheet';
@@ -77,6 +78,7 @@ import {
   CableEndSuggestion,
   CableFormData,
   CableFormDialogComponent,
+  draftStops,
 } from '../../shared/cable/cable-form-dialog';
 import { EDIT_ACTION, GeoMapComponent } from '../../shared/map/geo-map';
 import { LegendGroup, LegendLeaf, MapLegendComponent } from '../../shared/map/map-legend';
@@ -208,6 +210,10 @@ export class NetworkMapPage implements OnInit {
   }
 
   /** Troca de provedor pelo menu da conta; com sucesso, o app recarrega do zero. */
+  protected openChangePassword(): void {
+    this.dialog.open(ChangePasswordDialogComponent, { width: '420px', maxWidth: '95vw' });
+  }
+
   protected switchTenant(tenantId: string): void {
     this.session.switchTenant(tenantId).subscribe({
       error: (error: { message: string }) => this.notifications.error(error.message),
@@ -699,6 +705,11 @@ export class NetworkMapPage implements OnInit {
     void this.router.navigate(['/caixas', boxId, 'fusoes']);
   }
 
+  /** "Ligar fibras às portas" na ficha da OLT: abre o quadro de ligações (RI-59). */
+  protected openOltLinks(oltId: string): void {
+    void this.router.navigate(['/olts', oltId, 'ligacoes']);
+  }
+
   ngOnInit(): void {
     this.repository.load();
   }
@@ -725,7 +736,7 @@ export class NetworkMapPage implements OnInit {
       this.notifications.info('Escolha o tipo e clique no mapa para criar. ESC encerra.');
     } else if (tool === 'addCable') {
       this.notifications.info(
-        'Clique no mapa para traçar o cabo; clique numa OLT ou caixa para começar ou terminar nela. Duplo clique finaliza; ESC cancela.',
+        'Toque no mapa para traçar o cabo; toque numa OLT ou caixa para começar ou terminar nela. "Concluir" termina; o X cancela.',
       );
     } else if (tool === 'move') {
       this.notifications.info('Arraste uma OLT ou caixa para corrigir a posição. ESC encerra.');
@@ -1057,7 +1068,7 @@ export class NetworkMapPage implements OnInit {
     this.cableDraftPoints.set([...points, position]);
     this.cableDraftSnaps.update((snaps) => [...snaps, snap]);
     this.notifications.info(
-      `${points.length + 1} vértice(s) no traçado. Duplo clique para finalizar; ESC cancela.`,
+      `${points.length + 1} ponto(s) no traçado. "Concluir" termina; o X cancela.`,
     );
   }
 
@@ -1066,8 +1077,8 @@ export class NetworkMapPage implements OnInit {
     this.cableDraftSnaps.set([]);
   }
 
-  /** Conclui o desenho: início = encaixe do 1º vértice; fim = encaixe do último. */
-  private finishCable(): void {
+  /** Conclui o desenho: cada caixa/OLT encaixada vira uma parada do cabo, em ordem (RI-58 e). */
+  protected finishCable(): void {
     if (this.activeTool() !== 'addCable') {
       return;
     }
@@ -1076,13 +1087,11 @@ export class NetworkMapPage implements OnInit {
       this.notifications.warning('Clique ao menos em dois pontos para traçar o cabo.');
       return;
     }
-    const snaps = this.cableDraftSnaps();
     this.openCableForm({
       mode: 'create',
       points,
       role: this.activeRole(),
-      start: snaps[0] ?? undefined,
-      end: snaps[snaps.length - 1] ?? undefined,
+      stops: draftStops(this.cableDraftSnaps()),
     });
   }
 

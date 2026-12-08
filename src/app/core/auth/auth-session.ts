@@ -112,6 +112,17 @@ export class AuthSession {
     );
   }
 
+  /**
+   * Troca a própria senha (RI-61) e segue com o token novo, na mesma tela. As outras sessões da pessoa
+   * caem no servidor. Com erro, devolve a mensagem (ex.: "A senha atual não confere.").
+   */
+  changePassword(currentPassword: string, newPassword: string): Observable<void> {
+    return this.api.changePassword({ currentPassword, newPassword }).pipe(
+      map((response) => this.accept(response)),
+      catchError((error: unknown) => throwError(() => parseApiError(error))),
+    );
+  }
+
   /** Abre uma demonstração nova e recarrega o app do zero, como na troca de provedor. */
   startDemo(): Observable<void> {
     return this.api.startDemo().pipe(

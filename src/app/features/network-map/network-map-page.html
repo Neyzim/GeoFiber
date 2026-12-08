@@ -7,10 +7,12 @@
     [otherTenants]="session.otherTenants()"
     [canEdit]="editable()"
     [isAdmin]="session.isAdmin()"
+    [hasNetwork]="session.tenantId() !== null"
     [isPlatformAdmin]="session.isPlatformAdmin()"
     [isDark]="theme.isDark()"
     (switchTenant)="switchTenant($event)"
     (signOut)="session.logout()"
+    (changePassword)="openChangePassword()"
     (toggleTheme)="theme.toggle()"
     (viewHelp)="openViewHelp()"
     (glossary)="openGlossary()"
@@ -74,7 +76,9 @@
         [label]="label"
         [color]="previewColor()"
         (reopen)="reopenPicker()"
+        [canFinish]="activeTool() === 'addCable' ? cableDraftPoints().length >= 2 : null"
         (cancel)="setTool('select')"
+        (finish)="finishCable()"
       />
     }
 
@@ -107,7 +111,7 @@
           } @else if (activeTool() === 'addCable') {
             <app-map-type-picker
               title="Função do cabo"
-              hint="Clique para traçar; duplo clique termina."
+              hint="Toque para traçar; Concluir termina."
               sample="cable"
               [options]="roleOptions()"
               [activeKey]="activeRole()"
@@ -168,6 +172,7 @@
           (impact)="openImpact('olts', olt.id)"
           (impactPort)="openImpact('olt-ports', $event)"
           (tracePort)="openTrace('FIBER', $event, 'DOWNSTREAM')"
+          (openLinks)="openOltLinks(olt.id)"
           (remove)="removeSelectedElement()"
           [canEdit]="editable()"
           (closed)="closeSheet()"
