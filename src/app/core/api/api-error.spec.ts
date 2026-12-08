@@ -90,11 +90,31 @@ describe('parseApiError', () => {
     expect(result.message).toContain('ponta B');
   });
 
+  it('traduz a troca de tipo bloqueada do splitter', () => {
+    const result = parseApiError(httpError(409, { detail: 'Splitter outputs are in use' }));
+    expect(result.message).toBe('Não dá para trocar: alguma saída deste splitter tem fibra ou cliente ligado.');
+  });
+
   it('translates the connectorized splitter output rule', () => {
     const result = parseApiError(httpError(409, { detail: 'Connectorized splitter outputs do not take fibers' }));
     expect(result.message).toBe(
-      'Este splitter é conectorizado: cada saída já é uma porta de atendimento e não recebe fibra.',
+      'Este splitter tem saídas para clientes: cada saída já é uma porta de atendimento e não recebe fibra.',
     );
+  });
+
+  it.each([
+    ['Fiber can only be cut at a pass-through box inside its piece', 'Só dá para cortar a fibra numa caixa por onde ela passa.'],
+    ['Fiber is not cut at this box', 'Esta fibra não está cortada nesta caixa.'],
+    ['Cut fiber ends are in use', 'Desfaça as emendas das duas partes antes de desfazer o corte.'],
+    [
+      'Cable has fibers cut at a box that would leave or move',
+      'Este cabo tem fibras cortadas numa caixa que sairia ou mudaria de lugar na lista.',
+    ],
+    ['Fiber is cut; undo the cuts first', 'Esta fibra está cortada; desfaça os cortes antes.'],
+    ['Fiber is BROKEN and cannot be cut', 'Fibra rompida não pode ser cortada.'],
+    ['Fiber is RESERVED and cannot be cut', 'Fibra reservada não pode ser cortada.'],
+  ])('sangria: traduz "%s"', (detail, message) => {
+    expect(parseApiError(httpError(409, { detail })).message).toBe(message);
   });
 
   it('translates a broken fiber', () => {

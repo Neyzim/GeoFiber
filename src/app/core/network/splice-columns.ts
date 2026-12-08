@@ -10,7 +10,11 @@ import { opticalColor } from './optical-catalog';
 import { isConnectorized } from './port-board';
 import { defaultSpliceCables, fiberPick } from './splice-board';
 
-export type ColumnSource = { kind: 'cable'; cableId: string; tube: number } | { kind: 'splitter'; splitterId: string };
+/** Coluna do quadro: tubo de um cabo, splitter ou (na OLT) as portas PON de uma placa. */
+export type ColumnSource =
+  | { kind: 'cable'; cableId: string; tube: number }
+  | { kind: 'splitter'; splitterId: string }
+  | { kind: 'pon'; slot: number };
 
 export interface SourceOption {
   key: string;
@@ -21,7 +25,8 @@ export interface SourceOption {
 
 export type BoardEndpoint =
   | { kind: 'fiber'; fiberId: string; end: FiberEnd }
-  | { kind: 'splitter-port'; splitterId: string; portId: string };
+  | { kind: 'splitter-port'; splitterId: string; portId: string }
+  | { kind: 'olt-port'; portId: string };
 
 export interface BoardRow {
   key: string;
@@ -37,19 +42,27 @@ export interface BoardRow {
   linkedKey?: string;
   /** "→ Cabo 03, Azul 4" quando a outra ponta não está em nenhuma coluna visível. */
   awayText?: string;
+  /** Fibra livre que passa direto pela caixa: pode ser cortada aqui (sangria). */
+  passThrough?: true;
+  /** Pedaço de fibra cortada nesta caixa: o que chega ou o que segue. */
+  cut?: 'arrives' | 'leaves';
 }
 
 const ROLE_SHORT: Record<AttachmentRole, string> = { END: 'chega', PASS_THROUGH: 'passa', START: 'sai' };
+const CUT_TEXT = { arrives: 'chega', leaves: 'segue' } as const;
 
 export function rowKey(endpoint: BoardEndpoint): string {
-  return endpoint.kind === 'fiber' ? `f:${endpoint.fiberId}` : `s:${endpoint.portId}`;
+  if (endpoint.kind === 'fiber') return `f:${endpoint.fiberId}`;
+  return endpoint.kind === 'olt-port' ? `o:${endpoint.portId}` : `s:${endpoint.portId}`;
 }
 
-function sourceKey(source: ColumnSource): string {
-  return source.kind === 'cable' ? `c:${source.cableId}` : `s:${source.splitterId}`;
+/** Chave da opção do seletor que mostra esta coluna. */
+export function sourceKey(source: ColumnSource): string {
+  if (source.kind === 'cable') return `c:${source.cableId}`;
+  return source.kind === 'pon' ? `p:${source.slot}` : `s:${source.splitterId}`;
 }
 
-function tubeLabel(number: number, color: OpticalColor | undefined): string {
+export function tubeLabel(number: number, color: OpticalColor | undefined): string {
   return color ? `Tubo ${opticalColor(color).label}` : `Tubo ${number}`;
 }
 
@@ -108,12 +121,22 @@ function fiberRow(
 ): BoardRow {
   const info = row.fiber;
   const endpoint: BoardEndpoint = { kind: 'fiber', fiberId: info.id, end: row.end };
+  const boxId = overview.box?.id ?? '';
+  const cut: BoardRow['cut'] = !boxId
+    ? undefined
+    : info.endBoxId === boxId
+      ? 'arrives'
+      : info.startBoxId === boxId
+        ? 'leaves'
+        : undefined;
+  const color = info.color ? opticalColor(info.color).label : 'Fibra';
   const base = {
     key: rowKey(endpoint),
-    label: info.color ? opticalColor(info.color).label : 'Fibra',
+    label: cut ? `${color} · ${CUT_TEXT[cut]}` : color,
     number: two(info.numberInTube),
     color: info.color,
     endpoint,
+    ...(cut ? { cut } : {}),
   };
   const destination = row.destination;
   if (destination.kind === 'splice') {
@@ -138,7 +161,10 @@ function fiberRow(
       awayText: visible.has(linkedKey) ? undefined : splitterAway(overview, portId),
     };
   }
-  if (destination.kind === 'free' || destination.kind === 'pass-through') {
+  if (destination.kind === 'pass-through') {
+    return { ...base, state: 'free', reason: null, passThrough: true };
+  }
+  if (destination.kind === 'free') {
     return { ...base, state: 'free', reason: null };
   }
   const pick = fiberPick(info, row.end, { boxId: overview.box?.id ?? '', splices: overview.splices ?? [] });
@@ -195,6 +221,7 @@ export function columnRows(
   visible: ReadonlySet<string>,
 ): BoardRow[] {
   if (source.kind === 'splitter') return splitterRows(overview, index, source.splitterId, visible);
+  if (source.kind === 'pon') return [];
   const tube = cableTube(boxFiberMap(overview, index), source);
   return (tube?.rows ?? []).map((row) => fiberRow(overview, index, row, visible));
 }

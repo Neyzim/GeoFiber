@@ -300,6 +300,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Troca a própria senha
+         * @description Confere a senha atual (400 "A senha atual não confere."), grava a nova (mínimo de 8 caracteres), encerra todas as sessões da pessoa e devolve um par novo para esta (cookie novo).
+         */
+        put: operations["changePassword"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -440,6 +460,23 @@ export interface paths {
          * @description Tudo ou nada: qualquer falha desfaz a importação inteira. Não apaga nada.
          */
         post: operations["importNetwork"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fibers/{fiberId}/cuts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Corta a fibra numa caixa de passagem do cabo (sangria): a fibra vira dois pedaços, com pontas livres na caixa */
+        post: operations["cut"];
         delete?: never;
         options?: never;
         head?: never;
@@ -869,6 +906,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/occupancy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ocupação da rede
+         * @description Cada porta PON com os clientes que atende e cada CTO com as portas livres, ocupadas e indisponíveis.
+         */
+        get: operations["occupancy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/users": {
         parameters: {
             query?: never;
@@ -1131,6 +1188,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fibers/{fiberId}/cuts/{boxId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Desfaz o corte da fibra na caixa (as duas pontas do corte precisam estar livres) */
+        delete: operations["uncut"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/boxes/{boxId}/splices/{spliceId}": {
         parameters: {
             query?: never;
@@ -1195,6 +1269,16 @@ export interface components {
             color?: "GREEN" | "YELLOW" | "WHITE" | "BLUE" | "RED" | "VIOLET" | "BROWN" | "PINK" | "BLACK" | "GRAY" | "ORANGE" | "TURQUOISE";
             /** @enum {string} */
             status?: "AVAILABLE" | "OCCUPIED" | "BROKEN" | "RESERVED";
+            /**
+             * Format: uuid
+             * @description Caixa onde este pedaço da fibra começa (fibra cortada); nulo = início do cabo
+             */
+            startBoxId?: string;
+            /**
+             * Format: uuid
+             * @description Caixa onde este pedaço da fibra termina (fibra cortada); nulo = fim do cabo
+             */
+            endBoxId?: string;
         };
         FiberStatusRequest: {
             /** @enum {string} */
@@ -1486,7 +1570,7 @@ export interface components {
             balanced?: boolean;
             /** @description Ignorado quando `connectorized` vier. Gera uma porta de atendimento por saída. Padrão: true em CTO, false nas demais */
             createServicePorts?: boolean;
-            /** @description Conectorizado: cada saída vira uma porta de atendimento e não recebe fibra (só em CTO). Padrão: true em CTO, false nas demais. Não muda depois de criado (ignorado no PUT) */
+            /** @description Conectorizado: cada saída vira uma porta de atendimento e não recebe fibra (só em CTO). Padrão: true em CTO, false nas demais. No PUT, ausente mantém o tipo; trocar exige saídas sem fibra e sem cliente */
             connectorized?: boolean;
         };
         SplitterResponse: {
@@ -1541,6 +1625,15 @@ export interface components {
             fiberEnd?: "A" | "B";
             /** Format: uuid */
             customerId?: string;
+        };
+        ChangePasswordRequest: {
+            currentPassword: string;
+            newPassword: string;
+        };
+        TokenResponse: {
+            accessToken?: string;
+            /** Format: int64 */
+            expiresIn?: number;
         };
         CreateUserRequest: {
             /** @example Maria Silva */
@@ -1710,10 +1803,18 @@ export interface components {
                 [key: string]: string;
             };
         };
-        TokenResponse: {
-            accessToken?: string;
-            /** Format: int64 */
-            expiresIn?: number;
+        FiberCutRequest: {
+            /**
+             * Format: uuid
+             * @description Caixa por onde o cabo passa (PASS_THROUGH), dentro do pedaço da fibra
+             */
+            boxId: string;
+        };
+        FiberCutResponse: {
+            /** @description Pedaço que chega à caixa do corte (a fibra cortada, com endBoxId = a caixa) */
+            before?: components["schemas"]["FiberResponse"];
+            /** @description Pedaço novo que segue da caixa do corte (startBoxId = a caixa) */
+            after?: components["schemas"]["FiberResponse"];
         };
         CableStructureRequest: {
             /** @description Tubos a criar; cada um é preenchido com fibras até a capacidade, nas cores ABNT */
@@ -1884,7 +1985,7 @@ export interface components {
             /** Format: int32 */
             outputNumber?: number;
             /** @enum {string} */
-            status?: "CUSTOMERS" | "FREE" | "BROKEN";
+            status?: "CUSTOMERS" | "FREE" | "BROKEN" | "CONNECTED" | "TRUNCATED";
             /** Format: int32 */
             customerCount?: number;
             /** Format: uuid */
@@ -1894,6 +1995,11 @@ export interface components {
             /** @enum {string} */
             reason?: "NO_CONNECTION" | "NO_SIGNAL" | "NO_CUSTOMER" | "LOOP" | "DEPTH_LIMIT";
             at?: components["schemas"]["TraceItem"];
+            /**
+             * Format: int32
+             * @description Saída do primeiro splitter da descida em que a quebra aconteceu; ausente no tronco
+             */
+            branchOutput?: number;
         };
         TraceCustomer: {
             /** Format: uuid */
@@ -1936,6 +2042,57 @@ export interface components {
             fiber?: components["schemas"]["FiberInfo"];
             position?: components["schemas"]["TracePosition"];
             coordinates?: components["schemas"]["CoordinateDto"][];
+            /** @description Identificador do passo nesta resposta (índice na lista, em pré-ordem) */
+            stepId?: string;
+            /** @description stepId do passo de onde este vem; ausente no primeiro passo e nos ramos do splitter inicial */
+            parentStepId?: string;
+            /**
+             * Format: int32
+             * @description Só no primeiro passo de um ramo: a saída do splitter pai (1..N)
+             */
+            outputNumber?: number;
+            /**
+             * Format: int64
+             * @description Só em passo de cabo: comprimento do pedaço percorrido, em metros
+             */
+            lengthMeters?: number;
+            /**
+             * Format: double
+             * @description Perda registrada: da fusão/conector no passo de caixa, da saída do splitter no primeiro passo do ramo
+             */
+            attenuationDb?: number;
+        };
+        CtoRow: {
+            /** Format: uuid */
+            boxId?: string;
+            boxName?: string;
+            location?: components["schemas"]["CoordinateDto"];
+            /** Format: int32 */
+            ports?: number;
+            /** Format: int32 */
+            occupied?: number;
+            /** Format: int32 */
+            free?: number;
+            /** Format: int32 */
+            unavailable?: number;
+        };
+        OccupancyReportResponse: {
+            oltPorts?: components["schemas"]["OltPortRow"][];
+            ctos?: components["schemas"]["CtoRow"][];
+        };
+        OltPortRow: {
+            /** Format: uuid */
+            oltId?: string;
+            oltName?: string;
+            location?: components["schemas"]["CoordinateDto"];
+            /** Format: int32 */
+            slotNumber?: number;
+            /** Format: int32 */
+            portNumber?: number;
+            /** @enum {string} */
+            status?: "FREE" | "OCCUPIED" | "RESERVED" | "FAULTY";
+            /** Format: int32 */
+            customers?: number;
         };
         AttachedCableResponse: {
             /** Format: uuid */
@@ -2034,6 +2191,16 @@ export interface components {
             /** @enum {string} */
             status?: "AVAILABLE" | "OCCUPIED" | "BROKEN" | "RESERVED";
             ends?: components["schemas"]["FiberEndResponse"][];
+            /**
+             * Format: uuid
+             * @description Caixa onde este pedaço da fibra começa (fibra cortada); nulo = início do cabo
+             */
+            startBoxId?: string;
+            /**
+             * Format: uuid
+             * @description Caixa onde este pedaço da fibra termina (fibra cortada); nulo = fim do cabo
+             */
+            endBoxId?: string;
         };
         FiberEndLinkResponse: {
             /** @enum {string} */
@@ -3772,6 +3939,57 @@ export interface operations {
             };
         };
     };
+    changePassword: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     list: {
         parameters: {
             query?: never;
@@ -4392,6 +4610,59 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["NetworkImportResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    cut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fiberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FiberCutRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FiberCutResponse"];
                 };
             };
             /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
@@ -6050,6 +6321,53 @@ export interface operations {
             };
         };
     };
+    occupancy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OccupancyReportResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     list_3: {
         parameters: {
             query?: never;
@@ -6440,7 +6758,10 @@ export interface operations {
     };
     fibersOfCable: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Só os pedaços de fibra que passam por esta caixa (fibras cortadas aparecem só onde estão) */
+                boxId?: string;
+            };
             header?: never;
             path: {
                 cableId: string;
@@ -6717,6 +7038,54 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["AuditDetailResponse"];
                 };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    uncut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fiberId: string;
+                boxId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
             400: {

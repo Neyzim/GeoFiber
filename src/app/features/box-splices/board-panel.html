@@ -7,7 +7,16 @@
           <strong>{{ v.title }}</strong>
           <p class="panel__muted">{{ v.text }}</p>
         </div>
-        <button mat-button type="button" data-action="cancelar" (click)="cancel.emit()">Cancelar</button>
+        <div class="panel__actions">
+          @if (v.cut === 'cut') {
+            <button mat-stroked-button type="button" data-action="cortar" (click)="cutFiber.emit()">Cortar aqui</button>
+          } @else if (v.cut === 'uncut') {
+            <button mat-stroked-button type="button" data-action="desfazer-corte" (click)="uncutFiber.emit()">
+              Desfazer corte
+            </button>
+          }
+          <button mat-button type="button" data-action="cancelar" (click)="cancel.emit()">Cancelar</button>
+        </div>
       </div>
     }
     @case ('splice') {

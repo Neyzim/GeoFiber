@@ -51,6 +51,21 @@ describe('CableSheetStore', () => {
     expect(store.tubes()[0].fibers.map((fiber) => fiber.id)).toEqual(['f1', 'f2']);
   });
 
+  it('fibra cortada: os pedaços aparecem em ordem, mas contam como uma fibra só', () => {
+    const { store, cableApi } = setup();
+    cableApi.listFibers.mockReturnValueOnce(
+      of([
+        { id: 'f2', tubeId: 't1', numberInTube: 2, absoluteNumber: 2, status: 'AVAILABLE' },
+        { id: 'f1b', tubeId: 't1', numberInTube: 1, absoluteNumber: 1, status: 'OCCUPIED', startBoxId: 'b9' },
+        { id: 'f1', tubeId: 't1', numberInTube: 1, absoluteNumber: 1, status: 'AVAILABLE', endBoxId: 'b9' },
+      ]),
+    );
+    store.open('c1');
+    expect(store.tubes()[0].fibers.map((fiber) => fiber.id)).toEqual(['f1', 'f1b', 'f2']);
+    expect(store.fiberCount()).toBe(2);
+    expect(store.tubes()[0].numbers.map((fiber) => fiber.status)).toEqual(['OCCUPIED', 'AVAILABLE']);
+  });
+
   it('ignores a late answer for a cable that is no longer open', () => {
     const { store, cableApi } = setup();
     const late = new Subject<CableAttachmentResponse[]>();

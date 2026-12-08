@@ -42,6 +42,8 @@ export interface FiberRow {
   fiber: FiberInfo;
   /** Ponta da fibra considerada nesta caixa. */
   end: FiberEnd;
+  /** Papel da fibra nesta caixa (o do cabo, ou chega/sai num pedaço cortado aqui). */
+  role?: AttachmentRole;
   destination: FiberDestination;
 }
 
@@ -187,9 +189,24 @@ function destination(
   return { kind: 'elsewhere', text: 'em outra caixa' };
 }
 
+/**
+ * Papel da fibra nesta caixa. Fibra cortada aqui (sangria): o pedaço que termina na caixa chega
+ * (`END`) e o que começa nela sai (`START`); senão, vale o papel do cabo.
+ */
+export function fiberRoleAt(
+  info: Pick<FiberInfo, 'startBoxId' | 'endBoxId'>,
+  boxId: string,
+  cableRole: AttachmentRole | undefined,
+): AttachmentRole | undefined {
+  if (boxId && info.endBoxId === boxId) return 'END';
+  if (boxId && info.startBoxId === boxId) return 'START';
+  return cableRole;
+}
+
 /** Cabos da caixa (chegam, passam, saem) com tubos e fibras e o destino de cada fibra. */
 export function boxFiberMap(overview: BoxOverviewResponse, index: FiberIndex): CableView[] {
   const context = boxContext(overview);
+  const boxId = overview.box?.id ?? '';
   const cables = [...(overview.cables ?? [])].sort(
     (a, b) => ROLE_ORDER[a.attachmentRole ?? 'none'] - ROLE_ORDER[b.attachmentRole ?? 'none'],
   );
@@ -204,15 +221,16 @@ export function boxFiberMap(overview: BoxOverviewResponse, index: FiberIndex): C
         tube = { number: info.tubeNumber, color: info.tubeColor, used: 0, total: 0, rows: [] };
         tubes.set(info.tubeNumber, tube);
       }
-      const end = rowEnd(info, role, context);
-      const row = { fiber: info, end, destination: destination(info, end, role, index, context) };
+      const fiberRole = fiberRoleAt(info, boxId, role);
+      const end = rowEnd(info, fiberRole, context);
+      const row = { fiber: info, end, role: fiberRole, destination: destination(info, end, fiberRole, index, context) };
       tube.rows.push(row);
       tube.total += 1;
       if (!NOT_USED.has(row.destination.kind)) tube.used += 1;
     }
     const sorted = [...tubes.values()]
       .sort((a, b) => a.number - b.number)
-      .map((tube) => ({ ...tube, rows: tube.rows.sort((a, b) => a.fiber.numberInTube - b.fiber.numberInTube) }));
+      .map((tube) => ({ ...tube, rows: tube.rows.sort(byNumberThenArrival) }));
     return {
       cableId,
       name: cable.name ?? '',
@@ -222,6 +240,12 @@ export function boxFiberMap(overview: BoxOverviewResponse, index: FiberIndex): C
       empty: sorted.length === 0,
     };
   });
+}
+
+/** Pelo número no tubo; os dois pedaços de uma fibra cortada aqui: primeiro o que chega, depois o que segue. */
+function byNumberThenArrival(a: FiberRow, b: FiberRow): number {
+  const order = (row: FiberRow) => (row.role === 'END' ? 0 : row.role === 'START' ? 2 : 1);
+  return a.fiber.numberInTube - b.fiber.numberInTube || order(a) - order(b);
 }
 
 /** Splitters da caixa: entrada e saídas (porta de atendimento com cliente, fibra ou livre). */

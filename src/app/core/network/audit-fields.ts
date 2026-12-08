@@ -35,6 +35,9 @@ export interface ItemNode {
 
 const EMPTY = '—';
 
+/** Limites do pedaço de fibra cortada (sangria): mostrados como Sim/Não, nunca com o id da caixa. */
+const CUT_KEYS: ReadonlySet<string> = new Set(['startBoxId', 'endBoxId']);
+
 /** Rótulos por chave; chaves de rótulo próprio por tipo ficam em `kindLabel`. */
 const LABELS: Readonly<Record<string, string>> = {
   name: 'Nome',
@@ -56,11 +59,13 @@ const LABELS: Readonly<Record<string, string>> = {
   tubeNumber: 'Tubo',
   numberInTube: 'Número no tubo',
   absoluteNumber: 'Número',
+  startBoxId: 'Começa num corte',
+  endBoxId: 'Termina num corte',
   color: 'Cor',
   sequenceNumber: 'Ordem',
   ratio: 'Divisão',
   balanced: 'Balanceado',
-  connectorized: 'Conectorizado',
+  connectorized: 'Saídas para clientes',
   attenuationDb: 'Atenuação',
   positionNumber: 'Posição',
   label: 'Nome',
@@ -127,6 +132,7 @@ function fromMap(map: Readonly<Record<string, string>>, text: string): string {
 
 /** Texto do valor em português; códigos do backend nunca chegam à tela. */
 function valueText(kind: AuditKind | undefined, key: string, value: unknown): string {
+  if (CUT_KEYS.has(key)) return value ? 'Sim' : 'Não';
   if (value === null || value === undefined || value === '') return EMPTY;
   if (typeof value === 'boolean') return value ? 'Sim' : 'Não';
   const text = String(value);
@@ -216,6 +222,7 @@ function same(a: unknown, b: unknown): boolean {
 
 /** Chaves que nunca aparecem: identificadores e carimbos internos. */
 function hidden(key: string): boolean {
+  if (CUT_KEYS.has(key)) return false;
   return key === 'id' || key.endsWith('Id') || key === 'createdBy' || key === 'createdAt';
 }
 

@@ -192,7 +192,7 @@
                         <app-fiber-dot [color]="fiber.color" [number]="fiber.numberInTube ?? null" />
                         <div class="sheet__fiber-body">
                           <strong>Fibra {{ fiber.numberInTube }}</strong>
-                          <small><span class="gf-data">nº {{ fiber.absoluteNumber }}</span> no cabo · {{ colorOf(fiber.color).label }}</small>
+                          <small><span class="gf-data">nº {{ fiber.absoluteNumber }}</span> no cabo · {{ colorOf(fiber.color).label }}@if (fiber.startBoxId || fiber.endBoxId) { · {{ fiber.startBoxId ? 'depois do corte' : 'até o corte' }}}</small>
                           @for (end of fiber.ends ?? []; track end.end) {
                             <small>{{ endText(end) }}</small>
                           }

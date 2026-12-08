@@ -104,6 +104,12 @@ describe('audit-fields', () => {
       expect(rows.map((r) => r.key)).toEqual(['name']);
     });
 
+    it('fibra cortada: mostra que o pedaço começa ou termina num corte, sem o id da caixa', () => {
+      const rows = fieldRows(item('FIBER', 'UPDATE', { endBoxId: null, color: 'GREEN' }, { endBoxId: 'x', color: 'GREEN' }));
+      expect(rows).toEqual([{ key: 'endBoxId', label: 'Termina num corte', before: 'Não', after: 'Sim' }]);
+      expect(afterOf('FIBER', 'startBoxId', 'x')).toEqual({ key: 'startBoxId', label: 'Começa num corte', before: '', after: 'Sim' });
+    });
+
     it('rótulos por chave e por tipo', () => {
       const label = (kind: AuditKind, key: string) => afterOf(kind, key, 'x')?.label;
       expect(label('BOX', 'type')).toBe('Tipo');
@@ -135,7 +141,7 @@ describe('audit-fields', () => {
         sequenceNumber: 'Ordem',
         ratio: 'Divisão',
         balanced: 'Balanceado',
-        connectorized: 'Conectorizado',
+        connectorized: 'Saídas para clientes',
         attenuationDb: 'Atenuação',
         positionNumber: 'Posição',
         label: 'Nome',

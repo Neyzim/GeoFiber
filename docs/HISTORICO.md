@@ -2,7 +2,7 @@
 
 Uma linha por entrega. O detalhe de cada regra está em [`SPECS.md`](SPECS.md) (pela RI); o código, no Git.
 Roadmap: escala "A" (canvas + cluster) feita; escala "B" (busca por área + cache) espera o backend;
-modelos de rede são atalhos locais.
+modelos de rede são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.md#13-roteiro).
 
 | Data | Entrega | Regras | Commit |
 |---|---|---|---|
@@ -23,10 +23,25 @@ modelos de rede são atalhos locais.
 | 2026-12-04 | Fusões e portas por arrastar (etapa 2 do diagrama de fusões) | RI-52 | `f91aa9a` |
 | 2026-12-04 | Nome "Geo Fiber" na tela e ajustes menores | — | `446c5e2` |
 | 2026-12-05 | Papéis de acesso (Administrador, Técnico, Visualizador) | RI-53 | `d3374ba` |
-| 2026-12-06 | Clientes afetados por uma porta PON | RI-54 | não commitado |
-| 2026-12-06 | Cabos afetados no mapa do impacto | RI-55 | não commitado |
-| 2026-12-06 | Histórico de alterações (tela, rastro no mapa, "Ver histórico" nas fichas) e exclusão do cabo em cascata | RI-56, RI-57 | não commitado |
-| 2026-12-06 | Backend: histórico `GET /audit` (RN-44/RT-20) e exclusão do cabo em cascata | — | não commitado (repositório `geofiber-backend`, o dono commita à parte) |
+| 2026-12-06 | Clientes afetados por uma porta PON | RI-54 | `92d1b7a` |
+| 2026-12-06 | Cabos afetados no mapa do impacto | RI-55 | `ae912a0` |
+| 2026-12-06 | Histórico de alterações (tela, rastro no mapa, "Ver histórico" nas fichas) e exclusão do cabo em cascata | RI-56, RI-57 | `ae912a0` |
+| 2026-12-06 | Backend: histórico `GET /audit` (RN-44/RT-20) e exclusão do cabo em cascata | — | `77b0147` (repositório `geofiber-backend`) |
+| 2026-12-07 | Árvore do sinal: rastreio descendo mostra a rede inteira no mapa, cada cabo só no pedaço percorrido; saídas a partir da porta PON; "ligada, sem clientes" (front e backend RT-12) | RI-36 | não commitado (front e `geofiber-backend`) |
+| 2026-12-07 | Traçar cabo: botão "Concluir" na faixa (sem duplo clique nem Esc no celular) | RI-58 (a) | não commitado |
+| 2026-12-07 | Tela de fusões: caixa com cabos sem fibras explica em vez de mostrar seletores vazios; sem instrução de edição para o visualizador | RI-58 (b) | não commitado |
+| 2026-12-07 | Bandejas: "+ Bandeja" e troca de posições na tela de fusões; campo "Quantas bandejas cabem (opcional)" na caixa e nos modelos, também na CTO | RI-58 (c) | não commitado |
+| 2026-12-07 | Splitter: "+ Splitter" pergunta se as saídas vão para clientes ou fusões; "conectorizado" vira "saídas para clientes" na tela | RI-58 (d) | não commitado |
+| 2026-12-07 | Backend: trocar o tipo do splitter no `PUT` (RN-24) | — | não commitado (repositório `geofiber-backend`) |
+| 2026-12-07 | Cabo em menos passos: caixas clicadas no traçado entram na lista do cabo (com passagens) e os tubos e fibras são montados ao salvar | RI-58 (e) | não commitado |
+| 2026-12-07 | Ligações da OLT arrastando: quadro `/olts/:id/ligacoes` (portas PON × fibras), no lugar do formulário "Ligar fibra" | RI-59 | não commitado |
+| 2026-12-07 | Relatórios em planilha: tela Relatórios (ocupação das portas PON e das CTOs, resumo da rede, por área do mapa), planilha de clientes afetados e do histórico | RI-60 | não commitado |
+| 2026-12-07 | Backend: ocupação para relatório `GET /reports/occupancy` (RT-21) | — | não commitado (repositório `geofiber-backend`) |
+| 2026-12-07 | Trocar a própria senha pelo menu da conta | RI-61 | não commitado |
+| 2026-12-07 | Backend: `PUT /auth/password` (RN-45) | — | não commitado (repositório `geofiber-backend`) |
+| 2026-12-08 | Backend: rastreio, impacto e ocupação com a rede carregada de uma vez (impacto de 48 s para ~0,5 s numa rede de 2.048 clientes); medição `gradlew scaleTest` | RT-22 (backend) | não commitado (repositório `geofiber-backend`) |
+| 2026-12-08 | Sangria: "Cortar aqui" na fibra que passa pela caixa; as duas partes ("· chega" / "· segue") se emendam; Desfazer corte | RI-62 | não commitado |
+| 2026-12-08 | Backend: cortar e juntar fibra `POST/DELETE /fibers/{id}/cuts`, fibras por caixa `?boxId=`, rastreio pelo pedaço (RN-46, RT-23) | — | não commitado (repositório `geofiber-backend`) |
 
 ## Conferência no navegador
 
@@ -50,6 +65,20 @@ Ainda sem registro de conferência pelo dono:
 - Histórico: mover uma caixa (ou mudar o traçado de um cabo) e abrir "Ver no mapa" da alteração: o tracejado fica onde ela estava, a faixa diz "Onde ficava … antes da alteração" e o detalhe diz "Mudou de lugar no mapa.".
 - Histórico: a faixa do histórico some quando a faixa "Criar …" está aberta.
 - Histórico: "Ver histórico" no ⋮ do cabo, da caixa e da OLT e o botão na ficha do cliente.
+- Árvore do sinal: rastrear "Até os clientes" a partir de uma porta PON com cascata 1:8 + 1:8 desenha todos os
+  ramos até as CTOs; "Caminho" mostra só até o primeiro splitter; a saída ligada a uma CTO sem clientes diz
+  "ligada, sem clientes" e abre; um cabo que passa por uma caixa e segue aparece destacado só até ela.
+- Traçar cabo no celular: "Concluir" na faixa (desligado até dois pontos) abre o formulário; o X cancela.
+- Tela de fusões de uma caixa cujo cabo não tem fibras (como visualizador e como editor): frase no lugar dos seletores vazios.
+- Bandejas na tela de fusões: "+ Bandeja", trocar 12/24 posições, desligado no limite da caixa; campo novo no cadastro de CTO.
+- Ficha da CTO: "Trocar para fusões" num splitter sem clientes some com as portas dele; "Trocar para clientes" as cria de volta; com cliente ligado aparece a frase de recusa.
+- "+ Splitter" na aba Portas de uma CTO com portas diretas: escolher Fusões cria o splitter com as saídas no seletor da tela de fusões.
+- Cabo em menos passos: traçar OLT → CEO → CTO, conferir "Começa em … → passa por … → termina em …", salvar e abrir a tela de fusões da CEO já com as fibras; desmarcar a do meio e ver que ela não entra; desmarcar "Montar tubos e fibras agora" e ver o cabo sem fibras.
+- Ligações da OLT: na aba Portas PON, "Ligar fibras às portas"; arrastar fibra até porta, Desfazer, tocar numa porta ligada e Desligar; trocar placa, cabo e tubo; como visualizador, "Ver ligações" sem arrastar.
+- Rastreio e impacto: conferir que continuam iguais (mesmos clientes, caixas e cabos) numa rede real, agora mais rápidos.
+- Trocar minha senha: trocar, continuar usando sem sair; em outro navegador a sessão cai; senha atual errada aparece no campo.
+- Relatórios: abrir as três planilhas no Excel (acentos, colunas separadas, decimal com vírgula); "Só a última área vista no mapa" depois de enquadrar uma região; Baixar planilha na ficha de impacto e no Histórico com filtro.
+- Sangria: numa CEO de passagem, tocar numa fibra livre do cabo, "Cortar aqui", ver "· chega" e "· segue", emendar a parte que chega num splitter e a que segue noutra fibra; rastrear até o cliente; nas outras caixas do cabo aparece só a parte que passa ali; "Desfazer corte" com as partes livres; o Desfazer do aviso.
 - Excluir cabo: confirmação com o número de tubos e fibras; as duas mensagens novas ("O cabo tem fibras ligadas…" e "O cabo tem fibras reservadas…").
 
 ## Teste com técnico

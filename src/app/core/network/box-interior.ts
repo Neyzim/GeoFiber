@@ -27,6 +27,10 @@ export interface FiberInfo {
   color?: OpticalColor;
   status: CableFiberResponse['status'];
   ends: readonly FiberEndResponse[];
+  /** Fibra cortada (sangria): caixa onde este pedaço começa; ausente = início do cabo. */
+  startBoxId?: string;
+  /** Fibra cortada (sangria): caixa onde este pedaço termina; ausente = fim do cabo. */
+  endBoxId?: string;
 }
 
 export type FiberIndex = ReadonlyMap<string, FiberInfo>;
@@ -53,6 +57,8 @@ export function indexFibers(cables: readonly CableFibers[]): Map<string, FiberIn
         color: fiber.color,
         status: fiber.status,
         ends: fiber.ends ?? [],
+        ...(fiber.startBoxId ? { startBoxId: fiber.startBoxId } : {}),
+        ...(fiber.endBoxId ? { endBoxId: fiber.endBoxId } : {}),
       });
     }
   }

@@ -104,3 +104,50 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
 - Pedido sem nada a importar é bloqueado com mensagem, não enviado.
 - Só erro 409 recarrega a rede; outros erros mantêm o rascunho.
 - No jsdom o mapa é substituído por um stub nos testes da página (o Leaflet não roda ali).
+
+## Cabo, OLT e relatórios (roteiro §1.3, itens 7 a 9)
+
+- Cabo novo: a caixa clicada duas vezes no traçado entra uma vez só na lista (a primeira); a lista só é
+  gravada com duas ou mais marcadas, porque o backend exige início e fim (RN-07).
+- "Fibras por tubo" começa em 12 e os tubos são montados mesmo quando a lista falha (são pedidos
+  independentes; o aviso diz o que faltou).
+- Ligações da OLT: tela própria (`/olts/:id/ligacoes`) reaproveitando o quadro de fusões, em vez de
+  colocar o quadro dentro da ficha da OLT (a ficha é estreita no celular). A coluna das portas mostra
+  uma placa por vez. O formulário "Ligar fibra…" saiu do menu da porta; "Desligar fibra" ficou.
+- Relatórios: **região** é a última área vista no mapa (não há bairro nem cidade no cadastro).
+  Planilha em CSV com ";" e vírgula decimal (Excel em português) e BOM para os acentos. O resumo conta
+  o cabo inteiro quando algum ponto dele está na área. A ocupação vem do backend (`GET
+  /reports/occupancy`), porque contar clientes por porta PON exige refazer o caminho de cada cliente.
+- Planilha do histórico: até 5.000 entradas (50 páginas de 100), com aviso quando corta. Planilha de
+  clientes afetados: a lista do impacto, que o backend corta em 2.000 clientes.
+- Relatórios aparecem no menu **Mais** para qualquer papel dentro de um provedor.
+
+## Ligações dentro da caixa (roteiro §1.3, item 12)
+
+- **Sangria = a fibra vira dois pedaços** no backend (mesmo cabo, tubo, número e cor), cada um com as
+  pontas A e B e as caixas onde começa e termina. Todo o sistema liga "fibra + ponta A/B" (fusões,
+  portas, OLT, tela de fusões) e o banco exige duas pontas por fibra; dar mais pontas a uma fibra mexeria
+  em tudo isso. Alternativas descartadas pelo dono: dividir o cabo em dois na caixa (o mapa mostraria
+  dois cabos e o orçamento óptico contaria perda de fusão em fibras inteiras) e não fazer nada.
+- As ligações que já existiam no fim do cabo seguem com o pedaço que chega lá. Corta-se em qualquer
+  caixa por onde o cabo passa (CEO ou CTO); na de início ou de fim não precisa.
+- A tela pede as fibras de cada cabo **com a caixa** (`?boxId=`), e o backend devolve só os pedaços que
+  passam por ela: o front não precisa saber a ordem das caixas do cabo. Na OLT, o front fica com o
+  pedaço sem caixa de corte do lado da OLT.
+- Na ficha do cabo, os pedaços aparecem um a um (cada um tem pontas e situação próprias), mas contam
+  como uma fibra.
+
+## Desempenho do rastreio e do impacto (roteiro §1.3, item 11)
+
+- Medido no backend com uma rede de 2 OLTs × 16 portas PON, cascata 1:8 + 1:8 e 2.048 clientes: o
+  impacto levava 43 a 48 s (quase 18 mil consultas), o relatório de ocupação 42 s e o rastreio 0,9 s.
+  Passou muito de 300 ms, então a rede passou a ser carregada de uma vez (uma consulta por tabela) e
+  percorrida na memória, como o roteiro previa. Depois: impacto de uma porta PON ~0,3 s, rastreio
+  ~0,2 s, ocupação ~0,3 s e impacto de um cabo com 1.024 clientes ~0,5 s (o maior caso; a resposta lista
+  os 1.024).
+- A carga lê a rede inteira do provedor em cada pedido, sem cache entre pedidos: mais simples e sempre
+  atual. Se redes muito maiores ficarem lentas, o próximo passo é guardar a rede entre pedidos e
+  invalidar a cada escrita.
+- A medição grande fica fora da suíte normal (`gradlew scaleTest`, cerca de 3 minutos); a suíte normal
+  garante que o número de consultas não cresce com a rede.
+

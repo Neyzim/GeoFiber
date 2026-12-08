@@ -1,5 +1,5 @@
 import { Observable, forkJoin, map, of } from 'rxjs';
-import { AttachedCableResponse } from '../../core/api/api-types';
+import { AttachedCableResponse, CableFiberResponse } from '../../core/api/api-types';
 import { CableApi } from '../../core/api/resources/cable-api';
 import { CableFibers } from '../../core/network/box-interior';
 import type { ElementGroup } from '../../core/network/network-catalog';
@@ -19,24 +19,37 @@ export function boxTabs(group: ElementGroup, hasSpliceContent: boolean): SheetTa
 }
 
 /** Fibras de cada cabo ligado a uma caixa ou OLT (para dar nome às fibras nas fichas). */
+/**
+ * Fibras de cada cabo do elemento. Numa caixa (`boxId`), o backend manda só os pedaços de fibra
+ * cortada que passam por ela; na OLT (sem `boxId`), fica o pedaço que começa (cabo que sai) ou
+ * termina (cabo que chega) na OLT.
+ */
 export function loadCableFibers(
   cableApi: CableApi,
   cables: readonly AttachedCableResponse[],
+  boxId?: string,
 ): Observable<CableFibers[]> {
   if (cables.length === 0) {
     return of([]);
   }
   return forkJoin(
     cables.map((cable) =>
-      cableApi.listFibers(cable.cableId ?? '').pipe(
+      cableApi.listFibers(cable.cableId ?? '', boxId).pipe(
         map((fibers) => ({
           cableId: cable.cableId ?? '',
           name: cable.name ?? 'Cabo sem nome',
-          fibers,
+          fibers: boxId ? fibers : fibers.filter((fiber) => atCableEnd(fiber, cable.attachmentRole)),
         })),
       ),
     ),
   );
+}
+
+/** Pedaço de fibra que encosta na ponta do cabo onde está o elemento (início ou fim). */
+function atCableEnd(fiber: CableFiberResponse, role: AttachedCableResponse['attachmentRole']): boolean {
+  if (role === 'START') return !fiber.startBoxId;
+  if (role === 'END') return !fiber.endBoxId;
+  return true;
 }
 
 /** Texto da confirmação de excluir um cabo; com tubos, avisa que eles saem junto. */
