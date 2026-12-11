@@ -41,7 +41,7 @@ function setup() {
   const trayApi = { create: ok(), delete: ok() };
   const spliceApi = { create: ok(), delete: ok() };
   const connectionApi = { create: ok(), delete: ok() };
-  const splitterApi = { create: ok(), update: ok(), delete: ok(), updatePort: ok() };
+  const splitterApi = { create: ok(), update: ok(), delete: ok(), updatePort: ok(), feed: ok(), unfeed: ok() };
   const servicePortApi = { create: ok(), update: ok(), delete: ok() };
   const fiberApi = { cut: ok(), uncut: ok() };
   const notifications = {
@@ -98,6 +98,18 @@ describe('BoxSheetStore', () => {
     expect(fiberApi.cut).toHaveBeenCalledWith('f1', 'b1');
     expect(done).toHaveBeenCalledWith(null);
     expect(boxApi.overview).toHaveBeenCalledTimes(2);
+  });
+
+  it('liga a saída de um splitter à entrada de outro e desfaz', () => {
+    const { store, splitterApi, boxApi } = setup();
+    store.open('b1');
+    const done = vi.fn();
+    store.feedSplitter('sp1', 'o1', 'in2', done);
+    expect(splitterApi.feed).toHaveBeenCalledWith('sp1', 'o1', { inputPortId: 'in2' });
+    expect(done).toHaveBeenCalledWith(null);
+    expect(boxApi.overview).toHaveBeenCalledTimes(2);
+    store.unfeedSplitter('sp1', 'o1', done);
+    expect(splitterApi.unfeed).toHaveBeenCalledWith('sp1', 'o1');
   });
 
   it('desfaz o corte da fibra nesta caixa', () => {

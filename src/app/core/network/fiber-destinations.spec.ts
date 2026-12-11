@@ -92,6 +92,35 @@ describe('fiber-destinations', () => {
     expect(splitterShort({ ratio: 'RATIO_1_8' })).toBe('Splitter 1:8');
   });
 
+  it('splitter ligado em splitter: a saída fica usada e a entrada diz de onde vem o sinal', () => {
+    const overview = {
+      box: { id: 'box1', name: 'CEO-01', type: 'CEO' },
+      cables: [],
+      splitters: [
+        {
+          id: 'up',
+          ratio: 'RATIO_1_2',
+          ports: [
+            { id: 'up-in', portNumber: 1, direction: 'INPUT' },
+            { id: 'up-o1', portNumber: 2, direction: 'OUTPUT' },
+            { id: 'up-o2', portNumber: 3, direction: 'OUTPUT', linkedPortId: 'down-in' },
+          ],
+        },
+        {
+          id: 'down',
+          ratio: 'RATIO_1_8',
+          ports: [
+            { id: 'down-in', portNumber: 1, direction: 'INPUT', linkedPortId: 'up-o2' },
+            { id: 'down-o1', portNumber: 2, direction: 'OUTPUT' },
+          ],
+        },
+      ],
+    } as unknown as BoxOverviewResponse;
+    const [up, down] = boxSplitters(overview, indexFibers([]));
+    expect(up.outputs[1]).toEqual({ number: 2, used: true, text: '→ Splitter 1:8' });
+    expect(down.inputText).toBe('← Splitter 1:2 · saída 2');
+  });
+
   it('cabo que passa sem ligação aqui fica "passa direto"; a ponta ligada vale para o que passa', () => {
     const { overview, index } = build();
     const backbone = boxFiberMap(overview, index)[1].tubes[0].rows;

@@ -248,9 +248,24 @@ function byNumberThenArrival(a: FiberRow, b: FiberRow): number {
   return a.fiber.numberInTube - b.fiber.numberInTube || order(a) - order(b);
 }
 
-/** Splitters da caixa: entrada e saídas (porta de atendimento com cliente, fibra ou livre). */
+/** "Splitter 1:2 · saída 2" / "Splitter 1:8 · entrada"; `null` se a porta não é de um desses splitters. */
+export function splitterPortName(splitters: readonly SplitterResponse[], portId: string): string | null {
+  for (const splitter of splitters) {
+    const port = (splitter.ports ?? []).find((item) => item.id === portId);
+    if (!port) continue;
+    const place = port.direction === 'INPUT' ? 'entrada' : `saída ${outputNumber(port)}`;
+    return `${splitterShort(splitter)} · ${place}`;
+  }
+  return null;
+}
+
+/**
+ * Splitters da caixa: entrada e saídas (porta de atendimento com cliente, fibra, outro splitter ou livre).
+ * A ligação entre splitters vem em `linkedPortId` nas duas portas.
+ */
 export function boxSplitters(overview: BoxOverviewResponse, index: FiberIndex): SplitterView[] {
   const context = boxContext(overview);
+  const splitterOf = (portId: string) => context.splitterPorts.get(portId)?.splitter;
   return (overview.splitters ?? []).map((splitter) => {
     const ports = splitter.ports ?? [];
     const input = ports.find((port) => port.direction === 'INPUT');
@@ -266,12 +281,17 @@ export function boxSplitters(overview: BoxOverviewResponse, index: FiberIndex): 
           return customer ? { number, used: true, text, customer } : { number, used: false, text };
         }
         if (port.fiberId) return { number, used: true, text: shortFiber(index.get(port.fiberId)) };
+        if (port.linkedPortId) {
+          const fed = splitterOf(port.linkedPortId);
+          return { number, used: true, text: `→ ${fed ? splitterShort(fed) : 'splitter'}` };
+        }
         return { number, used: false, text: 'livre' };
       });
+    const feeder = input?.linkedPortId ? splitterPortName(overview.splitters ?? [], input.linkedPortId) : null;
     return {
       id: splitter.id ?? '',
       label: splitterShort(splitter),
-      inputText: input?.fiberId ? shortFiber(index.get(input.fiberId)) : 'sem entrada',
+      inputText: input?.fiberId ? shortFiber(index.get(input.fiberId)) : feeder ? `← ${feeder}` : 'sem entrada',
       outputs,
     };
   });

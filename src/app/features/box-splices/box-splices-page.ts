@@ -18,8 +18,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { CustomerResponse, SpliceResponse, SplitterPortResponse, TrayResponse } from '../../core/api/api-types';
-import { formatAttenuation, isEndFree } from '../../core/network/box-interior';
-import { fiberRoleAt } from '../../core/network/fiber-destinations';
+import { formatAttenuation, isEndFree, outputNumber } from '../../core/network/box-interior';
+import { fiberRoleAt, splitterShort } from '../../core/network/fiber-destinations';
 import { groupDefinition, statusDefinition } from '../../core/network/network-catalog';
 import { NetworkMapRepository } from '../../core/network/network-map-repository';
 import { NetworkMapState } from '../../core/network/network-map-state';
@@ -139,6 +139,10 @@ export class BoxSplicesPage {
 
   protected readonly armed = signal<{ row: BoardRow; side: 'left' | 'right' } | null>(null);
   protected readonly selectedSpliceId = signal<string | null>(null);
+  /** Ligação entre splitters escolhida (a saída de cima e a entrada de baixo). */
+  private readonly selectedFeed = signal<{ splitterId: string; outputPortId: string; inputPortId: string } | null>(
+    null,
+  );
   protected readonly shakeKey = signal<string | null>(null);
   protected readonly freshSpliceId = signal<string | null>(null);
   protected readonly pendingKeys = signal<readonly [string, string] | null>(null);
@@ -193,6 +197,8 @@ export class BoxSplicesPage {
     }
     const splice = this.store.splices().find((item) => item.id === this.selectedSpliceId());
     if (splice) return this.spliceView(splice);
+    const feed = this.selectedFeed();
+    if (feed) return this.feedView(feed);
     const armed = this.armed();
     if (armed) {
       return {
@@ -262,6 +268,7 @@ export class BoxSplicesPage {
     if (row.state === 'linked') {
       this.armed.set(null);
       if (row.spliceId) this.selectedSpliceId.set(row.spliceId);
+      else if (row.endpoint.kind === 'splitter-port' && row.linkedKey?.startsWith('s:')) this.openFeed(row);
       else this.notify(`${this.rowName(row)} está ligada ${row.awayText?.replace('→ ', 'ao ') ?? 'a um splitter'}.`, 'ok');
       return;
     }
@@ -356,9 +363,100 @@ export class BoxSplicesPage {
       const [fiber, port] = from.endpoint.kind === 'fiber' ? [from, to] : [to, from];
       this.linkSplitter(fiber, port);
     } else {
-      this.shake(to.key);
-      this.notify('Ligue o splitter a uma fibra de cabo.', 'error');
+      this.feedSplitters(from, to);
     }
+  }
+
+  // --- Splitter ligado em splitter (derivação) -------------------------------------
+
+  /** Saída sobre entrada (em qualquer ordem) liga os dois splitters; outras portas, aviso. */
+  private feedSplitters(from: BoardRow, to: BoardRow): void {
+    const ends = this.feedEnds(from, to);
+    if (!ends) {
+      this.shake(to.key);
+      this.notify('Ligue a saída de um splitter à entrada de outro.', 'error');
+      return;
+    }
+    const { output, input } = ends;
+    this.pendingKeys.set([from.key, to.key]);
+    this.store.feedSplitter(output.splitterId, output.portId, input.portId, (error) => {
+      this.pendingKeys.set(null);
+      if (error) {
+        this.notify(error, 'error');
+        return;
+      }
+      const upper = this.feedName(output.splitterId);
+      this.notify(`Saída ${this.outputOf(output)} do ${upper} ligada à entrada do ${this.feedName(input.splitterId)}.`, 'ok', () =>
+        this.store.unfeedSplitter(output.splitterId, output.portId, (undoError) =>
+          this.afterUndo(undoError, 'Ligação desfeita.'),
+        ),
+      );
+    });
+  }
+
+  /** A saída e a entrada entre as duas portas de splitter; `null` se não forem uma de cada. */
+  private feedEnds(a: BoardRow, b: BoardRow) {
+    if (a.endpoint.kind !== 'splitter-port' || b.endpoint.kind !== 'splitter-port') return null;
+    const direction = (row: { splitterId: string; portId: string }) =>
+      this.splitterPort(row.splitterId, row.portId)?.direction;
+    const [x, y] = [a.endpoint, b.endpoint];
+    if (direction(x) === 'OUTPUT' && direction(y) === 'INPUT') return { output: x, input: y };
+    if (direction(x) === 'INPUT' && direction(y) === 'OUTPUT') return { output: y, input: x };
+    return null;
+  }
+
+  /** Toque numa porta ligada a outro splitter: abre a ligação, vista pela saída de cima. */
+  private openFeed(row: BoardRow): void {
+    if (row.endpoint.kind !== 'splitter-port') return;
+    const port = this.splitterPort(row.endpoint.splitterId, row.endpoint.portId);
+    const other = row.linkedKey?.slice(2) ?? '';
+    const otherSplitter = this.store.splitters().find((item) => (item.ports ?? []).some((p) => p.id === other));
+    if (!port || !otherSplitter) return;
+    this.armed.set(null);
+    this.selectedFeed.set(
+      port.direction === 'OUTPUT'
+        ? { splitterId: row.endpoint.splitterId, outputPortId: row.endpoint.portId, inputPortId: other }
+        : { splitterId: otherSplitter.id ?? '', outputPortId: other, inputPortId: row.endpoint.portId },
+    );
+  }
+
+  private feedView(feed: { splitterId: string; outputPortId: string; inputPortId: string }): PanelView {
+    const input = this.store.splitters().find((item) => (item.ports ?? []).some((p) => p.id === feed.inputPortId));
+    return {
+      kind: 'feed',
+      from: `Saída ${this.outputOf({ splitterId: feed.splitterId, portId: feed.outputPortId })} do ${this.feedName(feed.splitterId)}`,
+      to: this.feedName(input?.id ?? ''),
+      splitterId: feed.splitterId,
+      outputPortId: feed.outputPortId,
+    };
+  }
+
+  protected undoSelectedFeed(): void {
+    const feed = this.selectedFeed();
+    if (!feed || !this.canEdit()) return;
+    this.selectedFeed.set(null);
+    this.store.unfeedSplitter(feed.splitterId, feed.outputPortId, (error) => {
+      if (error) {
+        this.notify(error, 'error');
+        return;
+      }
+      this.notify('Ligação desfeita.', 'ok', () =>
+        this.store.feedSplitter(feed.splitterId, feed.outputPortId, feed.inputPortId, (undoError) =>
+          this.afterUndo(undoError, 'Ligação refeita.'),
+        ),
+      );
+    });
+  }
+
+  /** "Splitter 1:2". */
+  private feedName(splitterId: string): string {
+    const splitter = this.store.splitters().find((item) => item.id === splitterId);
+    return splitter ? splitterShort(splitter) : 'splitter';
+  }
+
+  private outputOf(end: { splitterId: string; portId: string }): number {
+    const port = this.splitterPort(end.splitterId, end.portId);
+    return port ? outputNumber(port) : 0;
   }
 
   private spliceFibers(from: BoardRow, to: BoardRow): void {
@@ -553,6 +651,7 @@ export class BoxSplicesPage {
     this.armedCustomer.set(null);
     this.selectedSpliceId.set(null);
     this.selectedPortId.set(null);
+    this.selectedFeed.set(null);
   }
 
   protected onUndo(): void {

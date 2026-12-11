@@ -39,6 +39,7 @@ export type SplitterRequest = Schemas['SplitterRequest'];
 export type SplitterResponse = Schemas['SplitterResponse'];
 export type SplitterPortUpdateRequest = Schemas['SplitterPortUpdateRequest'];
 export type SplitterPortResponse = Schemas['SplitterPortResponse'];
+export type SplitterFeedRequest = Schemas['SplitterFeedRequest'];
 
 export type ServicePortRequest = Schemas['ServicePortRequest'];
 export type ServicePortResponse = Schemas['ServicePortResponse'];

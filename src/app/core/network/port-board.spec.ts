@@ -64,6 +64,28 @@ describe('port-board', () => {
       expect(groups[0].ports[0].source).toEqual({ kind: 'splitter', splitterId: 'sp1', output: 1 });
     });
 
+    it('1:8 alimentado pela saída de outro splitter da caixa: a entrada diz de onde vem e nada fica sem sinal', () => {
+      const fed = splitter8(true);
+      fed.ports = (fed.ports ?? []).map(({ fiberId: _f, fiberEnd: _e, ...port }) =>
+        port.direction === 'INPUT' ? { ...port, linkedPortId: 'u-o1' } : port,
+      );
+      const upper: SplitterResponse = {
+        id: 'u',
+        ratio: 'RATIO_1_2',
+        balanced: false,
+        connectorized: false,
+        ports: [
+          { id: 'u-in', portNumber: 1, direction: 'INPUT', fiberId: 'f4', fiberEnd: 'B' },
+          { id: 'u-o1', portNumber: 2, direction: 'OUTPUT', linkedPortId: 'in' },
+          { id: 'u-o2', portNumber: 3, direction: 'OUTPUT' },
+        ],
+      };
+      const [group] = ctoPortGroups(overview({ splitters: [upper, fed] }), index);
+      expect(group.inputFiber).toBeNull();
+      expect(group.inputFeed).toBe('Splitter 1:2 · saída 1');
+      expect(group.ports.some((port) => port.state === 'no-signal')).toBe(false);
+    });
+
     it('porta com cliente fica ocupada com o cliente', () => {
       const port = ctoPortGroups(overview(), index)[0].ports[2];
       expect(port.state).toBe('occupied');

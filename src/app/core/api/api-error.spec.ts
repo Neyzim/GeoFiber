@@ -117,6 +117,21 @@ describe('parseApiError', () => {
     expect(parseApiError(httpError(409, { detail })).message).toBe(message);
   });
 
+  it.each([
+    ['Only an output can feed another splitter', 'Ligue a saída de um splitter à entrada de outro.'],
+    ['Only an input can be fed', 'Ligue a saída de um splitter à entrada de outro.'],
+    ['A splitter cannot feed itself', 'Um splitter não pode alimentar a si mesmo.'],
+    ['Splitters must be in the same box', 'Os dois splitters precisam estar na mesma caixa.'],
+    ['Splitter port is not free', 'Essa porta do splitter já está em uso.'],
+    ['This link would make a loop', 'Essa ligação faria o sinal voltar para o mesmo splitter.'],
+    [
+      'Splitter port is linked to another splitter',
+      'Essa porta está ligada a outro splitter; desfaça essa ligação antes.',
+    ],
+  ])('splitter em splitter: traduz "%s"', (detail, message) => {
+    expect(parseApiError(httpError(409, { detail })).message).toBe(message);
+  });
+
   it('translates a broken fiber', () => {
     const result = parseApiError(
       httpError(409, { detail: 'Fiber is BROKEN and cannot be connected' }),

@@ -5,7 +5,7 @@
  */
 import { AttachmentRole, BoxOverviewResponse, FiberEnd, OpticalColor, SplitterResponse } from '../api/api-types';
 import { FiberIndex, FiberInfo, outputNumber } from './box-interior';
-import { CableView, FiberRow, boxFiberMap, splitterShort } from './fiber-destinations';
+import { CableView, FiberRow, boxFiberMap, splitterPortName, splitterShort } from './fiber-destinations';
 import { opticalColor } from './optical-catalog';
 import { isConnectorized } from './port-board';
 import { defaultSpliceCables, fiberPick } from './splice-board';
@@ -104,13 +104,8 @@ function fiberAway(info: FiberInfo | undefined): string {
 
 /** "→ Splitter 1:4, entrada" / "→ Splitter 1:4, saída 2". */
 function splitterAway(overview: BoxOverviewResponse, portId: string): string {
-  for (const splitter of splitters(overview)) {
-    const port = (splitter.ports ?? []).find((item) => item.id === portId);
-    if (!port) continue;
-    const place = port.direction === 'INPUT' ? 'entrada' : `saída ${outputNumber(port)}`;
-    return `→ ${splitterShort(splitter)}, ${place}`;
-  }
-  return '→ splitter';
+  const name = splitterPortName(splitters(overview), portId);
+  return name ? `→ ${name.replace(' · ', ', ')}` : '→ splitter';
 }
 
 function fiberRow(
@@ -202,6 +197,17 @@ function splitterRows(
         reason: null,
         linkedKey,
         awayText: visible.has(linkedKey) ? undefined : fiberAway(info),
+      };
+    }
+    if (port.linkedPortId) {
+      // Splitter ligado em splitter (RN-47): a outra ponta é a porta do outro splitter.
+      const linkedKey = `s:${port.linkedPortId}`;
+      return {
+        ...base,
+        state: 'linked',
+        reason: null,
+        linkedKey,
+        awayText: visible.has(linkedKey) ? undefined : splitterAway(overview, port.linkedPortId),
       };
     }
     if (port.servicePortId) return { ...base, state: 'busy', reason: 'ligada a uma porta de atendimento' };

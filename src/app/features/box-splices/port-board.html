@@ -14,7 +14,7 @@
     <header class="ports__head">
       <strong>{{ view.group.label }}</strong>
       @if (view.group.splitter) {
-        <span class="ports__input" [class.ports__input--none]="!view.inputColor && !view.group.inputFiber">
+        <span class="ports__input" [class.ports__input--none]="!view.inputColor && !view.group.inputFiber && !view.group.inputFeed">
           <i class="ports__feed" [style.--feed]="view.inputColor"></i>
           {{ view.inputText }}
         </span>

@@ -13,7 +13,7 @@ import {
 } from '../api/api-types';
 import { FiberIndex, FiberInfo, outputNumber } from './box-interior';
 import { nearestBoxes } from './customer-rules';
-import { splitterShort } from './fiber-destinations';
+import { splitterPortName, splitterShort } from './fiber-destinations';
 import { portStatusDefinition } from './optical-catalog';
 
 /**
@@ -47,6 +47,8 @@ export interface PortGroup {
   splitter: SplitterResponse | null;
   label: string;
   inputFiber: FiberInfo | null;
+  /** Entrada alimentada pela saída de outro splitter da caixa: "Splitter 1:2 · saída 1". */
+  inputFeed?: string;
   ports: PortCell[];
 }
 
@@ -75,10 +77,12 @@ export function ctoPortGroups(overview: BoxOverviewResponse, index: FiberIndex):
         };
         return cell(port, source, customers);
       });
+    const feeder = input?.linkedPortId ? splitterPortName(overview.splitters ?? [], input.linkedPortId) : null;
     return {
       splitter,
       label: splitterShort(splitter),
       inputFiber: (input?.fiberId && index.get(input.fiberId)) || null,
+      ...(feeder ? { inputFeed: feeder } : {}),
       ports: cells,
     };
   });

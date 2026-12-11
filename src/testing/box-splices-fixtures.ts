@@ -174,6 +174,8 @@ export function fakeBoxStore(data: FakeBoxData = {}) {
     addSplitter: vi.fn(),
     cutFiber: vi.fn(),
     uncutFiber: vi.fn(),
+    feedSplitter: vi.fn(),
+    unfeedSplitter: vi.fn(),
   };
 }
 
