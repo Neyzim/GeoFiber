@@ -1,0 +1,46 @@
+<div class="pon-modules">
+  <app-page-header title="Módulos da porta PON"
+    description="O módulo (SFP) define a potência com que cada porta PON manda o sinal e até onde a ONU do cliente consegue ouvir. Escolha o módulo de cada porta na ficha da OLT.">
+    <button mat-flat-button type="button" data-action="cadastrar" (click)="create()">
+      <mat-icon>add</mat-icon>
+      Cadastrar
+    </button>
+  </app-page-header>
+
+  @if (store.loadError(); as message) {
+    <div class="pon-modules__state pon-modules__state--error" role="alert">
+      <p>{{ message }}</p>
+      <button mat-stroked-button type="button" data-action="tentar-novamente" (click)="store.load()">
+        Tentar novamente
+      </button>
+    </div>
+  } @else if (store.loading() && store.modules().length === 0) {
+    <p class="pon-modules__state" role="status">Carregando módulos...</p>
+  } @else {
+    <ul class="pon-modules__list" aria-label="Módulos da porta PON">
+      @for (module of store.modules(); track module.id) {
+        <li class="pon-modules__row" [attr.data-module-id]="module.id">
+          <div class="pon-modules__what">
+            <strong>{{ module.name }}</strong>
+            <span>{{ detail(module) }}</span>
+          </div>
+          <span class="pon-modules__usage">{{ usage(module) }}</span>
+          <div class="pon-modules__actions">
+            <button mat-stroked-button type="button" data-action="editar" (click)="edit(module)">
+              <mat-icon>edit</mat-icon>
+              Editar
+            </button>
+            <span [matTooltip]="module.portCount ? 'Em uso: troque o módulo dessas portas antes de excluir.' : ''">
+              <button mat-stroked-button type="button" data-action="excluir" class="gf-danger"
+                [disabled]="!!module.portCount || store.busyId() === module.id" (click)="remove(module)">
+                Excluir
+              </button>
+            </span>
+          </div>
+        </li>
+      } @empty {
+        <li class="pon-modules__row pon-modules__row--empty">Nenhum módulo cadastrado.</li>
+      }
+    </ul>
+  }
+</div>

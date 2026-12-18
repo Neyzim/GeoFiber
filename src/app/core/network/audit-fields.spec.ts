@@ -120,6 +120,24 @@ describe('audit-fields', () => {
       ]);
     });
 
+    it('módulo da porta PON aparece como Sim/Não, nunca com o id', () => {
+      expect(afterOf('OLT_PORT', 'ponModuleId', 'abc')).toEqual({
+        key: 'ponModuleId',
+        label: 'Módulo da porta',
+        before: '',
+        after: 'Sim',
+      });
+    });
+
+    it('porcentagem da saída do splitter desbalanceado', () => {
+      expect(afterOf('SPLITTER_PORT', 'sharePercent', 10)).toEqual({
+        key: 'sharePercent',
+        label: 'Porcentagem da saída',
+        before: '',
+        after: '10%',
+      });
+    });
+
     it('rótulos por chave e por tipo', () => {
       const label = (kind: AuditKind, key: string) => afterOf(kind, key, 'x')?.label;
       expect(label('BOX', 'type')).toBe('Tipo');

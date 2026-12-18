@@ -91,23 +91,49 @@
             <div class="sheet__section-head"><h3>Portas PON <app-term-hint key="porta-pon" /></h3></div>
             <p class="sheet__hint">Cada porta PON manda o sinal para uma fibra, que segue até as caixas.</p>
             @if (store.ports().length > 0) {
-              <button mat-stroked-button type="button" data-action="ligacoes" (click)="openLinks.emit()">
-                <mat-icon>cable</mat-icon>
-                {{ canEdit() ? 'Ligar fibras às portas' : 'Ver ligações' }}
-              </button>
+              <div class="sheet__actions-row">
+                <button mat-stroked-button type="button" data-action="ligacoes" (click)="openLinks.emit()">
+                  <mat-icon>cable</mat-icon>
+                  {{ canEdit() ? 'Ligar fibras às portas' : 'Ver ligações' }}
+                </button>
+                @if (canEdit() && store.modules().length) {
+                  <button mat-stroked-button type="button" data-action="modulo-todas" [disabled]="store.saving()"
+                    [matMenuTriggerFor]="bulkMenu" [matMenuTriggerData]="{ slot: null }">
+                    <mat-icon>memory</mat-icon>
+                    Módulo em todas as portas
+                  </button>
+                }
+              </div>
             }
+            <mat-menu #bulkMenu="matMenu">
+              <ng-template matMenuContent let-slot="slot">
+                @for (module of store.modules(); track module.id) {
+                  <button mat-menu-item type="button" data-bulk-option (click)="setModuleInBulk(module.id!, slot)">
+                    {{ module.name }}
+                  </button>
+                }
+              </ng-template>
+            </mat-menu>
 
             @for (group of store.slots(); track group.slot) {
               <div class="box__group">
                 <div class="box__group-head">
                   <strong>Placa {{ group.slot }}</strong>
                   <app-occupancy-badge [occupied]="slotUse(group).occupied" [capacity]="slotUse(group).capacity" unit="ocupadas" />
+                  @if (canEdit() && store.modules().length) {
+                    <button mat-icon-button type="button" data-slot-module [disabled]="store.saving()"
+                      [matTooltip]="'Módulo nas portas da placa ' + group.slot" [attr.aria-label]="'Módulo nas portas da placa ' + group.slot"
+                      [matMenuTriggerFor]="bulkMenu" [matMenuTriggerData]="{ slot: group.slot }">
+                      <mat-icon>memory</mat-icon>
+                    </button>
+                  }
                 </div>
                 @for (port of group.ports; track port.id) {
                   <div class="box__row">
                     <span class="box__row-main">
                       <strong>PON {{ port.portNumber }}</strong>
                       <small>{{ portTarget(port) }}</small>
+                      <small data-port-module [matTooltip]="moduleHint(port)">{{ moduleText(port) }}</small>
                     </span>
                     <span class="sheet__chip" [style.--gf-chip-color]="portStatus(port).color" [matTooltip]="portStatus(port).hint">
                       {{ portStatus(port).label }}
@@ -125,7 +151,7 @@
                       </button>
                     }
                     @if (canEdit()) {
-                      <button mat-icon-button type="button" matTooltip="Mais ações" aria-label="Mais ações" [matMenuTriggerFor]="portMenu">
+                      <button mat-icon-button type="button" data-port-menu matTooltip="Mais ações" aria-label="Mais ações" [matMenuTriggerFor]="portMenu">
                         <mat-icon>more_vert</mat-icon>
                       </button>
                       <mat-menu #portMenu="matMenu">
@@ -140,6 +166,16 @@
                             }
                           }
                           <button mat-menu-item type="button" (click)="deletePort(port)">Excluir porta</button>
+                        }
+                        @for (module of store.modules(); track module.id) {
+                          @if (module.id !== port.ponModuleId) {
+                            <button mat-menu-item type="button" data-module-option (click)="setPortModule(port, module.id!)">
+                              Usar módulo {{ module.name }}
+                            </button>
+                          }
+                        }
+                        @if (port.ponModuleId) {
+                          <button mat-menu-item type="button" data-module-clear (click)="setPortModule(port, null)">Tirar o módulo</button>
                         }
                       </mat-menu>
                     }

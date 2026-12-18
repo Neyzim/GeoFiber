@@ -28,6 +28,7 @@ import { lineStateOf } from '../../../core/network/line-state-style';
 import { MapElement } from '../../../core/network/map-element';
 import { Occupancy, oltPortOccupancy } from '../../../core/network/occupancy';
 import { SlotGroup } from '../../../core/network/olt-ports';
+import { moduleDetail, portModuleText } from '../../../core/network/pon-modules';
 import { oltSides } from '../../../core/network/unifilar';
 import {
   groupDefinition,
@@ -125,6 +126,25 @@ export class OltSheetComponent {
   protected portTarget(port: OltPortResponse): string {
     if (!port.fiberId) return 'Nada ligado';
     return `Envia sinal por ${fiberLabel(this.store.fiberIndex().get(port.fiberId))}`;
+  }
+
+  protected moduleText(port: OltPortResponse): string {
+    return portModuleText(port);
+  }
+
+  /** Valores do módulo da porta, para a dica ("GPON classe C+ · saída +3 dBm · ONU até -30 dBm"). */
+  protected moduleHint(port: OltPortResponse): string {
+    const module = this.store.modules().find((item) => item.id === port.ponModuleId);
+    return module ? moduleDetail(module) : '';
+  }
+
+  protected setPortModule(port: OltPortResponse, moduleId: string | null): void {
+    this.store.setPortModule(port, moduleId);
+  }
+
+  /** O mesmo módulo na placa `slot` ou, com `null`, em todas as portas. */
+  protected setModuleInBulk(moduleId: string, slot: number | null): void {
+    this.store.setModuleInBulk(moduleId, slot);
   }
 
   protected portStatus(port: OltPortResponse) {

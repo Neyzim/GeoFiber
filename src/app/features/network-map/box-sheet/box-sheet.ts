@@ -57,6 +57,15 @@ import {
 } from '../../../core/network/network-catalog';
 import { portStatusDefinition } from '../../../core/network/optical-catalog';
 import { isConnectorized } from '../../../core/network/port-board';
+import { lossText, missingShares, outputShareText, validateShares } from '../../../core/network/splitter-shares';
+import { SplitterSharesFieldComponent } from '../../../shared/network/splitter-shares-field';
+import {
+  PortLossDialogComponent,
+  PortLossDialogData,
+  PortLossDialogResult,
+  SharesDialogComponent,
+  SharesDialogData,
+} from '../../../shared/network/splitter-loss-dialogs';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/ui/confirm-dialog';
 import { boxTabs } from '../sheet-support';
 import { BoxSheetStore, PortSource } from './box-sheet-store';
@@ -100,6 +109,7 @@ interface FreeOutput {
     MatSelectModule,
     MatSlideToggleModule,
     MatTooltipModule,
+    SplitterSharesFieldComponent,
   ],
   templateUrl: './box-sheet.html',
   styleUrls: ['../sheet-frame.scss', './box-sheet.scss'],
@@ -133,6 +143,8 @@ export class BoxSheetComponent {
   protected readonly newRatio = signal<SplitterRatio>('RATIO_1_8');
   protected readonly newBalanced = signal(true);
   protected readonly newConnectorized = signal(true);
+  protected readonly newShares = signal<(number | null)[]>([]);
+  protected readonly newSharesValid = computed(() => validateShares(this.newShares()) === null);
 
   protected readonly group = computed(() => groupDefinition(this.box().group));
   protected readonly status = computed(() => statusDefinition(this.box().status));
@@ -192,6 +204,15 @@ export class BoxSheetComponent {
   protected outputsOf(splitter: SplitterResponse): SplitterPortResponse[] {
     return (splitter.ports ?? []).filter((port) => port.direction === 'OUTPUT');
   }
+
+  /** "Saída 1 · 10%" no desbalanceado (RI-65). */
+  protected outputName(port: SplitterPortResponse): string {
+    const share = outputShareText(port);
+    return share ? `Saída ${outputNumber(port)} · ${share}` : `Saída ${outputNumber(port)}`;
+  }
+
+  protected readonly lossText = lossText;
+  protected readonly missingShares = missingShares;
 
   protected outputNumber(port: SplitterPortResponse): number {
     return outputNumber(port);
@@ -269,7 +290,52 @@ export class BoxSheetComponent {
   // --- Splitters ----------------------------------------------------------------
 
   protected addSplitter(): void {
-    this.store.addSplitter(this.newRatio(), this.newBalanced(), this.isCto() && this.newConnectorized());
+    const connectorized = this.isCto() && this.newConnectorized();
+    if (this.newBalanced()) {
+      this.store.addSplitter(this.newRatio(), true, connectorized);
+    } else if (this.newSharesValid()) {
+      this.store.addSplitter(this.newRatio(), false, connectorized, this.newShares() as number[]);
+    }
+  }
+
+  /** "Proporção das saídas" / "Informar proporção" de um desbalanceado (RI-65). */
+  protected editShares(splitter: SplitterResponse): void {
+    const data: SharesDialogData = {
+      name: splitterLabel(splitter),
+      ratio: splitter.ratio ?? 'RATIO_1_2',
+      shares: this.outputsOf(splitter).map((port) => port.sharePercent ?? null),
+    };
+    this.dialog
+      .open<SharesDialogComponent, SharesDialogData, number[]>(SharesDialogComponent, {
+        data,
+        width: '440px',
+        maxWidth: '92vw',
+      })
+      .afterClosed()
+      .subscribe((shares) => {
+        if (shares) this.store.setSplitterShares(splitter, shares);
+      });
+  }
+
+  /** "Perda da saída": o valor do fabricante, ou o padrão de volta (RI-65). */
+  protected editPortLoss(splitter: SplitterResponse, port: SplitterPortResponse): void {
+    if (!splitter.id) return;
+    const splitterId = splitter.id;
+    const data: PortLossDialogData = {
+      title: this.outputName(port),
+      current: port.attenuationDb ?? null,
+      defaultLoss: port.defaultAttenuationDb ?? null,
+    };
+    this.dialog
+      .open<PortLossDialogComponent, PortLossDialogData, PortLossDialogResult>(PortLossDialogComponent, {
+        data,
+        width: '400px',
+        maxWidth: '92vw',
+      })
+      .afterClosed()
+      .subscribe((result) => {
+        if (result) this.store.setSplitterPortLoss(splitterId, port, result.attenuationDb);
+      });
   }
 
   protected readonly isConnectorized = isConnectorized;

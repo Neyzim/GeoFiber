@@ -102,10 +102,13 @@ Os itens 3 a 8 vieram das anotações do teste ([`ROTEIRO-TESTE-USABILIDADE.md`]
     partes) e saída de um splitter ligada direto na entrada de outro. Sem isso, a derivação com
     desbalanceados não pode ser documentada; vem antes do item 13. Feito: sangria (RI-62) e splitter
     ligado em splitter (RI-63).
-13. **Orçamento óptico, etapa 1: splitters** (desbalanceados e perda por saída). O design já foi aprovado.
+13. **Orçamento óptico, etapa 1: splitters** (desbalanceados e perda por saída). Feito: RI-65 (backend
+    RN-48); a ligação splitter → splitter já tinha vindo com a RI-63. A etapa 2 (sinal esperado) depende
+    do item 14.
 14. **Módulo da porta PON (SFP).** Cada porta da OLT diz qual módulo usa: tecnologia (GPON, XGS-PON) e
    classe (B+, C+, C++). Da classe vêm a potência de saída e a sensibilidade, que são o começo e o limite
-   do cálculo de sinal. Cada provedor tem sua lista de modelos, e a porta escolhe um deles.
+   do cálculo de sinal. Cada provedor tem sua lista de modelos, e a porta escolhe um deles. Feito: RI-66
+   (backend RN-49). Próximo passo do orçamento óptico: a etapa 2 (sinal esperado).
 15. **Relatórios para imprimir ou salvar em PDF**, para levar ao campo:
    - **Plano de fusões de uma caixa:** bandejas, fusões, splitters e portas.
    - **Caminho de um cliente:** da OLT até a casa, com portas, caixas e cabos (o rastreio, impresso).
@@ -277,7 +280,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   se houver; abre no primeiro cabo que chega. Cada fibra mostra o destino em frase curta, sem código
   do backend. Tocar numa fibra ou splitter abre a gaveta com o desenho só daquela ligação. O rodapé
   lista as bandejas ("Bandeja 1 · 3/12"); Excluir só na vazia. Caixa sem cabos: frase e "Voltar ao
-  mapa". Voltar leva ao mapa com a caixa selecionada na mesma posição/zoom; se a caixa não estava
+  mapa" (com o rodapé das bandejas, RI-64). Voltar leva ao mapa com a caixa selecionada na mesma posição/zoom; se a caixa não estava
   selecionada (link direto), o mapa centraliza nela. Sem `canEdit`: sem Emendar e sem exclusões.
 - **RI-33 Emendar por dois toques.** *(Substituída pela RI-52: o toque na origem e no destino continua, sem a confirmação "Nova emenda".)* "Emendar" na gaveta de uma fibra livre (ou que passa) entra no
   modo escolher: aviso fixo "Escolha a fibra que vai emendar com …" com Cancelar, a lista abre no
@@ -685,6 +688,48 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   "← Splitter 1:2 · saída 1"; na aba Portas da CTO, o 1:8 alimentado mostra "Entrada: Splitter 1:2 ·
   saída 1" em vez de "Sem fibra na entrada". No histórico, "Ligada a outro splitter" (Sim/Não) e "Perda da
   ligação". O rastreio, o impacto e os relatórios seguem a ligação no backend; a tela não muda.
+- **RI-64 Bandejas sem cabo na caixa.** Na aba Fusões da tela de fusões, o rodapé das bandejas (RI-58 c)
+  aparece também quando nenhum cabo chega à caixa ou os cabos ainda não têm fibras, logo abaixo da
+  frase que explica isso: a bandeja vazia tem **Excluir** e quem edita tem **+ Bandeja**. Sem isso, uma
+  caixa com bandeja e sem cabo não podia ser excluída (o backend recusa excluir caixa com bandeja) e a
+  bandeja não tinha onde ser apagada. Na aba Portas da CTO o rodapé continua escondido; para o
+  visualizador, só aparece se houver bandeja.
+- **RI-65 Splitter desbalanceado: porcentagem e perda de cada saída** (roteiro §1.3, item 13; backend
+  RN-48). Criar um splitter desbalanceado pede a porcentagem de cada saída (`outputShares`), no "+ Splitter"
+  da tela de fusões (escolha "Balanceado" / "Desbalanceado") e no "Novo splitter" da ficha da caixa (com
+  "Balanceado" desligado). No 1:2, uma lista com a saída 1 menor (1/99, 2/98, 5/95, 10/90 … 45/55; padrão
+  10/90) ou "Outra" (digita a saída 1, a 2 é o resto); nas outras divisões, uma porcentagem por saída,
+  que já vem em partes iguais (1:8 = 12,5% cada), com o aviso "Todas as saídas estão iguais. Mude a que for
+  diferente."; **Dividir o resto igualmente** mantém as saídas mudadas e reparte o que falta para 100 entre
+  as outras (desligado sem saída mudada ou sem resto). Com as saídas para clientes, fora do 1:2, um aviso
+  sugere o 1:2 desbalanceado (saídas para fusões) ligado num balanceado (saídas para clientes); não impede criar.
+  Enquanto não somam 100 (± 0,5), aparece "As porcentagens somam N%; precisam somar 100%." e o botão de
+  criar fica desligado (`validateShares`, `splitter-shares-field`).
+  - **Nomes:** "Splitter 1:2 10/90" (1:2 com porcentagens) e "Splitter 1:4 desbalanceado" (outras divisões
+    ou sem porcentagens) no quadro de fusões e nas portas; na ficha, "Splitter 1:2 10/90 (desbalanceado)".
+    O balanceado continua "Splitter 1:8". Cada saída: "Saída 1 · 10%" (quadro de fusões e ficha).
+  - **Perda de cada saída**, na ficha da caixa: "Perda 10,5 dB (padrão)" (o padrão vem do backend,
+    `defaultAttenuationDb`) ou "Perda 9,8 dB" (gravada). O botão "Perda da saída" (quem edita) abre um
+    campo com o padrão como dica; em branco volta ao padrão. A fibra ligada à porta não muda.
+  - **Desbalanceado antigo**, sem porcentagens: "Proporção das saídas não informada: a perda de cada saída
+    fica sem padrão." e, para quem edita, **Informar proporção**. Num desbalanceado com porcentagens, o
+    botão "Proporção das saídas" troca a proporção (`PUT` com `outputShares`, mantendo o tipo).
+  - No histórico, "Porcentagem da saída" ("10%"). Os erros do backend têm mensagens próprias.
+- **RI-66 Módulo da porta PON** (roteiro §1.3, item 14; backend RN-49). Cada provedor tem um catálogo de
+  módulos (SFP): nome, tecnologia (GPON, XGS-PON), classe (B+, C+, C++; N1, N2, E1), potência de saída e
+  sensibilidade da ONU. O catálogo já nasce com as classes genéricas, com a potência **mínima** da classe
+  (GPON C+: saída +3 dBm, ONU até -30 dBm).
+  - **Tela "Módulos da porta PON"** (`/modulos-pon`, só administrador, menu **Mais**): a lista mostra
+    "GPON classe C+ · saída +3 dBm · ONU até -30 dBm" e "Usado em 2 portas" / "Nenhuma porta usa".
+    **Cadastrar** e **Editar** abrem um formulário: escolher a classe preenche os valores de referência, que
+    podem ser trocados pelos do fabricante (potência de -10 a 15 dBm; sensibilidade de -40 a -10 dBm; fora
+    disso, Gravar fica desligado). **Excluir** pede confirmação e fica desligado no módulo em uso.
+  - **Ficha da OLT, aba Portas PON:** cada porta mostra "Módulo GPON C+" ou "Sem módulo" (os valores na
+    dica). Quem edita troca no menu ⋮ da porta ("Usar módulo …", "Tirar o módulo"), em todas as portas de
+    uma placa (botão ao lado do nome da placa) ou em todas as portas da OLT ("Módulo em todas as portas").
+    A fibra ligada e a situação da porta não mudam. Se o catálogo não carregar, a ficha abre sem ele.
+  - Os números só aparecem: o cálculo do sinal esperado é a etapa 2 do orçamento óptico. No histórico,
+    "Módulo da porta" (Sim/Não). Os erros do backend têm mensagens próprias.
 
 ---
 

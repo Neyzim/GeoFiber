@@ -1,14 +1,20 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { OltPortResponse, PonModuleResponse } from '../../../core/api/api-types';
 import { indexFibers } from '../../../core/network/box-interior';
 import { groupPortsBySlot } from '../../../core/network/olt-ports';
 import { MapElement } from '../../../core/network/map-element';
 import { OltSheetComponent } from './olt-sheet';
 import { OltSheetStore } from './olt-sheet-store';
 
-const ports = [
+const ports: OltPortResponse[] = [
   { id: 'p1', slotNumber: 1, portNumber: 1, status: 'FREE' as const },
-  { id: 'p2', slotNumber: 1, portNumber: 2, status: 'OCCUPIED' as const, fiberId: 'f1' },
+  { id: 'p2', slotNumber: 1, portNumber: 2, status: 'OCCUPIED' as const, fiberId: 'f1', ponModuleId: 'm1', ponModuleName: 'GPON C+' },
+];
+
+const modules: PonModuleResponse[] = [
+  { id: 'm1', name: 'GPON C+', technology: 'GPON', budgetClass: 'C_PLUS', txPowerDbm: 3, onuSensitivityDbm: -30, portCount: 1 },
+  { id: 'm2', name: 'GPON C++', technology: 'GPON', budgetClass: 'C_PLUS_PLUS', txPowerDbm: 6, onuSensitivityDbm: -30, portCount: 0 },
 ];
 
 const olt: MapElement = {
@@ -47,6 +53,9 @@ function render(canEdit: boolean | null = true, portList: typeof ports = ports):
               },
             ]),
           ),
+          modules: signal(modules),
+          setPortModule: vi.fn(),
+          setModuleInBulk: vi.fn(),
           reload: vi.fn(),
         },
       },
@@ -241,5 +250,74 @@ describe('OltSheetComponent links board', { timeout: 20000 }, () => {
     clickTab(fixture, 'portas');
     const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-action="ligacoes"]')!;
     expect(button.textContent).toContain('Ver ligações');
+  });
+});
+
+describe('OltSheetComponent módulo da porta PON', { timeout: 20000 }, () => {
+  function store(fixture: ComponentFixture<OltSheetComponent>) {
+    return fixture.debugElement.injector.get(OltSheetStore) as unknown as {
+      setPortModule: ReturnType<typeof vi.fn>;
+      setModuleInBulk: ReturnType<typeof vi.fn>;
+    };
+  }
+
+  async function openMenu(fixture: ComponentFixture<OltSheetComponent>, selector: string): Promise<void> {
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>(selector)!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+  }
+
+  it('cada porta mostra o módulo, com os valores na dica', () => {
+    const fixture = render(false);
+    clickTab(fixture, 'portas');
+    const labels = [...(fixture.nativeElement as HTMLElement).querySelectorAll('[data-port-module]')];
+    expect(labels.map((item) => item.textContent?.trim())).toEqual(['Sem módulo', 'Módulo GPON C+']);
+    expect(fixture.componentInstance['moduleHint'](ports[1])).toBe('GPON classe C+ · saída +3 dBm · ONU até -30 dBm');
+  });
+
+  it('quem só vê não troca o módulo', () => {
+    const fixture = render(false);
+    clickTab(fixture, 'portas');
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.querySelector('[data-port-menu]')).toBeNull();
+    expect(root.querySelector('[data-slot-module]')).toBeNull();
+    expect(root.querySelector('[data-action="modulo-todas"]')).toBeNull();
+  });
+
+  it('troca e tira o módulo de uma porta pelo menu da porta', async () => {
+    const fixture = render();
+    clickTab(fixture, 'portas');
+    await openMenu(fixture, '[data-port-menu]');
+    const options = [...document.querySelectorAll<HTMLElement>('[data-module-option]')];
+    expect(options.map((item) => item.textContent?.trim())).toEqual(['Usar módulo GPON C+', 'Usar módulo GPON C++']);
+    expect(document.querySelector('[data-module-clear]')).toBeNull();
+    options[1].click();
+    expect(store(fixture).setPortModule).toHaveBeenCalledWith(ports[0], 'm2');
+  });
+
+  it('tira o módulo da porta que tem um', async () => {
+    const fixture = render();
+    clickTab(fixture, 'portas');
+    const buttons = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[data-port-menu]');
+    buttons[1].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect([...document.querySelectorAll('[data-module-option]')].map((item) => item.textContent?.trim())).toEqual([
+      'Usar módulo GPON C++',
+    ]);
+    document.querySelector<HTMLElement>('[data-module-clear]')!.click();
+    expect(store(fixture).setPortModule).toHaveBeenCalledWith(ports[1], null);
+  });
+
+  it('põe o mesmo módulo na placa ou em todas as portas', async () => {
+    const fixture = render();
+    clickTab(fixture, 'portas');
+    await openMenu(fixture, '[data-slot-module]');
+    document.querySelectorAll<HTMLElement>('[data-bulk-option]')[1].click();
+    expect(store(fixture).setModuleInBulk).toHaveBeenCalledWith('m2', 1);
+
+    await openMenu(fixture, '[data-action="modulo-todas"]');
+    document.querySelectorAll<HTMLElement>('[data-bulk-option]')[0].click();
+    expect(store(fixture).setModuleInBulk).toHaveBeenLastCalledWith('m1', null);
   });
 });

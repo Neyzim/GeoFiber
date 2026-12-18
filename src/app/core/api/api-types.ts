@@ -13,6 +13,11 @@ export type OltRequest = Schemas['OltRequest'];
 export type OltResponse = Schemas['OltResponse'];
 export type OltPortRequest = Schemas['OltPortRequest'];
 export type OltPortResponse = Schemas['OltPortResponse'];
+export type OltPortModuleRequest = Schemas['OltPortModuleRequest'];
+export type PonModuleRequest = Schemas['PonModuleRequest'];
+export type PonModuleResponse = Schemas['PonModuleResponse'];
+export type PonTechnology = PonModuleRequest['technology'];
+export type PonBudgetClass = PonModuleRequest['budgetClass'];
 
 export type BoxRequest = Schemas['BoxRequest'];
 export type BoxResponse = Schemas['BoxResponse'];

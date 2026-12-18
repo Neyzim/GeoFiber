@@ -13,6 +13,7 @@ import {
 import { FiberIndex, FiberInfo, SPLITTER_RATIOS, outputNumber } from './box-interior';
 import { opticalColor } from './optical-catalog';
 import { attachmentText, usedEnd } from './splice-board';
+import { shareSummary } from './splitter-shares';
 
 export type DestinationKind =
   | 'splice'
@@ -81,10 +82,11 @@ export interface SplitterView {
 const NOT_USED: ReadonlySet<DestinationKind> = new Set(['free', 'pass-through', 'broken', 'reserved']);
 const ROLE_ORDER: Record<string, number> = { END: 0, PASS_THROUGH: 1, none: 2, START: 3 };
 
-/** "Splitter 1:16". */
-export function splitterShort(splitter: Pick<SplitterResponse, 'ratio'>): string {
+/** "Splitter 1:16"; desbalanceado: "Splitter 1:2 10/90" ou "Splitter 1:4 desbalanceado" (RI-65). */
+export function splitterShort(splitter: Pick<SplitterResponse, 'ratio'> & Partial<Pick<SplitterResponse, 'balanced' | 'ports'>>): string {
   const ratio = SPLITTER_RATIOS.find((item) => item.ratio === splitter.ratio)?.label ?? '?';
-  return `Splitter ${ratio}`;
+  const summary = shareSummary(splitter);
+  return summary ? `Splitter ${ratio} ${summary}` : `Splitter ${ratio}`;
 }
 
 /** "BACKBONE · Verde 1": cabo, cor do tubo e número da fibra no tubo. */

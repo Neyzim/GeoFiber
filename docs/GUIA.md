@@ -292,7 +292,9 @@ portas ocupadas").
 - **Bandejas:** não é preciso criar bandeja antes de emendar: a primeira fusão cria uma com 12
   posições, e outra quando a anterior enche. O rodapé mostra cada bandeja com a ocupação
   ("Bandeja 1 · 3/12"); o número de posições pode ser trocado (12 ou 24), sem ficar abaixo das usadas.
-  **+ Bandeja** cria a próxima antes de emendar. Uma bandeja vazia tem **Excluir**. O campo "Quantas
+  **+ Bandeja** cria a próxima antes de emendar. Uma bandeja vazia tem **Excluir**. O rodapé aparece
+  mesmo quando nenhum cabo chega à caixa: se a caixa não deixa ser excluída por causa de uma bandeja,
+  abra **Ver fusões**, aba Fusões, e exclua a bandeja ali. O campo "Quantas
   bandejas cabem" do cadastro da caixa (CEO ou CTO, opcional) é o limite: chegando nele, o "+ Bandeja"
   fica desligado e diz "Cabem N bandejas nesta caixa.".
 
@@ -307,6 +309,25 @@ portas ocupadas").
   novo.
 - Nas outras caixas do cabo aparece só a parte da fibra que passa por ali. Enquanto houver fibra
   cortada numa caixa, ela não pode sair da lista de caixas do cabo nem mudar de lugar nela.
+
+**Splitter desbalanceado (porcentagem de cada saída)**
+
+- Um splitter **desbalanceado** divide o sinal em partes diferentes. O 1:2 de derivação é o mais comum:
+  "10/90" quer dizer que a saída 1 leva 10% do sinal (para a caixa) e a saída 2 leva 90% (segue para a
+  próxima caixa).
+- Ao criar ("+ Splitter" na tela de fusões, ou "Novo splitter" na ficha com **Balanceado** desligado),
+  escolha a proporção. No 1:2, há uma lista (a saída 1 é sempre a menor) e "Outra" para digitar. Nas
+  outras divisões, as saídas já vêm com partes iguais: mude só a que for diferente e toque em **Dividir o
+  resto igualmente**. Elas precisam somar 100%.
+- Para **atender clientes**, o comum é todas as portas receberem o mesmo sinal. Se uma parte do sinal segue
+  para outra caixa, use um 1:2 desbalanceado (saídas para fusões) e ligue a saída menor na entrada de um 1:8
+  balanceado (saídas para clientes). A tela lembra disso ao criar.
+- O nome mostra a proporção ("Splitter 1:2 10/90") e cada saída a sua parte ("Saída 1 · 10%").
+- **Perda de cada saída:** a ficha da caixa mostra quanto sinal cada saída perde. Sem valor informado,
+  vale um **padrão** de referência ("Perda 10,5 dB (padrão)"). Se você souber o valor do fabricante,
+  toque em **Perda da saída** e informe; em branco, volta ao padrão.
+- Splitter desbalanceado cadastrado antes disso aparece com "Proporção das saídas não informada": toque em
+  **Informar proporção**.
 
 **Splitter ligado em splitter (derivação)**
 
@@ -449,6 +470,22 @@ placa mostra quantas portas estão ocupadas, ex.: "6/8 ocupadas").
   **Desfazer**. Toque numa porta ligada para ver a fibra e **Desligar**.
 - Pelo menu ⋮ de cada porta: **Desligar fibra**, marcar como **reservada** ou **com defeito**, ou
   **excluir** (só sem fibra).
+- **Módulo da porta:** cada porta mostra o módulo (SFP) que usa, como "Módulo GPON C+", ou "Sem
+  módulo". Passe o dedo ou o mouse sobre ele para ver a potência. Troque pelo menu ⋮ da porta
+  (**Usar módulo …** ou **Tirar o módulo**), na placa inteira (botão do chip ao lado de "Placa 1") ou na OLT
+  inteira (**Módulo em todas as portas**). A fibra ligada não muda.
+
+### Módulos da porta PON
+
+O módulo (SFP) é a peça encaixada em cada porta PON. Ele define com que força a porta manda o sinal
+(**potência de saída**) e até onde a ONU do cliente consegue ouvir (**sensibilidade**). Esses dois números
+vão ser o começo e o limite da conta do sinal que chega ao cliente.
+
+O administrador cuida da lista em **Módulos da porta PON**, no menu **Mais**. Ela já vem com os tipos
+comuns (GPON B+, C+, C++ e XGS-PON N1, N2, E1), com a potência mais baixa de cada tipo, para a conta não
+prometer sinal melhor que o real. Para cadastrar o módulo de um fabricante, use **Cadastrar**: escolha a
+tecnologia e a classe (os números de referência aparecem sozinhos) e troque pelos da folha do fabricante.
+Um módulo usado por alguma porta não pode ser excluído: troque o módulo dessas portas antes.
 
 ### Relatórios em planilha
 
@@ -508,6 +545,7 @@ O caminho do sinal, em resumo: **OLT → cabos → caixas de emenda → caixa de
 |---|---|
 | **OLT** | Equipamento na central da operadora de onde sai o sinal. É o começo da rede. |
 | **Porta PON** | Cada saída da OLT. Uma porta PON atende muitos clientes, porque o sinal é dividido no caminho. |
+| **Módulo da porta (SFP)** | A peça encaixada na porta PON. Define a força do sinal que sai (potência, em dBm) e até onde a ONU do cliente consegue ouvir (sensibilidade). Classes comuns: GPON B+, C+, C++; XGS-PON N1, N2, E1. |
 | **CEO** (Caixa de Emenda Óptica) | Caixa na rua onde cabos são emendados uns nos outros. |
 | **CTO** (Caixa de Terminação Óptica) | Caixa perto das casas, de onde sai o cabo de cada cliente. |
 | **DIO** (Distribuidor Interno Óptico) | Painel, normalmente na central, onde as fibras são organizadas e ligadas por conectores. |

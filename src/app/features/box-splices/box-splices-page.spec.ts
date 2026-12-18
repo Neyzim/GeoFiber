@@ -472,19 +472,29 @@ describe('BoxSplicesPage', { timeout: 30000 }, () => {
         customers: [],
       },
     });
-    const { fixture, dialog } = render({ store, dialogResult: { ratio: 'RATIO_1_16', connectorized: true } });
+    const { fixture, dialog } = render({ store, dialogResult: { ratio: 'RATIO_1_16', connectorized: true, balanced: true } });
     click(fixture, '[data-action="add-splitter"]');
     expect(dialog.open).toHaveBeenCalled();
-    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_16', true, true);
+    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_16', true, true, undefined);
   });
 
   it('+ Splitter com saídas para fusões', () => {
     const store = fakeBoxStore({
       overview: { ...CTO_OVERVIEW, splitters: [], servicePorts: [{ id: 'p1', portNumber: 1, status: 'FREE', fiberId: 'a1' }], customers: [] },
     });
-    const { fixture } = render({ store, dialogResult: { ratio: 'RATIO_1_8', connectorized: false } });
+    const { fixture } = render({ store, dialogResult: { ratio: 'RATIO_1_8', connectorized: false, balanced: true } });
     click(fixture, '[data-action="add-splitter"]');
-    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, false);
+    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, false, undefined);
+  });
+
+  it('+ Splitter desbalanceado leva a proporção', () => {
+    const store = fakeBoxStore({
+      overview: { ...CTO_OVERVIEW, splitters: [], servicePorts: [{ id: 'p1', portNumber: 1, status: 'FREE', fiberId: 'a1' }], customers: [] },
+    });
+    const dialogResult = { ratio: 'RATIO_1_2', connectorized: false, balanced: false, outputShares: [10, 90] };
+    const { fixture } = render({ store, dialogResult });
+    click(fixture, '[data-action="add-splitter"]');
+    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_2', false, false, [10, 90]);
   });
 
   it('trocar de caixa volta às colunas padrão da caixa nova', () => {
@@ -544,6 +554,24 @@ describe('BoxSplicesPage', { timeout: 30000 }, () => {
     const { fixture } = render({ store: fakeBoxStore({ cables: [], fibers: {} }) });
     expect(text(fixture)).toContain('Nenhum cabo chega aqui ainda.');
     expect(root(fixture).querySelector('[data-action="voltar-ao-mapa"]')).toBeTruthy();
+  });
+
+  it('caixa sem cabos: rodapé das bandejas para excluir a vazia', () => {
+    const { fixture, store } = render({ store: fakeBoxStore({ cables: [], fibers: {} }) });
+    expect(text(fixture)).toContain('Bandeja 2');
+    click(fixture, '[data-tray-delete="2"]');
+    expect(store.deleteTray).toHaveBeenCalledWith('t2');
+    expect(root(fixture).querySelector('[data-action="nova-bandeja"]')).toBeTruthy();
+  });
+
+  it('cabos sem fibras: rodapé das bandejas continua', () => {
+    const { fixture } = render({ store: fakeBoxStore({ fibers: {}, splices: [] }) });
+    expect(root(fixture).querySelector('[data-tray-delete="2"]')).toBeTruthy();
+  });
+
+  it('visualizador, caixa sem cabos e sem bandejas: sem rodapé', () => {
+    const { fixture } = render({ canEdit: false, store: fakeBoxStore({ cables: [], fibers: {}, trays: [] }) });
+    expect(root(fixture).querySelector('.page__trays')).toBeNull();
   });
 
   it('cabos sem fibras: explica e não mostra seletores vazios', () => {

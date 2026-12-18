@@ -82,7 +82,7 @@ describe('port-board', () => {
       };
       const [group] = ctoPortGroups(overview({ splitters: [upper, fed] }), index);
       expect(group.inputFiber).toBeNull();
-      expect(group.inputFeed).toBe('Splitter 1:2 · saída 1');
+      expect(group.inputFeed).toBe('Splitter 1:2 desbalanceado · saída 1');
       expect(group.ports.some((port) => port.state === 'no-signal')).toBe(false);
     });
 

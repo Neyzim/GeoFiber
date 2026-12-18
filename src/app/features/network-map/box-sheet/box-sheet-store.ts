@@ -271,11 +271,15 @@ export class BoxSheetStore {
 
   // --- Splitters --------------------------------------------------------------
 
-  /** Conectorizado: cada saída vira uma porta de atendimento (`createServicePorts` para o backend antigo). */
-  addSplitter(ratio: SplitterRatio, balanced: boolean, connectorized: boolean): void {
+  /**
+   * Conectorizado: cada saída vira uma porta de atendimento. Desbalanceado: `outputShares` com a
+   * porcentagem de cada saída (RI-65).
+   */
+  addSplitter(ratio: SplitterRatio, balanced: boolean, connectorized: boolean, outputShares?: number[]): void {
     const id = this._boxId();
     if (!id) return;
     const body: SplitterRequest = { ratio, balanced, connectorized };
+    if (!balanced && outputShares) body.outputShares = outputShares;
     this.run(this.splitterApi.create(id, body), 'Splitter criado.');
   }
 
@@ -288,6 +292,31 @@ export class BoxSheetStore {
       this.splitterApi.update(id, splitter.id, body),
       connectorized ? 'Agora as saídas vão para clientes.' : 'Agora as saídas vão para fusões.',
     );
+  }
+
+  /** Informa (ou troca) a proporção de um desbalanceado, mantendo o tipo (RI-65). */
+  setSplitterShares(splitter: Pick<SplitterResponse, 'id' | 'ratio' | 'connectorized'>, outputShares: number[]): void {
+    const id = this._boxId();
+    if (!id || !splitter.id || !splitter.ratio) return;
+    const body: SplitterRequest = {
+      ratio: splitter.ratio,
+      balanced: false,
+      connectorized: splitter.connectorized ?? false,
+      outputShares,
+    };
+    this.run(this.splitterApi.update(id, splitter.id, body), 'Proporção gravada.');
+  }
+
+  /** Grava a perda da saída (do fabricante), mantendo a fibra; `null` volta ao padrão (RI-65). */
+  setSplitterPortLoss(splitterId: string, port: SplitterPortResponse, attenuationDb: number | null): void {
+    if (!port.id) return;
+    const body: SplitterPortUpdateRequest = {};
+    if (attenuationDb !== null) body.attenuationDb = attenuationDb;
+    if (port.fiberId) {
+      body.fiberId = port.fiberId;
+      if (port.fiberEnd) body.fiberEnd = port.fiberEnd;
+    }
+    this.run(this.splitterApi.updatePort(splitterId, port.id, body), 'Perda da saída gravada.');
   }
 
   deleteSplitter(splitterId: string): void {

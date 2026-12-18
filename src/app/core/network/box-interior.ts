@@ -14,6 +14,7 @@ import {
   SplitterResponse,
 } from '../api/api-types';
 import { opticalColor } from './optical-catalog';
+import { shareSummary } from './splitter-shares';
 
 /** Fibra de um cabo da caixa, com o nome do cabo. */
 export interface FiberInfo {
@@ -130,9 +131,13 @@ export const SPLITTER_RATIOS: readonly RatioDefinition[] = [
   { ratio: 'RATIO_1_64', label: '1:64', outputs: 64 },
 ];
 
-export function splitterLabel(splitter: Pick<SplitterResponse, 'ratio' | 'balanced'>): string {
+/** "Splitter 1:8 (balanceado)", "Splitter 1:2 10/90 (desbalanceado)" (RI-65). */
+export function splitterLabel(splitter: Pick<SplitterResponse, 'ratio' | 'balanced' | 'ports'>): string {
   const ratio = SPLITTER_RATIOS.find((item) => item.ratio === splitter.ratio)?.label ?? '?';
-  return `Splitter ${ratio} (${splitter.balanced === false ? 'desbalanceado' : 'balanceado'})`;
+  if (splitter.balanced !== false) return `Splitter ${ratio} (balanceado)`;
+  const summary = shareSummary(splitter);
+  const shares = summary && summary !== 'desbalanceado' ? ` ${summary}` : '';
+  return `Splitter ${ratio}${shares} (desbalanceado)`;
 }
 
 /** A porta 1 do splitter é a entrada; a porta 2 é a saída 1. */

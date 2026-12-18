@@ -90,6 +90,14 @@ describe('fiber-destinations', () => {
     expect(splitter.outputs[0]).toEqual({ number: 1, used: true, text: 'porta 1', customer: 'Maria' });
     expect(splitter.outputs[1]).toEqual({ number: 2, used: false, text: 'livre' });
     expect(splitterShort({ ratio: 'RATIO_1_8' })).toBe('Splitter 1:8');
+    const shares = (values: number[]) => [
+      { id: 'i', portNumber: 1, direction: 'INPUT' as const },
+      ...values.map((sharePercent, i) => ({ id: `o${i}`, portNumber: i + 2, direction: 'OUTPUT' as const, sharePercent })),
+    ];
+    expect(splitterShort({ ratio: 'RATIO_1_2', balanced: false, ports: shares([10, 90]) })).toBe('Splitter 1:2 10/90');
+    expect(splitterShort({ ratio: 'RATIO_1_4', balanced: false, ports: shares([10, 20, 30, 40]) })).toBe(
+      'Splitter 1:4 desbalanceado',
+    );
   });
 
   it('splitter ligado em splitter: a saída fica usada e a entrada diz de onde vem o sinal', () => {

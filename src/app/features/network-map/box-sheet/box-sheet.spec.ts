@@ -1,5 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { of } from 'rxjs';
 import { indexFibers } from '../../../core/network/box-interior';
 import { MapElement } from '../../../core/network/map-element';
 import { BoxSheetComponent } from './box-sheet';
@@ -53,10 +55,14 @@ function render(
   group: MapElement['group'],
   overrides: Record<string, unknown> = {},
   canEdit: boolean | null = true,
+  dialog?: { open: ReturnType<typeof vi.fn> },
 ): ComponentFixture<BoxSheetComponent> {
   TestBed.configureTestingModule({
     imports: [BoxSheetComponent],
-    providers: [{ provide: BoxSheetStore, useValue: fakeStore(overrides) }],
+    providers: [
+      { provide: BoxSheetStore, useValue: fakeStore(overrides) },
+      ...(dialog ? [{ provide: MatDialog, useValue: dialog }] : []),
+    ],
   });
   const fixture = TestBed.createComponent(BoxSheetComponent);
   fixture.componentRef.setInput('box', { ...BOX, group } satisfies MapElement);
@@ -217,6 +223,92 @@ describe('BoxSheetComponent', { timeout: 20000 }, () => {
     )!;
     add.click();
     expect(addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, false);
+  });
+
+  describe('splitter desbalanceado (RI-65)', () => {
+    const unbalanced = (shares: (number | undefined)[]) =>
+      signal([
+        {
+          id: 'sp1',
+          ratio: 'RATIO_1_2',
+          balanced: false,
+          connectorized: false,
+          ports: [
+            { id: 'in', portNumber: 1, direction: 'INPUT' },
+            { id: 'o1', portNumber: 2, direction: 'OUTPUT', sharePercent: shares[0], defaultAttenuationDb: shares[0] ? 10.5 : undefined },
+            { id: 'o2', portNumber: 3, direction: 'OUTPUT', sharePercent: shares[1], attenuationDb: 1.2, fiberId: 'f9', fiberEnd: 'A' },
+          ],
+        },
+      ]);
+    const dialogReturning = (result: unknown) => ({ open: vi.fn(() => ({ afterClosed: () => of(result) })) });
+    const el = (fixture: ComponentFixture<BoxSheetComponent>) => fixture.nativeElement as HTMLElement;
+
+    it('nome com a proporção, porcentagem e perda de cada saída', () => {
+      const fixture = render('CEO', { splitters: unbalanced([10, 90]) });
+      clickTab(fixture, 'splitters');
+      expect(text(fixture)).toContain('Splitter 1:2 10/90 (desbalanceado)');
+      expect(text(fixture)).toContain('Saída 1 · 10% → livre');
+      expect(text(fixture)).toContain('Perda 10,5 dB (padrão)');
+      expect(text(fixture)).toContain('Perda 1,2 dB');
+      expect(text(fixture)).not.toContain('Proporção das saídas não informada');
+    });
+
+    it('desbalanceado antigo: aviso e "Informar proporção" grava a escolhida', () => {
+      const setSplitterShares = vi.fn();
+      const dialog = dialogReturning([10, 90]);
+      const fixture = render('CEO', { splitters: unbalanced([undefined, undefined]), setSplitterShares }, true, dialog);
+      clickTab(fixture, 'splitters');
+      expect(text(fixture)).toContain('Proporção das saídas não informada');
+      el(fixture).querySelector<HTMLButtonElement>('[data-splitter-shares]')!.click();
+      expect(dialog.open).toHaveBeenCalled();
+      expect(setSplitterShares).toHaveBeenCalledWith(expect.objectContaining({ id: 'sp1' }), [10, 90]);
+    });
+
+    it('perda da saída: o diálogo grava o valor do fabricante, mantendo a porta', () => {
+      const setSplitterPortLoss = vi.fn();
+      const dialog = dialogReturning({ attenuationDb: 9.8 });
+      const fixture = render('CEO', { splitters: unbalanced([10, 90]), setSplitterPortLoss }, true, dialog);
+      clickTab(fixture, 'splitters');
+      el(fixture).querySelectorAll<HTMLButtonElement>('[data-port-loss]')[1].click();
+      expect(setSplitterPortLoss).toHaveBeenCalledWith('sp1', expect.objectContaining({ id: 'o2', fiberId: 'f9' }), 9.8);
+    });
+
+    it('quem só vê: aviso sem botões de proporção e de perda', () => {
+      const fixture = render('CEO', { splitters: unbalanced([undefined, undefined]) }, false);
+      clickTab(fixture, 'splitters');
+      expect(text(fixture)).toContain('Proporção das saídas não informada');
+      expect(el(fixture).querySelector('[data-splitter-shares]')).toBeNull();
+      expect(el(fixture).querySelector('[data-port-loss]')).toBeNull();
+    });
+
+    it('novo splitter desbalanceado pede a porcentagem de cada saída', () => {
+      const addSplitter = vi.fn();
+      const fixture = render('CEO', { addSplitter });
+      clickTab(fixture, 'splitters');
+      const toggle = el(fixture).querySelector<HTMLButtonElement>('[data-new-balanced] button')!;
+      toggle.click();
+      fixture.detectChanges();
+      const add = el(fixture).querySelector<HTMLButtonElement>('[data-action="novo-splitter"]')!;
+      expect(el(fixture).querySelector('[data-customers-tip]')).toBeNull();
+      const first = el(fixture).querySelector<HTMLInputElement>('[data-share-input="0"]')!;
+      first.value = '30';
+      first.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(add.disabled).toBe(true);
+      el(fixture).querySelector<HTMLButtonElement>('[data-action="dividir-resto"]')!.click();
+      fixture.detectChanges();
+      add.click();
+      expect(addSplitter).toHaveBeenCalledWith('RATIO_1_8', false, false, [30, ...Array(7).fill(10)]);
+    });
+
+    it('na CTO, desbalanceado para clientes mostra a sugestão', () => {
+      const fixture = render('CTO');
+      clickTab(fixture, 'portas');
+      const toggle = el(fixture).querySelector<HTMLButtonElement>('[data-new-balanced] button')!;
+      toggle.click();
+      fixture.detectChanges();
+      expect(el(fixture).querySelector('[data-customers-tip]')).not.toBeNull();
+    });
   });
 
   it('gives a CEO Resumo, Fusões and Splitters, and no service ports', () => {
