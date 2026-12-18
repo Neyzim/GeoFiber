@@ -57,6 +57,14 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
   fixed(/^Splitters must be in the same box$/, 'Os dois splitters precisam estar na mesma caixa.'),
   fixed(/^Splitter port is not free$/, 'Essa porta do splitter já está em uso.'),
   fixed(/^This link would make a loop$/, 'Essa ligação faria o sinal voltar para o mesmo splitter.'),
+  // Catálogo de módulos da porta PON (RN-49).
+  fixed(/^A PON module with this name already exists$/, 'Já existe um módulo com esse nome.'),
+  fixed(/^The class does not belong to the technology$/, 'Essa classe não é dessa tecnologia.'),
+  fixed(
+    /^PON module is in use$/,
+    'Esse módulo está em uso em alguma porta PON; troque o módulo dessas portas antes.',
+  ),
+  fixed(/^PON module not found$/, 'Módulo não encontrado. Recarregue a página.'),
   // Porcentagem das saídas do splitter desbalanceado (RN-48).
   fixed(
     /^Unbalanced splitters need the share of each output$/,

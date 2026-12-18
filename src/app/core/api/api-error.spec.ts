@@ -128,6 +128,10 @@ describe('parseApiError', () => {
     ['Output shares must have 4 values', 'Informe uma porcentagem para cada uma das 4 saídas.'],
     ['Output shares must add up to 100', 'As porcentagens das saídas precisam somar 100%.'],
     ['Each output share must be between 0 and 100', 'Cada porcentagem fica entre 0 e 100.'],
+    ['A PON module with this name already exists', 'Já existe um módulo com esse nome.'],
+    ['The class does not belong to the technology', 'Essa classe não é dessa tecnologia.'],
+    ['PON module is in use', 'Esse módulo está em uso em alguma porta PON; troque o módulo dessas portas antes.'],
+    ['PON module not found', 'Módulo não encontrado. Recarregue a página.'],
     ['Balanced splitters take no output shares', 'Splitter balanceado não leva porcentagens: todas as saídas recebem o mesmo sinal.'],
     [
       'Splitter port is linked to another splitter',

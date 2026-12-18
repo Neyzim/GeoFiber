@@ -36,10 +36,10 @@ export interface ItemNode {
 const EMPTY = '—';
 
 /**
- * Limites do pedaço de fibra cortada (sangria) e a porta ligada a outro splitter: mostrados como
- * Sim/Não, nunca com o id.
+ * Limites do pedaço de fibra cortada (sangria), a porta ligada a outro splitter e o módulo da porta PON:
+ * mostrados como Sim/Não, nunca com o id.
  */
-const CUT_KEYS: ReadonlySet<string> = new Set(['startBoxId', 'endBoxId', 'linkedPortId']);
+const CUT_KEYS: ReadonlySet<string> = new Set(['startBoxId', 'endBoxId', 'linkedPortId', 'ponModuleId']);
 
 /** Rótulos por chave; chaves de rótulo próprio por tipo ficam em `kindLabel`. */
 const LABELS: Readonly<Record<string, string>> = {
@@ -67,6 +67,7 @@ const LABELS: Readonly<Record<string, string>> = {
   linkedPortId: 'Ligada a outro splitter',
   linkAttenuationDb: 'Perda da ligação',
   sharePercent: 'Porcentagem da saída',
+  ponModuleId: 'Módulo da porta',
   color: 'Cor',
   sequenceNumber: 'Ordem',
   ratio: 'Divisão',

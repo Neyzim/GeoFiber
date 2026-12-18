@@ -470,6 +470,22 @@ placa mostra quantas portas estão ocupadas, ex.: "6/8 ocupadas").
   **Desfazer**. Toque numa porta ligada para ver a fibra e **Desligar**.
 - Pelo menu ⋮ de cada porta: **Desligar fibra**, marcar como **reservada** ou **com defeito**, ou
   **excluir** (só sem fibra).
+- **Módulo da porta:** cada porta mostra o módulo (SFP) que usa, como "Módulo GPON C+", ou "Sem
+  módulo". Passe o dedo ou o mouse sobre ele para ver a potência. Troque pelo menu ⋮ da porta
+  (**Usar módulo …** ou **Tirar o módulo**), na placa inteira (botão do chip ao lado de "Placa 1") ou na OLT
+  inteira (**Módulo em todas as portas**). A fibra ligada não muda.
+
+### Módulos da porta PON
+
+O módulo (SFP) é a peça encaixada em cada porta PON. Ele define com que força a porta manda o sinal
+(**potência de saída**) e até onde a ONU do cliente consegue ouvir (**sensibilidade**). Esses dois números
+vão ser o começo e o limite da conta do sinal que chega ao cliente.
+
+O administrador cuida da lista em **Módulos da porta PON**, no menu **Mais**. Ela já vem com os tipos
+comuns (GPON B+, C+, C++ e XGS-PON N1, N2, E1), com a potência mais baixa de cada tipo, para a conta não
+prometer sinal melhor que o real. Para cadastrar o módulo de um fabricante, use **Cadastrar**: escolha a
+tecnologia e a classe (os números de referência aparecem sozinhos) e troque pelos da folha do fabricante.
+Um módulo usado por alguma porta não pode ser excluído: troque o módulo dessas portas antes.
 
 ### Relatórios em planilha
 
@@ -529,6 +545,7 @@ O caminho do sinal, em resumo: **OLT → cabos → caixas de emenda → caixa de
 |---|---|
 | **OLT** | Equipamento na central da operadora de onde sai o sinal. É o começo da rede. |
 | **Porta PON** | Cada saída da OLT. Uma porta PON atende muitos clientes, porque o sinal é dividido no caminho. |
+| **Módulo da porta (SFP)** | A peça encaixada na porta PON. Define a força do sinal que sai (potência, em dBm) e até onde a ONU do cliente consegue ouvir (sensibilidade). Classes comuns: GPON B+, C+, C++; XGS-PON N1, N2, E1. |
 | **CEO** (Caixa de Emenda Óptica) | Caixa na rua onde cabos são emendados uns nos outros. |
 | **CTO** (Caixa de Terminação Óptica) | Caixa perto das casas, de onde sai o cabo de cada cliente. |
 | **DIO** (Distribuidor Interno Óptico) | Painel, normalmente na central, onde as fibras são organizadas e ligadas por conectores. |

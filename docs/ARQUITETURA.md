@@ -16,6 +16,7 @@ Estilo em SCSS puro com os tokens `--gf-*` (sem Tailwind nem outra biblioteca de
 | `src/app/core/api/` | Cliente HTTP por recurso (`resources/*-api.ts`), tipos gerados, tradução de erros (`error-messages.ts`). |
 | `src/app/core/auth/` | `auth-session` (sessão, refresh único, renovação, `/auth/me`, trocar de provedor), `auth.interceptor`, `auth-guards` (`authGuard`, `guestGuard`, `adminGuard`, `tenantGuard`, `platformGuard`, `networkEditorGuard`, `safeReturnUrl`), `auth-api` (inclui `demoStatus`/`startDemo`), `demo-time`, `jwt` (`tid`, `pa`), `roles`. `core/services/app-reload` recarrega o app na troca. |
 | `src/app/features/auth/` | Página `/entrar`. |
+| `src/app/features/pon-modules/` | `/modulos-pon` (só administrador, RI-66): `pon-modules-store` (lista, exclusão com `busyId`), `pon-modules-page` (lista com valores e uso, Cadastrar/Editar/Excluir), `pon-module-dialog` (formulário; a classe preenche os valores de referência; grava e fecha com o módulo). API em `core/api/resources/pon-module-api`; textos em `core/network/pon-modules`. |
 | `src/app/features/users/` | `/usuarios`: `users-store`, `users-page`; usa `core/api/resources/members-api` (`MembersApi`/`PasswordResetApi`). Diálogos de cadastro e troca de senha em `shared/users/`. |
 | `src/app/features/platform/` | `/plataforma`: `platform-store`, `platform-page`, `tenant-form-dialog`; equipe `tenant-team-page` + `tenant-members-api`; `people-page`/`people-store` em `/plataforma/pessoas`. |
 | `src/app/core/network/` | Regras puras e estado do mapa: `network-catalog` (grupos, funções, situações, estilo das linhas), `map-element`, `network-map-repository` (único ponto que fala com a API para o mapa), `network-map-state` (seleção, busca, filtros), `optical-catalog`, `cable-route`, `box-interior`, `olt-ports`, `customer-rules`, `glossary`, `view-summary`, `unifilar`, `occupancy`, `line-state-style`, `sheet-drag`, `map-panels`, `popup-pan`, `cable-stops`, `global-search`. |
@@ -284,7 +285,8 @@ tem `cableDeleteMessage` (confirmação com tubos e fibras; os tubos vêm de `Ca
 | Arquivo | Responsabilidade |
 |---|---|
 | `core/network/olt-ports.ts` | Portas por placa, numeração de novas portas por placa e o resumo da OLT. |
-| `olt-sheet-store.ts` | Portas (`GET /olts/{id}/ports`), cabos (`GET /olts/{id}/cables`) e fibras deles; criação em lote sequencial, ligar/desligar fibra, situação manual e exclusão. |
+| `core/network/pon-modules.ts` | Módulo da porta PON (RI-66): tecnologias e classes sem código do backend (`PON_CLASSES`, `classesOf`), `formatDbm` ("+3 dBm"), `moduleDetail` e `portModuleText` ("Módulo GPON C+" / "Sem módulo"). |
+| `olt-sheet-store.ts` | Portas (`GET /olts/{id}/ports`), cabos (`GET /olts/{id}/cables`) e fibras deles; criação em lote sequencial, ligar/desligar fibra, situação manual e exclusão. Carrega também o catálogo de módulos (`modules`; se falhar, vazio) e troca o módulo: `setPortModule` (sem `ponModuleId` tira) e `setModuleInBulk(moduleId, placa ou null)` (RI-66). |
 | `olt-sheet.ts` | Painel à direita do mapa (reaproveita o diálogo de fibras da Etapa 3). |
 | `../sheet-support.ts` | `loadCableFibers`: fibras de cada cabo ligado (usado pelas fichas de caixa e OLT); na caixa pede `?boxId=` (o backend manda só os pedaços de fibra cortada que passam por ela), na OLT fica com o pedaço que encosta nela; `boxTabs`: abas da ficha da caixa conforme o tipo (RI-29). |
 

@@ -94,6 +94,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pon-modules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Altera um módulo (só administrador) */
+        put: operations["update_1"];
+        post?: never;
+        /** Exclui um módulo que nenhuma porta usa (só administrador) */
+        delete: operations["delete_1"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/users/{id}/password": {
         parameters: {
             query?: never;
@@ -143,10 +161,50 @@ export interface paths {
         };
         get?: never;
         /** Atualiza a porta e troca ou remove a fibra ligada */
-        put: operations["update_1"];
+        put: operations["update_2"];
         post?: never;
         /** Exclui uma porta sem fibra */
-        delete: operations["delete_1"];
+        delete: operations["delete_2"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/olts/{oltId}/ports/{portId}/module": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Põe ou tira o módulo (SFP) da porta
+         * @description Módulo do catálogo do provedor (GET /pon-modules); nulo tira. A fibra e a situação não mudam (RN-49).
+         */
+        put: operations["setModule"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/olts/{oltId}/ports/module": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Põe o mesmo módulo em todas as portas da OLT ou de uma placa
+         * @description Com slotNumber, só as portas daquela placa. Devolve as portas alteradas (RN-49).
+         */
+        put: operations["setModuleInBulk"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -162,10 +220,10 @@ export interface paths {
         /** Busca uma OLT */
         get: operations["findById"];
         /** Atualiza uma OLT */
-        put: operations["update_2"];
+        put: operations["update_3"];
         post?: never;
         /** Exclui uma OLT sem portas nem cabos anexados */
-        delete: operations["delete_2"];
+        delete: operations["delete_3"];
         options?: never;
         head?: never;
         patch?: never;
@@ -181,10 +239,10 @@ export interface paths {
         /** Busca um cliente */
         get: operations["findById_1"];
         /** Atualiza o cliente, sua situação (ACTIVE, BLOCKED, CANCELLED) e a porta de atendimento */
-        put: operations["update_3"];
+        put: operations["update_4"];
         post?: never;
         /** Exclui um cadastro feito por engano (com o histórico); para encerrar contrato use CANCELLED */
-        delete: operations["delete_3"];
+        delete: operations["delete_4"];
         options?: never;
         head?: never;
         patch?: never;
@@ -200,10 +258,10 @@ export interface paths {
         /** Busca um cabo */
         get: operations["findById_2"];
         /** Atualiza um cabo (capacidade não pode ficar abaixo da soma dos tubos) */
-        put: operations["update_4"];
+        put: operations["update_5"];
         post?: never;
         /** Exclui um cabo sem tubos (a lista de elementos é removida junto) */
-        delete: operations["delete_4"];
+        delete: operations["delete_5"];
         options?: never;
         head?: never;
         patch?: never;
@@ -218,10 +276,10 @@ export interface paths {
         };
         get?: never;
         /** Atualiza um tubo */
-        put: operations["update_5"];
+        put: operations["update_6"];
         post?: never;
         /** Exclui um tubo sem fibras */
-        delete: operations["delete_5"];
+        delete: operations["delete_6"];
         options?: never;
         head?: never;
         patch?: never;
@@ -255,10 +313,10 @@ export interface paths {
         /** Busca uma caixa */
         get: operations["findById_3"];
         /** Atualiza uma caixa (CTO com portas de atendimento não muda de tipo) */
-        put: operations["update_6"];
+        put: operations["update_7"];
         post?: never;
         /** Exclui uma caixa sem splitters, bandejas, portas, conexões ou cabos anexados */
-        delete: operations["delete_6"];
+        delete: operations["delete_7"];
         options?: never;
         head?: never;
         patch?: never;
@@ -273,10 +331,10 @@ export interface paths {
         };
         get?: never;
         /** Atualiza a bandeja (capacidade não fica abaixo da maior posição usada) */
-        put: operations["update_7"];
+        put: operations["update_8"];
         post?: never;
         /** Exclui uma bandeja sem fusões */
-        delete: operations["delete_7"];
+        delete: operations["delete_8"];
         options?: never;
         head?: never;
         patch?: never;
@@ -291,10 +349,10 @@ export interface paths {
         };
         get?: never;
         /** Atualiza o balanceamento (a razão é imutável) */
-        put: operations["update_8"];
+        put: operations["update_9"];
         post?: never;
         /** Exclui um splitter sem ligações, junto com as portas de atendimento que ele gerou */
-        delete: operations["delete_8"];
+        delete: operations["delete_9"];
         options?: never;
         head?: never;
         patch?: never;
@@ -309,10 +367,10 @@ export interface paths {
         };
         get?: never;
         /** Atualiza a porta e sua fonte óptica (splitter ou fibra) */
-        put: operations["update_9"];
+        put: operations["update_10"];
         post?: never;
         /** Exclui uma porta de atendimento sem cliente */
-        delete: operations["delete_9"];
+        delete: operations["delete_10"];
         options?: never;
         head?: never;
         patch?: never;
@@ -380,6 +438,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pon-modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Lista o catálogo do provedor
+         * @description Na primeira leitura, o catálogo nasce com as classes genéricas (GPON B+, C+, C++; XGS-PON N1, N2, E1).
+         */
+        get: operations["list_1"];
+        put?: never;
+        /** Cadastra um módulo (só administrador) */
+        post: operations["create_2"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/tenants": {
         parameters: {
             query?: never;
@@ -391,13 +470,13 @@ export interface paths {
          * Lista os provedores
          * @description Por nome, com quantidade de membros e de elementos.
          */
-        get: operations["list_1"];
+        get: operations["list_2"];
         put?: never;
         /**
          * Cria um provedor
          * @description Com o primeiro administrador. E-mail que já tem conta só ganha o vínculo (senha não muda).
          */
-        post: operations["create_2"];
+        post: operations["create_3"];
         delete?: never;
         options?: never;
         head?: never;
@@ -415,13 +494,13 @@ export interface paths {
          * Equipe do provedor
          * @description Membros ativos e inativos, por nome. Provedor inexistente: 404.
          */
-        get: operations["list_2"];
+        get: operations["list_3"];
         put?: never;
         /**
          * Cadastra um membro
          * @description Como em /users: e-mail que já tem conta só ganha o vínculo (existingUser = true); já membro: 409.
          */
-        post: operations["create_3"];
+        post: operations["create_4"];
         delete?: never;
         options?: never;
         head?: never;
@@ -439,7 +518,7 @@ export interface paths {
         get: operations["findAll"];
         put?: never;
         /** Cadastra uma OLT */
-        post: operations["create_4"];
+        post: operations["create_5"];
         delete?: never;
         options?: never;
         head?: never;
@@ -457,7 +536,7 @@ export interface paths {
         get: operations["findByOlt"];
         put?: never;
         /** Cadastra uma porta PON, opcionalmente ligada a uma fibra (ponta A por padrão) */
-        post: operations["create_5"];
+        post: operations["create_6"];
         delete?: never;
         options?: never;
         head?: never;
@@ -532,7 +611,7 @@ export interface paths {
         get: operations["findAll_1"];
         put?: never;
         /** Cadastra um cliente, opcionalmente numa porta de atendimento */
-        post: operations["create_6"];
+        post: operations["create_7"];
         delete?: never;
         options?: never;
         head?: never;
@@ -550,7 +629,7 @@ export interface paths {
         get: operations["findAll_2"];
         put?: never;
         /** Cadastra um cabo com traçado e capacidade de fibras */
-        post: operations["create_7"];
+        post: operations["create_8"];
         delete?: never;
         options?: never;
         head?: never;
@@ -568,7 +647,7 @@ export interface paths {
         get: operations["findByCable_1"];
         put?: never;
         /** Cadastra um tubo no cabo */
-        post: operations["create_8"];
+        post: operations["create_9"];
         delete?: never;
         options?: never;
         head?: never;
@@ -585,7 +664,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Cria tubos e todas as suas fibras (cores ABNT) numa única transação */
-        post: operations["create_9"];
+        post: operations["create_10"];
         delete?: never;
         options?: never;
         head?: never;
@@ -603,7 +682,7 @@ export interface paths {
         get: operations["findAll_3"];
         put?: never;
         /** Cadastra uma caixa (CTO, CEO ou DIO) */
-        post: operations["create_10"];
+        post: operations["create_11"];
         delete?: never;
         options?: never;
         head?: never;
@@ -621,7 +700,7 @@ export interface paths {
         get: operations["findByBox"];
         put?: never;
         /** Cadastra uma bandeja na caixa */
-        post: operations["create_11"];
+        post: operations["create_12"];
         delete?: never;
         options?: never;
         head?: never;
@@ -639,7 +718,7 @@ export interface paths {
         get: operations["findByBox_1"];
         put?: never;
         /** Cadastra um splitter; em CTO gera uma porta de atendimento por saída */
-        post: operations["create_12"];
+        post: operations["create_13"];
         delete?: never;
         options?: never;
         head?: never;
@@ -657,7 +736,7 @@ export interface paths {
         get: operations["findByBox_2"];
         put?: never;
         /** Registra uma fusão na bandeja; posição pode ser fornecida ou será a próxima livre */
-        post: operations["create_13"];
+        post: operations["create_14"];
         delete?: never;
         options?: never;
         head?: never;
@@ -675,7 +754,7 @@ export interface paths {
         get: operations["findByBox_3"];
         put?: never;
         /** Cadastra uma porta de atendimento na CTO */
-        post: operations["create_14"];
+        post: operations["create_15"];
         delete?: never;
         options?: never;
         head?: never;
@@ -693,7 +772,7 @@ export interface paths {
         get: operations["findByBox_4"];
         put?: never;
         /** Liga duas pontas de fibra por conector */
-        post: operations["create_15"];
+        post: operations["create_16"];
         delete?: never;
         options?: never;
         head?: never;
@@ -901,7 +980,7 @@ export interface paths {
          * Renomeia, ativa ou desativa
          * @description Provedor desativado: os membros perdem o acesso na próxima requisição e não entram mais nele.
          */
-        patch: operations["update_10"];
+        patch: operations["update_11"];
         trace?: never;
     };
     "/api/v1/trace/{kind}/{id}": {
@@ -955,7 +1034,7 @@ export interface paths {
          * Lista as contas
          * @description Por nome, com os vínculos (provedor, papel, situação). Sem senha.
          */
-        get: operations["list_3"];
+        get: operations["list_4"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1177,7 +1256,7 @@ export interface paths {
          * Lista as entradas do histórico
          * @description Mais recentes primeiro, uma por ação, com o item principal (o de maior nível alterado) e quantos itens desse tipo mudaram. Filtros opcionais; action e kind valem para o item principal.
          */
-        get: operations["list_4"];
+        get: operations["list_5"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1234,7 +1313,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Desfaz a fusão e libera as pontas das fibras */
-        delete: operations["delete_10"];
+        delete: operations["delete_11"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1251,7 +1330,7 @@ export interface paths {
         put?: never;
         post?: never;
         /** Remove a conexão por conector e libera as pontas */
-        delete: operations["delete_11"];
+        delete: operations["delete_12"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1370,6 +1449,47 @@ export interface components {
              */
             attenuationDb?: number;
         };
+        PonModuleRequest: {
+            /** @example Huawei C+ 4 dBm */
+            name: string;
+            /** @enum {string} */
+            technology: "GPON" | "XGS_PON";
+            /**
+             * @description Classe da tecnologia: GPON B_PLUS, C_PLUS, C_PLUS_PLUS; XGS_PON N1, N2, E1
+             * @enum {string}
+             */
+            budgetClass: "B_PLUS" | "C_PLUS" | "C_PLUS_PLUS" | "N1" | "N2" | "E1";
+            /**
+             * Format: double
+             * @description Potência de saída (a mínima da classe ou a do fabricante), em dBm
+             * @example 3
+             */
+            txPowerDbm: number;
+            /**
+             * Format: double
+             * @description Sensibilidade da ONU da mesma classe, em dBm
+             * @example -30
+             */
+            onuSensitivityDbm: number;
+        };
+        PonModuleResponse: {
+            /** Format: uuid */
+            id?: string;
+            name?: string;
+            /** @enum {string} */
+            technology?: "GPON" | "XGS_PON";
+            /** @enum {string} */
+            budgetClass?: "B_PLUS" | "C_PLUS" | "C_PLUS_PLUS" | "N1" | "N2" | "E1";
+            /** Format: double */
+            txPowerDbm?: number;
+            /** Format: double */
+            onuSensitivityDbm?: number;
+            /**
+             * Format: int32
+             * @description Portas PON que usam o módulo; com alguma, ele não pode ser excluído
+             */
+            portCount?: number;
+        };
         OltPortRequest: {
             /** Format: int32 */
             slotNumber: number;
@@ -1404,6 +1524,25 @@ export interface components {
             fiberId?: string;
             /** @enum {string} */
             fiberEnd?: "A" | "B";
+            /**
+             * Format: uuid
+             * @description Módulo (SFP) da porta, do catálogo do provedor (RN-49); nulo sem módulo
+             */
+            ponModuleId?: string;
+            /** @description Nome do módulo, para mostrar sem buscar o catálogo */
+            ponModuleName?: string;
+        };
+        OltPortModuleRequest: {
+            /**
+             * Format: uuid
+             * @description Módulo do catálogo do provedor; nulo deixa a porta sem módulo
+             */
+            ponModuleId?: string;
+            /**
+             * Format: int32
+             * @description Só no lote: a placa; ausente, todas as portas da OLT
+             */
+            slotNumber?: number;
         };
         CoordinateDto: {
             /**
@@ -2788,6 +2927,106 @@ export interface operations {
             };
         };
     };
+    update_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PonModuleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PonModuleResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    delete_1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     resetPassword_1: {
         parameters: {
             query?: never;
@@ -2891,7 +3130,7 @@ export interface operations {
             };
         };
     };
-    update_1: {
+    update_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2945,7 +3184,7 @@ export interface operations {
             };
         };
     };
-    delete_1: {
+    delete_2: {
         parameters: {
             query?: never;
             header?: never;
@@ -2963,6 +3202,113 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setModule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                oltId: string;
+                portId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OltPortModuleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OltPortResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    setModuleInBulk: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                oltId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OltPortModuleRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["OltPortResponse"][];
+                };
             };
             /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
             400: {
@@ -3042,7 +3388,7 @@ export interface operations {
             };
         };
     };
-    update_2: {
+    update_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -3095,7 +3441,7 @@ export interface operations {
             };
         };
     };
-    delete_2: {
+    delete_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -3191,7 +3537,7 @@ export interface operations {
             };
         };
     };
-    update_3: {
+    update_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3244,7 +3590,7 @@ export interface operations {
             };
         };
     };
-    delete_3: {
+    delete_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -3340,7 +3686,7 @@ export interface operations {
             };
         };
     };
-    update_4: {
+    update_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -3393,7 +3739,7 @@ export interface operations {
             };
         };
     };
-    delete_4: {
+    delete_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -3440,7 +3786,7 @@ export interface operations {
             };
         };
     };
-    update_5: {
+    update_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -3494,7 +3840,7 @@ export interface operations {
             };
         };
     };
-    delete_5: {
+    delete_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -3693,7 +4039,7 @@ export interface operations {
             };
         };
     };
-    update_6: {
+    update_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3746,7 +4092,7 @@ export interface operations {
             };
         };
     };
-    delete_6: {
+    delete_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -3793,7 +4139,7 @@ export interface operations {
             };
         };
     };
-    update_7: {
+    update_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -3847,7 +4193,7 @@ export interface operations {
             };
         };
     };
-    delete_7: {
+    delete_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -3895,7 +4241,7 @@ export interface operations {
             };
         };
     };
-    update_8: {
+    update_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -3949,7 +4295,7 @@ export interface operations {
             };
         };
     };
-    delete_8: {
+    delete_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -3997,7 +4343,7 @@ export interface operations {
             };
         };
     };
-    update_9: {
+    update_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -4051,7 +4397,7 @@ export interface operations {
             };
         };
     };
-    delete_9: {
+    delete_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -4365,7 +4711,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["TenantAdminResponse"][];
+                    "*/*": components["schemas"]["PonModuleResponse"][];
                 };
             };
             /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
@@ -4398,6 +4744,104 @@ export interface operations {
         };
     };
     create_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PonModuleRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PonModuleResponse"];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    list_2: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TenantAdminResponse"][];
+                };
+            };
+            /** @description Payload inválido ou regra de entrada violada (ProblemDetail; validação traz `errors`) */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Recurso inexistente ou que não pertence ao recurso pai (ProblemDetail) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            /** @description Conflito com dados existentes, como ligação ocupada ou dependência (ProblemDetail) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    create_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4448,7 +4892,7 @@ export interface operations {
             };
         };
     };
-    list_2: {
+    list_3: {
         parameters: {
             query?: never;
             header?: never;
@@ -4497,7 +4941,7 @@ export interface operations {
             };
         };
     };
-    create_3: {
+    create_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -4597,7 +5041,7 @@ export interface operations {
             };
         };
     };
-    create_4: {
+    create_5: {
         parameters: {
             query?: never;
             header?: never;
@@ -4697,7 +5141,7 @@ export interface operations {
             };
         };
     };
-    create_5: {
+    create_6: {
         parameters: {
             query?: never;
             header?: never;
@@ -4948,7 +5392,7 @@ export interface operations {
             };
         };
     };
-    create_6: {
+    create_7: {
         parameters: {
             query?: never;
             header?: never;
@@ -5046,7 +5490,7 @@ export interface operations {
             };
         };
     };
-    create_7: {
+    create_8: {
         parameters: {
             query?: never;
             header?: never;
@@ -5146,7 +5590,7 @@ export interface operations {
             };
         };
     };
-    create_8: {
+    create_9: {
         parameters: {
             query?: never;
             header?: never;
@@ -5199,7 +5643,7 @@ export interface operations {
             };
         };
     };
-    create_9: {
+    create_10: {
         parameters: {
             query?: never;
             header?: never;
@@ -5299,7 +5743,7 @@ export interface operations {
             };
         };
     };
-    create_10: {
+    create_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -5399,7 +5843,7 @@ export interface operations {
             };
         };
     };
-    create_11: {
+    create_12: {
         parameters: {
             query?: never;
             header?: never;
@@ -5501,7 +5945,7 @@ export interface operations {
             };
         };
     };
-    create_12: {
+    create_13: {
         parameters: {
             query?: never;
             header?: never;
@@ -5603,7 +6047,7 @@ export interface operations {
             };
         };
     };
-    create_13: {
+    create_14: {
         parameters: {
             query?: never;
             header?: never;
@@ -5705,7 +6149,7 @@ export interface operations {
             };
         };
     };
-    create_14: {
+    create_15: {
         parameters: {
             query?: never;
             header?: never;
@@ -5807,7 +6251,7 @@ export interface operations {
             };
         };
     };
-    create_15: {
+    create_16: {
         parameters: {
             query?: never;
             header?: never;
@@ -6376,7 +6820,7 @@ export interface operations {
             };
         };
     };
-    update_10: {
+    update_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -6528,7 +6972,7 @@ export interface operations {
             };
         };
     };
-    list_3: {
+    list_4: {
         parameters: {
             query?: never;
             header?: never;
@@ -7113,7 +7557,7 @@ export interface operations {
             };
         };
     };
-    list_4: {
+    list_5: {
         parameters: {
             query?: {
                 /** @description Página, a partir de 0 */
@@ -7276,7 +7720,7 @@ export interface operations {
             };
         };
     };
-    delete_10: {
+    delete_11: {
         parameters: {
             query?: never;
             header?: never;
@@ -7324,7 +7768,7 @@ export interface operations {
             };
         };
     };
-    delete_11: {
+    delete_12: {
         parameters: {
             query?: never;
             header?: never;

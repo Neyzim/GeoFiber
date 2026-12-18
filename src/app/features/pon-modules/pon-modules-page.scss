@@ -1,0 +1,74 @@
+// Coluna, fundo e barra vêm do layout das telas de apoio (SupportShell, RI-50).
+:host {
+  display: block;
+}
+
+.pon-modules {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pon-modules__state {
+  margin: 0;
+  color: var(--gf-text-2);
+
+  &--error {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    color: var(--gf-status-critical);
+
+    p {
+      margin: 0;
+    }
+  }
+}
+
+.pon-modules__list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--gf-border);
+  border-radius: var(--gf-radius-panel);
+  background: var(--gf-surface);
+}
+
+.pon-modules__row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 12px 16px;
+
+  & + & {
+    border-top: 1px solid var(--gf-border);
+  }
+
+  &--empty {
+    color: var(--gf-text-2);
+  }
+}
+
+.pon-modules__what {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  min-width: 0;
+
+  span {
+    color: var(--gf-text-2);
+  }
+}
+
+.pon-modules__usage {
+  color: var(--gf-text-2);
+}
+
+.pon-modules__actions {
+  display: flex;
+  gap: 8px;
+}

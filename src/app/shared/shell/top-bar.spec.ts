@@ -111,6 +111,7 @@ describe('TopBarComponent — barra', { timeout: 20000 }, () => {
     expect(overlay().querySelector('[data-link="importar"]')).toBeTruthy();
     expect(overlay().querySelector('[data-link="usuarios"]')).toBeNull();
     expect(overlay().querySelector('[data-link="historico"]')).toBeNull();
+    expect(overlay().querySelector('[data-link="modulos-pon"]')).toBeNull();
     expect(overlay().querySelector('[data-link="plataforma"]')).toBeNull();
   });
 
@@ -120,6 +121,7 @@ describe('TopBarComponent — barra', { timeout: 20000 }, () => {
     expect(overlay().querySelector('[data-link="usuarios"]')?.getAttribute('href')).toBe('/usuarios');
     expect(overlay().querySelector('[data-link="plataforma"]')?.getAttribute('href')).toBe('/plataforma');
     expect(overlay().querySelector('[data-link="historico"]')?.getAttribute('href')).toBe('/historico');
+    expect(overlay().querySelector('[data-link="modulos-pon"]')?.getAttribute('href')).toBe('/modulos-pon');
     expect(overlay().textContent).toContain('Quem mudou o quê na rede');
     expect(overlay().textContent).toContain('Contas, senhas e acesso da equipe');
   });

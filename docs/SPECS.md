@@ -107,7 +107,8 @@ Os itens 3 a 8 vieram das anotações do teste ([`ROTEIRO-TESTE-USABILIDADE.md`]
     do item 14.
 14. **Módulo da porta PON (SFP).** Cada porta da OLT diz qual módulo usa: tecnologia (GPON, XGS-PON) e
    classe (B+, C+, C++). Da classe vêm a potência de saída e a sensibilidade, que são o começo e o limite
-   do cálculo de sinal. Cada provedor tem sua lista de modelos, e a porta escolhe um deles.
+   do cálculo de sinal. Cada provedor tem sua lista de modelos, e a porta escolhe um deles. Feito: RI-66
+   (backend RN-49). Próximo passo do orçamento óptico: a etapa 2 (sinal esperado).
 15. **Relatórios para imprimir ou salvar em PDF**, para levar ao campo:
    - **Plano de fusões de uma caixa:** bandejas, fusões, splitters e portas.
    - **Caminho de um cliente:** da OLT até a casa, com portas, caixas e cabos (o rastreio, impresso).
@@ -714,6 +715,21 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
     fica sem padrão." e, para quem edita, **Informar proporção**. Num desbalanceado com porcentagens, o
     botão "Proporção das saídas" troca a proporção (`PUT` com `outputShares`, mantendo o tipo).
   - No histórico, "Porcentagem da saída" ("10%"). Os erros do backend têm mensagens próprias.
+- **RI-66 Módulo da porta PON** (roteiro §1.3, item 14; backend RN-49). Cada provedor tem um catálogo de
+  módulos (SFP): nome, tecnologia (GPON, XGS-PON), classe (B+, C+, C++; N1, N2, E1), potência de saída e
+  sensibilidade da ONU. O catálogo já nasce com as classes genéricas, com a potência **mínima** da classe
+  (GPON C+: saída +3 dBm, ONU até -30 dBm).
+  - **Tela "Módulos da porta PON"** (`/modulos-pon`, só administrador, menu **Mais**): a lista mostra
+    "GPON classe C+ · saída +3 dBm · ONU até -30 dBm" e "Usado em 2 portas" / "Nenhuma porta usa".
+    **Cadastrar** e **Editar** abrem um formulário: escolher a classe preenche os valores de referência, que
+    podem ser trocados pelos do fabricante (potência de -10 a 15 dBm; sensibilidade de -40 a -10 dBm; fora
+    disso, Gravar fica desligado). **Excluir** pede confirmação e fica desligado no módulo em uso.
+  - **Ficha da OLT, aba Portas PON:** cada porta mostra "Módulo GPON C+" ou "Sem módulo" (os valores na
+    dica). Quem edita troca no menu ⋮ da porta ("Usar módulo …", "Tirar o módulo"), em todas as portas de
+    uma placa (botão ao lado do nome da placa) ou em todas as portas da OLT ("Módulo em todas as portas").
+    A fibra ligada e a situação da porta não mudam. Se o catálogo não carregar, a ficha abre sem ele.
+  - Os números só aparecem: o cálculo do sinal esperado é a etapa 2 do orçamento óptico. No histórico,
+    "Módulo da porta" (Sim/Não). Os erros do backend têm mensagens próprias.
 
 ---
 

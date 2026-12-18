@@ -3,6 +3,7 @@ import { Subject, of, throwError } from 'rxjs';
 import { OltPortResponse } from '../../../core/api/api-types';
 import { CableApi } from '../../../core/api/resources/cable-api';
 import { OltApi } from '../../../core/api/resources/olt-api';
+import { PonModuleApi } from '../../../core/api/resources/pon-module-api';
 import { NotificationService } from '../../../core/services/notification';
 import { OltSheetStore } from './olt-sheet-store';
 
@@ -18,6 +19,11 @@ function setup() {
     createPort: vi.fn((_id: string, body: unknown) => of(body)),
     updatePort: vi.fn((..._args: unknown[]) => of({})),
     deletePort: vi.fn((..._args: unknown[]) => of(undefined)),
+    setPortModule: vi.fn((..._args: unknown[]) => of({})),
+    setModuleInBulk: vi.fn((..._args: unknown[]) => of([])),
+  };
+  const ponModuleApi = {
+    list: vi.fn(() => of([{ id: 'm1', name: 'GPON C+', technology: 'GPON', budgetClass: 'C_PLUS', txPowerDbm: 3, onuSensitivityDbm: -30, portCount: 0 }])),
   };
   const cableApi = {
     listFibers: vi.fn(() => of([{ id: 'f1', tubeNumber: 1, numberInTube: 1, absoluteNumber: 1 }])),
@@ -28,10 +34,11 @@ function setup() {
       OltSheetStore,
       { provide: OltApi, useValue: oltApi },
       { provide: CableApi, useValue: cableApi },
+      { provide: PonModuleApi, useValue: ponModuleApi },
       { provide: NotificationService, useValue: notifications },
     ],
   });
-  return { store: TestBed.inject(OltSheetStore), oltApi, cableApi, notifications };
+  return { store: TestBed.inject(OltSheetStore), oltApi, cableApi, ponModuleApi, notifications };
 }
 
 describe('OltSheetStore', () => {
@@ -165,5 +172,40 @@ describe('OltSheetStore', () => {
       portNumber: 1,
       status: 'FAULTY',
     });
+  });
+
+  it('carrega o catálogo de módulos junto com a ficha', () => {
+    const { store } = setup();
+    store.open('o1');
+    expect(store.modules().map((module) => module.name)).toEqual(['GPON C+']);
+  });
+
+  it('a ficha abre mesmo se o catálogo falhar', () => {
+    const { store, ponModuleApi } = setup();
+    ponModuleApi.list.mockReturnValueOnce(throwError(() => new Error('falhou')));
+    store.open('o1');
+    expect(store.state()).toBe('ready');
+    expect(store.modules()).toEqual([]);
+  });
+
+  it('põe e tira o módulo de uma porta', () => {
+    const { store, oltApi, notifications } = setup();
+    store.open('o1');
+    store.setPortModule(ports[0], 'm1');
+    expect(oltApi.setPortModule).toHaveBeenCalledWith('o1', 'p1', { ponModuleId: 'm1' });
+    expect(notifications.success).toHaveBeenCalledWith('Módulo da porta gravado.');
+    store.setPortModule(ports[0], null);
+    expect(oltApi.setPortModule).toHaveBeenLastCalledWith('o1', 'p1', {});
+  });
+
+  it('põe o mesmo módulo numa placa ou na OLT inteira', () => {
+    const { store, oltApi, notifications } = setup();
+    store.open('o1');
+    store.setModuleInBulk('m1', 1);
+    expect(oltApi.setModuleInBulk).toHaveBeenCalledWith('o1', { ponModuleId: 'm1', slotNumber: 1 });
+    expect(notifications.success).toHaveBeenCalledWith('Módulo gravado nas portas da placa 1.');
+    store.setModuleInBulk('m1', null);
+    expect(oltApi.setModuleInBulk).toHaveBeenLastCalledWith('o1', { ponModuleId: 'm1' });
+    expect(notifications.success).toHaveBeenLastCalledWith('Módulo gravado em todas as portas.');
   });
 });

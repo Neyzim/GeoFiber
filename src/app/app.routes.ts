@@ -69,6 +69,13 @@ export const routes: Routes = [
         title: 'Geo Fiber — Relatórios',
       },
       {
+        path: 'modulos-pon',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () =>
+          import('./features/pon-modules/pon-modules-page').then((module) => module.PonModulesPage),
+        title: 'Geo Fiber — Módulos da porta PON',
+      },
+      {
         path: 'historico',
         canActivate: [authGuard, adminGuard],
         loadComponent: () => import('./features/history/history-page').then((module) => module.HistoryPage),

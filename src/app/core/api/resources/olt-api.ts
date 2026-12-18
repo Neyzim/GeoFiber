@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL, apiUrl } from '../api-config';
 import {
   AttachedCableResponse,
+  OltPortModuleRequest,
   OltPortRequest,
   OltPortResponse,
   OltRequest,
@@ -50,6 +51,16 @@ export class OltApi {
 
   deletePort(oltId: string, portId: string): Observable<void> {
     return this.http.delete<void>(apiUrl(this.base, 'olts', oltId, 'ports', portId));
+  }
+
+  /** Módulo (SFP) de uma porta; `ponModuleId` nulo tira. Não mexe na fibra (RI-66). */
+  setPortModule(oltId: string, portId: string, body: OltPortModuleRequest): Observable<OltPortResponse> {
+    return this.http.put<OltPortResponse>(apiUrl(this.base, 'olts', oltId, 'ports', portId, 'module'), body);
+  }
+
+  /** O mesmo módulo nas portas da OLT, ou só nas da placa `slotNumber`; devolve as portas alteradas. */
+  setModuleInBulk(oltId: string, body: OltPortModuleRequest): Observable<OltPortResponse[]> {
+    return this.http.put<OltPortResponse[]>(apiUrl(this.base, 'olts', oltId, 'ports', 'module'), body);
   }
 
   /** Cabos que têm a OLT na sua lista de elementos. */
