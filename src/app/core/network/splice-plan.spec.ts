@@ -1,6 +1,25 @@
-import { NEW_TRAY_CAPACITY, spliceSides, trayChoiceText, trayForNewSplice } from './splice-plan';
+import { NEW_TRAY_CAPACITY, newTray, spliceSides, trayChoiceText, trayForNewSplice, traySizes } from './splice-plan';
 
 describe('splice-plan', () => {
+  it('"+ Bandeja": a próxima, com 12 posições, mesmo com posição livre nas outras', () => {
+    expect(newTray([{ trayNumber: 1, capacity: 12, usedPositions: 0 }], null)).toEqual({
+      kind: 'create',
+      trayNumber: 2,
+      capacity: 12,
+    });
+    expect(newTray([], 3)).toEqual({ kind: 'create', trayNumber: 1, capacity: 12 });
+  });
+
+  it('"+ Bandeja" na caixa que não comporta mais', () => {
+    expect(newTray([{ trayNumber: 1, capacity: 12 }, { trayNumber: 2, capacity: 12 }], 2)).toEqual({ kind: 'full' });
+  });
+
+  it('tamanhos de bandeja: 12 e 24, mais o atual se for outro', () => {
+    expect(traySizes(12)).toEqual([12, 24]);
+    expect(traySizes(6)).toEqual([6, 12, 24]);
+    expect(traySizes(36)).toEqual([12, 24, 36]);
+  });
+
   it('usa a bandeja de menor número com posição livre', () => {
     expect(
       trayForNewSplice(

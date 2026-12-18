@@ -71,4 +71,10 @@ describeEndpoints(CableApi, [
     body: { tubes: [tube] },
   },
   { name: 'listFibers', call: (api) => api.listFibers('c1'), method: 'GET', path: '/cables/c1/fibers' },
+  {
+    name: 'listFibers (pedaços de uma caixa)',
+    call: (api) => api.listFibers('c1', 'b1'),
+    method: 'GET',
+    path: '/cables/c1/fibers?boxId=b1',
+  },
 ]);

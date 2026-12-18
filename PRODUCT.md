@@ -43,8 +43,7 @@ que registra e a quem só consulta.
   filtros, tema claro e escuro.
 - Fichas laterais: cabo (traçado, tubos e fibras), caixa (interior), OLT (portas PON), cliente
   (situação, histórico); ajuda para leigos (glossário, "?" nos termos, "O que estou vendo?").
-- Planejado e aprovado: tela de fusões em página própria
-  (`docs/superpowers/specs/2026-11-20-tela-de-fusoes-design.md`).
+- Fusões e portas em página própria (`/caixas/:boxId/fusoes`, RI-52).
 - Textos de tela em pt-BR simples; nenhum código do backend aparece na tela; pontas A/B de fibra
   só em modo avançado.
 - Autenticação virá depois; edição passa por um único ponto (`canEdit`).

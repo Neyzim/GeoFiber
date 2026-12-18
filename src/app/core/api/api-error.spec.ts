@@ -90,11 +90,55 @@ describe('parseApiError', () => {
     expect(result.message).toContain('ponta B');
   });
 
+  it('traduz a troca de tipo bloqueada do splitter', () => {
+    const result = parseApiError(httpError(409, { detail: 'Splitter outputs are in use' }));
+    expect(result.message).toBe('Não dá para trocar: alguma saída deste splitter tem fibra ou cliente ligado.');
+  });
+
   it('translates the connectorized splitter output rule', () => {
     const result = parseApiError(httpError(409, { detail: 'Connectorized splitter outputs do not take fibers' }));
     expect(result.message).toBe(
-      'Este splitter é conectorizado: cada saída já é uma porta de atendimento e não recebe fibra.',
+      'Este splitter tem saídas para clientes: cada saída já é uma porta de atendimento e não recebe fibra.',
     );
+  });
+
+  it.each([
+    ['Fiber can only be cut at a pass-through box inside its piece', 'Só dá para cortar a fibra numa caixa por onde ela passa.'],
+    ['Fiber is not cut at this box', 'Esta fibra não está cortada nesta caixa.'],
+    ['Cut fiber ends are in use', 'Desfaça as emendas das duas partes antes de desfazer o corte.'],
+    [
+      'Cable has fibers cut at a box that would leave or move',
+      'Este cabo tem fibras cortadas numa caixa que sairia ou mudaria de lugar na lista.',
+    ],
+    ['Fiber is cut; undo the cuts first', 'Esta fibra está cortada; desfaça os cortes antes.'],
+    ['Fiber is BROKEN and cannot be cut', 'Fibra rompida não pode ser cortada.'],
+    ['Fiber is RESERVED and cannot be cut', 'Fibra reservada não pode ser cortada.'],
+  ])('sangria: traduz "%s"', (detail, message) => {
+    expect(parseApiError(httpError(409, { detail })).message).toBe(message);
+  });
+
+  it.each([
+    ['Only an output can feed another splitter', 'Ligue a saída de um splitter à entrada de outro.'],
+    ['Only an input can be fed', 'Ligue a saída de um splitter à entrada de outro.'],
+    ['A splitter cannot feed itself', 'Um splitter não pode alimentar a si mesmo.'],
+    ['Splitters must be in the same box', 'Os dois splitters precisam estar na mesma caixa.'],
+    ['Splitter port is not free', 'Essa porta do splitter já está em uso.'],
+    ['This link would make a loop', 'Essa ligação faria o sinal voltar para o mesmo splitter.'],
+    ['Unbalanced splitters need the share of each output', 'Informe a porcentagem de cada saída do splitter desbalanceado.'],
+    ['Output shares must have 4 values', 'Informe uma porcentagem para cada uma das 4 saídas.'],
+    ['Output shares must add up to 100', 'As porcentagens das saídas precisam somar 100%.'],
+    ['Each output share must be between 0 and 100', 'Cada porcentagem fica entre 0 e 100.'],
+    ['A PON module with this name already exists', 'Já existe um módulo com esse nome.'],
+    ['The class does not belong to the technology', 'Essa classe não é dessa tecnologia.'],
+    ['PON module is in use', 'Esse módulo está em uso em alguma porta PON; troque o módulo dessas portas antes.'],
+    ['PON module not found', 'Módulo não encontrado. Recarregue a página.'],
+    ['Balanced splitters take no output shares', 'Splitter balanceado não leva porcentagens: todas as saídas recebem o mesmo sinal.'],
+    [
+      'Splitter port is linked to another splitter',
+      'Essa porta está ligada a outro splitter; desfaça essa ligação antes.',
+    ],
+  ])('splitter em splitter: traduz "%s"', (detail, message) => {
+    expect(parseApiError(httpError(409, { detail })).message).toBe(message);
   });
 
   it('translates a broken fiber', () => {
@@ -147,15 +191,14 @@ describe('parseApiError', () => {
     expect(result.message).toBeTruthy();
   });
 
-  describe('autenticação e dono', () => {
+  describe('autenticação e papéis', () => {
     const passthrough: [number, string][] = [
-      [403, 'Só o criador pode alterar este elemento.'],
-      [403, 'Só o dono de um dos elementos pode alterar esta ligação.'],
+      [403, 'Seu acesso é só para consultar a rede.'],
       [403, 'Acesso negado.'],
       [401, 'Credenciais inválidas ou sessão expirada.'],
       [409, 'E-mail já cadastrado.'],
       [409, 'Você não pode desativar a própria conta.'],
-      [400, 'A senha precisa ter pelo menos 10 caracteres.'],
+      [400, 'A senha precisa ter pelo menos 8 caracteres.'],
       [404, 'Usuário não encontrado.'],
     ];
     for (const [status, detail] of passthrough) {
@@ -174,5 +217,14 @@ describe('parseApiError', () => {
         'Sua sessão expirou. Entre novamente.',
       );
     });
+  });
+
+  it('explains why a cable cannot be deleted', () => {
+    expect(parseApiError(httpError(409, { detail: 'Cable has connected fibers' })).message).toBe(
+      'O cabo tem fibras ligadas. Desfaça as fusões e ligações antes de excluir.',
+    );
+    expect(parseApiError(httpError(409, { detail: 'Cable has reserved fibers' })).message).toBe(
+      'O cabo tem fibras reservadas. Libere-as antes de excluir.',
+    );
   });
 });

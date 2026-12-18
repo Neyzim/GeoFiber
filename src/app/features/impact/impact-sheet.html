@@ -4,6 +4,9 @@
     <header class="sheet__header">
       <div class="sheet__titles">
         <h2>{{ title }}</h2>
+        @if (targetLabel()) {
+          <p class="sheet__status" data-target>{{ targetLabel() }}</p>
+        }
         @if (totals()) {
           <p class="sheet__status" data-totals>{{ totals() }}</p>
         }
@@ -28,6 +31,13 @@
 
       @if (truncated(); as note) {
         <p class="sheet__hint" data-truncated>{{ note }}</p>
+      }
+
+      @if (hasCustomers()) {
+        <button mat-stroked-button type="button" data-action="planilha" (click)="exportCsv()">
+          <mat-icon>download</mat-icon>
+          Baixar planilha
+        </button>
       }
 
       @for (box of boxes(); track box.id) {

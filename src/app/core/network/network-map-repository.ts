@@ -10,6 +10,7 @@ import {
   CoordinateDto,
   CustomerRequest,
   CustomerResponse,
+  LooseTubeRequest,
   OltRequest,
   OltResponse,
 } from '../api/api-types';
@@ -37,15 +38,18 @@ export interface ElementRef {
   id: string;
 }
 
-export interface CableEndpoints {
-  start?: ElementRef;
-  end?: ElementRef;
+/** O que acompanha um cabo novo: as caixas/OLTs por onde passa, em ordem, e os tubos a montar. */
+export interface NewCableExtras {
+  stops: readonly ElementRef[];
+  tubes?: readonly LooseTubeRequest[];
 }
 
+/** Em cada parte, `true` gravou, `false` falhou (o cabo fica criado) e `null` não tentou. */
 export interface CreateCableResult {
   cable: CableResponse;
-  /** `true` gravou início/fim; `false` falhou; `null` não tentou (faltou início ou fim). */
+  /** Lista de caixas: só é tentada com duas paradas ou mais (início e fim). */
   attachmentsSaved: boolean | null;
+  structureSaved: boolean | null;
 }
 
 interface Identified {
@@ -184,21 +188,30 @@ export class NetworkMapRepository {
 
   // Cabos
 
-  createCable(body: CableRequest, endpoints: CableEndpoints): Observable<CreateCableResult> {
+  /**
+   * Cria o cabo e, em seguida, grava a lista de caixas e monta os tubos. Cada parte que falha
+   * não desfaz o cabo: o resultado diz o que faltou, para a tela avisar.
+   */
+  createCable(body: CableRequest, extras: NewCableExtras): Observable<CreateCableResult> {
     return this.cableApi.create(body).pipe(
       tap((created) => this._cables.update((list) => [...list, created])),
       switchMap((cable) => {
-        const { start, end } = endpoints;
-        if (!start || !end || !cable.id) {
-          return of<CreateCableResult>({ cable, attachmentsSaved: null });
-        }
-        const attachments: CableAttachmentRequest[] = [
-          attachment('START', start),
-          attachment('END', end),
-        ];
-        return this.cableApi.setAttachments(cable.id, attachments).pipe(
-          map((): CreateCableResult => ({ cable, attachmentsSaved: true })),
-          catchError(() => of<CreateCableResult>({ cable, attachmentsSaved: false })),
+        const id = cable.id;
+        const tubes = extras.tubes ?? [];
+        const list: Observable<boolean | null> =
+          id && extras.stops.length >= 2
+            ? outcome(this.cableApi.setAttachments(id, attachmentList(extras.stops)))
+            : of(null);
+        const structure: Observable<boolean | null> =
+          id && tubes.length > 0
+            ? outcome(this.cableApi.createStructure(id, { tubes: [...tubes] }))
+            : of(null);
+        return list.pipe(
+          switchMap((attachmentsSaved) =>
+            structure.pipe(
+              map((structureSaved): CreateCableResult => ({ cable, attachmentsSaved, structureSaved })),
+            ),
+          ),
         );
       }),
     );
@@ -307,8 +320,21 @@ function remove<T extends Identified>(list: readonly T[], id: string): T[] {
   return list.filter((current) => current.id !== id);
 }
 
-function attachment(role: 'START' | 'END', ref: ElementRef): CableAttachmentRequest {
-  return ref.kind === 'olt' ? { role, oltId: ref.id } : { role, boxId: ref.id };
+/** Primeira parada é o início, a última o fim e as do meio são passagens (RN-07 do backend). */
+function attachmentList(stops: readonly ElementRef[]): CableAttachmentRequest[] {
+  const last = stops.length - 1;
+  return stops.map((ref, index) => {
+    const role = index === 0 ? 'START' : index === last ? 'END' : 'PASS_THROUGH';
+    return ref.kind === 'olt' ? { role, oltId: ref.id } : { role, boxId: ref.id };
+  });
+}
+
+/** `true` quando o pedido deu certo, `false` quando falhou; o erro não sobe. */
+function outcome(request: Observable<unknown>): Observable<boolean> {
+  return request.pipe(
+    map(() => true),
+    catchError(() => of(false)),
+  );
 }
 
 function sameCoordinate(a: CoordinateDto | undefined, b: CoordinateDto): boolean {

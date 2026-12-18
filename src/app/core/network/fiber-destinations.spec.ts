@@ -1,6 +1,6 @@
 import { BoxOverviewResponse, CableFiberResponse } from '../api/api-types';
 import { indexFibers } from './box-interior';
-import { boxFiberMap, boxSplitters, splitterShort } from './fiber-destinations';
+import { boxFiberMap, boxSplitters, fiberRoleAt, splitterShort } from './fiber-destinations';
 
 type Fiber = CableFiberResponse;
 
@@ -90,6 +90,43 @@ describe('fiber-destinations', () => {
     expect(splitter.outputs[0]).toEqual({ number: 1, used: true, text: 'porta 1', customer: 'Maria' });
     expect(splitter.outputs[1]).toEqual({ number: 2, used: false, text: 'livre' });
     expect(splitterShort({ ratio: 'RATIO_1_8' })).toBe('Splitter 1:8');
+    const shares = (values: number[]) => [
+      { id: 'i', portNumber: 1, direction: 'INPUT' as const },
+      ...values.map((sharePercent, i) => ({ id: `o${i}`, portNumber: i + 2, direction: 'OUTPUT' as const, sharePercent })),
+    ];
+    expect(splitterShort({ ratio: 'RATIO_1_2', balanced: false, ports: shares([10, 90]) })).toBe('Splitter 1:2 10/90');
+    expect(splitterShort({ ratio: 'RATIO_1_4', balanced: false, ports: shares([10, 20, 30, 40]) })).toBe(
+      'Splitter 1:4 desbalanceado',
+    );
+  });
+
+  it('splitter ligado em splitter: a saída fica usada e a entrada diz de onde vem o sinal', () => {
+    const overview = {
+      box: { id: 'box1', name: 'CEO-01', type: 'CEO' },
+      cables: [],
+      splitters: [
+        {
+          id: 'up',
+          ratio: 'RATIO_1_2',
+          ports: [
+            { id: 'up-in', portNumber: 1, direction: 'INPUT' },
+            { id: 'up-o1', portNumber: 2, direction: 'OUTPUT' },
+            { id: 'up-o2', portNumber: 3, direction: 'OUTPUT', linkedPortId: 'down-in' },
+          ],
+        },
+        {
+          id: 'down',
+          ratio: 'RATIO_1_8',
+          ports: [
+            { id: 'down-in', portNumber: 1, direction: 'INPUT', linkedPortId: 'up-o2' },
+            { id: 'down-o1', portNumber: 2, direction: 'OUTPUT' },
+          ],
+        },
+      ],
+    } as unknown as BoxOverviewResponse;
+    const [up, down] = boxSplitters(overview, indexFibers([]));
+    expect(up.outputs[1]).toEqual({ number: 2, used: true, text: '→ Splitter 1:8' });
+    expect(down.inputText).toBe('← Splitter 1:2 · saída 2');
   });
 
   it('cabo que passa sem ligação aqui fica "passa direto"; a ponta ligada vale para o que passa', () => {
@@ -147,5 +184,26 @@ describe('fiber-destinations', () => {
     overview.cables = [...(overview.cables ?? []), { cableId: 'c3', name: 'DROP', attachmentRole: 'START' }];
     const last = boxFiberMap(overview, index).at(-1);
     expect(last).toMatchObject({ cableId: 'c3', roleText: 'sai daqui', empty: true, tubes: [] });
+  });
+});
+
+describe('fiberRoleAt (fibra cortada)', () => {
+  const info = (startBoxId?: string, endBoxId?: string) =>
+    indexFibers([
+      {
+        cableId: 'c',
+        name: 'C',
+        fibers: [{ id: 'f', tubeNumber: 1, numberInTube: 1, absoluteNumber: 1, startBoxId, endBoxId }],
+      },
+    ]).get('f')!;
+
+  it('o pedaço que termina na caixa chega; o que começa nela sai', () => {
+    expect(fiberRoleAt(info(undefined, 'b1'), 'b1', 'PASS_THROUGH')).toBe('END');
+    expect(fiberRoleAt(info('b1'), 'b1', 'PASS_THROUGH')).toBe('START');
+  });
+
+  it('sem corte na caixa, vale o papel do cabo', () => {
+    expect(fiberRoleAt(info('b0', 'b2'), 'b1', 'PASS_THROUGH')).toBe('PASS_THROUGH');
+    expect(fiberRoleAt(info(), 'b1', 'END')).toBe('END');
   });
 });

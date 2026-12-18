@@ -40,8 +40,27 @@ describe('UserFormDialogComponent', { timeout: 20000 }, () => {
     fill('curta');
     component.submit();
     fixture.detectChanges();
-    expect(text()).toContain('A senha precisa ter pelo menos 10 caracteres.');
+    expect(text()).toContain('A senha precisa ter pelo menos 8 caracteres.');
     expect(users.create).not.toHaveBeenCalled();
+  });
+
+  it('mostra os três papéis com a dica de cada um (RI-53)', () => {
+    const { fixture, text } = setup();
+    expect((fixture.nativeElement as HTMLElement).querySelectorAll('mat-radio-button').length).toBe(3);
+    expect(text()).toContain('Cria e altera a rede.');
+    expect(text()).toContain('Cria e altera a rede e cuida da equipe.');
+    expect(text()).toContain('Vê a rede, rastreia e consulta impacto; não altera nada.');
+    expect(text()).toContain('Visualizador');
+  });
+
+  it('cadastra como visualizador', () => {
+    const { fixture, users, fill } = setup();
+    fill();
+    (fixture.nativeElement as HTMLElement)
+      .querySelector<HTMLInputElement>('mat-radio-button[data-role="VIEWER"] input')!
+      .click();
+    fixture.componentInstance.submit();
+    expect(users.create).toHaveBeenCalledWith(expect.objectContaining({ role: 'VIEWER' }));
   });
 
   it('cadastra como técnico por padrão, avisa e fecha com o usuário', () => {
@@ -80,12 +99,12 @@ describe('UserFormDialogComponent', { timeout: 20000 }, () => {
   it('senha curta pelo servidor: erro no campo senha', () => {
     const { component, users, fill } = setup();
     users.create.mockReturnValueOnce(
-      throwError(() => http(400, 'A senha precisa ter pelo menos 10 caracteres.')),
+      throwError(() => http(400, 'A senha precisa ter pelo menos 8 caracteres.')),
     );
     fill();
     component.submit();
     expect(component.form.controls.password.errors?.['api']).toBe(
-      'A senha precisa ter pelo menos 10 caracteres.',
+      'A senha precisa ter pelo menos 8 caracteres.',
     );
   });
 

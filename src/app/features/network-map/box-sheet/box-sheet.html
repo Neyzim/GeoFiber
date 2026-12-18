@@ -14,14 +14,24 @@
         <button mat-icon-button type="button" matTooltip="Editar dados" aria-label="Editar dados" (click)="editData.emit()">
           <mat-icon>edit</mat-icon>
         </button>
+      }
+      @if (canEdit() || canSeeHistory()) {
         <button mat-icon-button type="button" matTooltip="Mais ações" aria-label="Mais ações" [matMenuTriggerFor]="moreActions">
           <mat-icon>more_vert</mat-icon>
         </button>
         <mat-menu #moreActions="matMenu" xPosition="before">
-          <button mat-menu-item type="button" data-action="excluir" (click)="remove.emit()">
-            <mat-icon>delete_outline</mat-icon>
-            <span>Excluir</span>
-          </button>
+          @if (canSeeHistory()) {
+            <button mat-menu-item type="button" data-action="historico" (click)="history.emit()">
+              <mat-icon>history</mat-icon>
+              <span>Ver histórico</span>
+            </button>
+          }
+          @if (canEdit()) {
+            <button mat-menu-item type="button" data-action="excluir" (click)="remove.emit()">
+              <mat-icon>delete_outline</mat-icon>
+              <span>Excluir</span>
+            </button>
+          }
         </mat-menu>
       }
       <button mat-icon-button type="button" matTooltip="Fechar ficha" aria-label="Fechar ficha" (click)="closed.emit()">
@@ -201,23 +211,55 @@
 
     @for (splitter of store.splitters(); track splitter.id) {
       <div class="box__group">
-        <div class="box__group-head">
-          <strong>{{ splitterName(splitter) }}</strong>
-          <app-occupancy-badge [occupied]="splitterUse(splitter).occupied" [capacity]="splitterUse(splitter).capacity"
-            unit="saídas em uso" />
-          @if (splitter.id) {
-            <button mat-icon-button type="button" matTooltip="Rastrear este splitter" aria-label="Rastrear este splitter"
-              data-trace-splitter (click)="traceSplitter.emit(splitter.id)">
-              <mat-icon>route</mat-icon>
-            </button>
-          }
-          @if (canEdit()) {
-            <button mat-icon-button type="button" matTooltip="Excluir splitter" aria-label="Excluir splitter"
-              (click)="deleteSplitter(splitter)">
-              <mat-icon>delete_outline</mat-icon>
-            </button>
-          }
+        <div class="box__group-head box__group-head--wrap">
+          <div class="box__group-titles">
+            <strong>{{ splitterName(splitter) }}</strong>
+            <app-occupancy-badge [occupied]="splitterUse(splitter).occupied" [capacity]="splitterUse(splitter).capacity"
+              unit="saídas em uso" />
+          </div>
+          <div class="box__group-actions">
+            @if (splitter.id) {
+              <button mat-icon-button type="button" matTooltip="Rastrear este splitter" aria-label="Rastrear este splitter"
+                data-trace-splitter (click)="traceSplitter.emit(splitter.id)">
+                <mat-icon>route</mat-icon>
+              </button>
+            }
+            @if (canEdit() && splitter.balanced === false && !missingShares(splitter)) {
+              <button mat-icon-button type="button" data-splitter-shares matTooltip="Proporção das saídas"
+                aria-label="Proporção das saídas" [disabled]="store.saving()" (click)="editShares(splitter)">
+                <mat-icon>percent</mat-icon>
+              </button>
+            }
+            @if (canEdit() && isCto()) {
+              @let toCustomers = !isConnectorized(splitter);
+              <button mat-icon-button type="button" data-splitter-type [disabled]="store.saving()"
+                [matTooltip]="toCustomers ? 'Trocar para clientes (cada saída vira uma porta)' : 'Trocar para fusões (as saídas recebem fibras)'"
+                [attr.aria-label]="toCustomers ? 'Trocar para clientes' : 'Trocar para fusões'"
+                (click)="switchSplitterType(splitter)">
+                <mat-icon>{{ toCustomers ? 'settings_input_hdmi' : 'call_split' }}</mat-icon>
+              </button>
+            }
+            @if (canEdit()) {
+              <button mat-icon-button type="button" matTooltip="Excluir splitter" aria-label="Excluir splitter"
+                (click)="deleteSplitter(splitter)">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            }
+          </div>
         </div>
+
+        @if (missingShares(splitter)) {
+          <div class="box__row box__row--warn">
+            <span class="box__row-main">
+              <span>Proporção das saídas não informada: a perda de cada saída fica sem padrão.</span>
+            </span>
+            @if (canEdit()) {
+              <button mat-button type="button" data-splitter-shares [disabled]="store.saving()" (click)="editShares(splitter)">
+                Informar proporção
+              </button>
+            }
+          </div>
+        }
 
         @if (inputOf(splitter); as input) {
           <div class="box__row">
@@ -243,8 +285,15 @@
         @for (port of outputsOf(splitter); track port.id) {
           <div class="box__row box__row--compact">
             <span class="box__row-main">
-              <span>Saída {{ outputNumber(port) }} → {{ outputTarget(port) }}</span>
+              <span>{{ outputName(port) }} → {{ outputTarget(port) }}</span>
+              <small>{{ lossText(port) }}</small>
             </span>
+            @if (canEdit()) {
+              <button mat-icon-button type="button" data-port-loss matTooltip="Perda da saída" aria-label="Perda da saída"
+                [disabled]="store.saving()" (click)="editPortLoss(splitter, port)">
+                <mat-icon>tune</mat-icon>
+              </button>
+            }
             @if (canEdit() && !port.servicePortId) {
               <button mat-icon-button type="button" matTooltip="Ligar fibra" aria-label="Ligar fibra"
                 (click)="linkSplitterPort(splitter, port)">
@@ -274,21 +323,26 @@
             }
           </mat-select>
         </mat-form-field>
-        <button mat-stroked-button type="button" [disabled]="store.saving()" (click)="addSplitter()">
+        <button mat-stroked-button type="button" data-action="novo-splitter"
+          [disabled]="store.saving() || (!newBalanced() && !newSharesValid())" (click)="addSplitter()">
           <mat-icon>add</mat-icon>
           Novo splitter
         </button>
       </div>
       <div class="box__toggles">
-        <mat-slide-toggle [checked]="newBalanced()" (change)="newBalanced.set($event.checked)">
+        <mat-slide-toggle data-new-balanced [checked]="newBalanced()" (change)="newBalanced.set($event.checked)">
           Balanceado (mesmo sinal em todas as saídas)
         </mat-slide-toggle>
         @if (isCto()) {
           <mat-slide-toggle [checked]="newConnectorized()" (change)="newConnectorized.set($event.checked)">
-            Conectorizado (cada saída vira uma porta)
+            Saídas para clientes (cada saída vira uma porta)
           </mat-slide-toggle>
         }
       </div>
+      @if (!newBalanced()) {
+        <app-splitter-shares-field class="box__shares" [ratio]="newRatio()"
+          [toCustomers]="isCto() && newConnectorized()" [(shares)]="newShares" />
+      }
     }
   </section>
 </ng-template>

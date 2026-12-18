@@ -50,7 +50,8 @@ describe('TenantTeamPage', { timeout: 20000 }, () => {
   it('as ações vão para a plataforma, no provedor da rota', () => {
     const { root, platform } = setup();
     root.querySelector<HTMLElement>('[data-user-id="u1"] [data-action="papel"]')!.click();
-    expect(platform.setMemberRole).toHaveBeenCalledWith('t1', 'u1', 'ADMIN');
+    document.querySelector<HTMLElement>('.cdk-overlay-container [data-role="VIEWER"]')!.click();
+    expect(platform.setMemberRole).toHaveBeenCalledWith('t1', 'u1', 'VIEWER');
   });
 
   it('sem o nome do provedor, o título fica só "Equipe"', () => {

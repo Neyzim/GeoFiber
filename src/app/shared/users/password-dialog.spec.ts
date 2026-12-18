@@ -41,11 +41,17 @@ describe('PasswordDialogComponent', { timeout: 20000 }, () => {
 
   it('recusa senha curta antes de enviar', () => {
     const { fixture, component, users, text } = setup();
-    component.form.controls.password.setValue('123456789');
+    component.form.controls.password.setValue('1234567');
     component.submit();
     fixture.detectChanges();
     expect(users.resetPassword).not.toHaveBeenCalled();
-    expect(text()).toContain('A senha precisa ter pelo menos 10 caracteres.');
+    expect(text()).toContain('A senha precisa ter pelo menos 8 caracteres.');
+  });
+
+  it('aceita senha com 8 caracteres, como o backend', () => {
+    const { component } = setup();
+    component.form.controls.password.setValue('12345678');
+    expect(component.form.controls.password.valid).toBe(true);
   });
 
   it('troca a senha: trava o fechamento enquanto salva, avisa e fecha', () => {
@@ -88,7 +94,7 @@ describe('PasswordDialogComponent', { timeout: 20000 }, () => {
     const { fixture, component, dialogRef, users, text } = setup();
     const error = new HttpErrorResponse({
       status: 400,
-      error: { status: 400, detail: 'A senha precisa ter pelo menos 10 caracteres.' },
+      error: { status: 400, detail: 'A senha precisa ter pelo menos 8 caracteres.' },
     });
     users.resetPassword.mockReturnValueOnce(throwError(() => error));
     component.form.controls.password.setValue('senha-nova-123');

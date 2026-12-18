@@ -1,5 +1,6 @@
 import type { TraceMarker } from '../../core/network/trace-map';
 import type { ImpactMarker } from '../../core/network/impact-view';
+import type { HistoryMarker } from '../../core/network/audit-view';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,7 +22,6 @@ import {
   MAP_MIN_ZOOM,
   baseLayerDefinition,
 } from '../../core/constants/map.constants';
-import { createMarkerClusterGroup } from './marker-cluster';
 import {
   ElementMoveEvent,
   GeoPath,
@@ -32,6 +32,7 @@ import {
   PathVertexMoveEvent,
 } from '../../core/models/geo.model';
 import { MapElement } from '../../core/network/map-element';
+import { DETAIL_ZOOM, ElementGroups, groupElements, leaderPositions, shownElements } from '../../core/network/map-groups';
 import { MapViewportService, ViewTarget } from '../../core/services/map-viewport';
 import { NotificationService } from '../../core/services/notification';
 import {
@@ -43,7 +44,7 @@ import {
   plainPopup,
 } from './pin-marker';
 import { bindElementMarker, canDragMarker, elementChanged, pathClickIntent } from './marker-sync';
-import { MAP_FOCUS_CLASS, pathOpacity } from './map-focus';
+import { MAP_FOCUS_CLASS, frontOrder, pathOpacity } from './map-focus';
 import { MapInsets, PixelBox, popupPan } from '../../core/network/popup-pan';
 
 /** Distância (px) dentro da qual um clique no mapa "gruda" em um elemento. */
@@ -70,9 +71,16 @@ const IMPACT_STYLE: Record<ImpactMarker['kind'], { fill: string; radius: number 
 export const EDIT_ACTION = 'Toque aqui para editar';
 const HALO_PANE = 'gf-cable-halo';
 const STOPS_PANE = 'gf-cable-stops';
+/** Onde um item do histórico ficava: acima dos marcadores (600), para não sumir embaixo de um cliente. */
+const HISTORY_PANE = 'gf-history-pane';
 const HALO_OPACITY = 0.85;
 /** Zoom a partir do qual as paradas dos cabos aparecem (RI-49). */
 const STOPS_MIN_ZOOM = 16;
+
+/** Agrupar e separar marcadores (RI-68): deslizam até quem os representa, ou saem dele. */
+const GROUP_ANIMATION: KeyframeAnimationOptions = { duration: 220, easing: 'cubic-bezier(0.23, 1, 0.32, 1)' };
+/** Acima disto a troca é direta: animar centenas de uma vez engasga no celular. */
+const MAX_ANIMATED = 150;
 
 @Component({
   selector: 'app-geo-map',
@@ -97,6 +105,10 @@ export class GeoMapComponent implements OnDestroy {
   readonly selectedElementKey = input<string | null>(null);
   /** Elementos com anel de destaque (ex.: os do cabo aberto na ficha), por `MapElement.key`. */
   readonly highlightedKeys = input<ReadonlySet<string>>(new Set());
+  /** A CTO selecionada e os clientes dela: aparecem em qualquer zoom e não esmaecem (RI-68). */
+  readonly relatedKeys = input<ReadonlySet<string>>(new Set());
+  /** De onde esses clientes saem (a CTO), para a animação. */
+  readonly relatedAnchor = input<GeoPoint | null>(null);
   /** Libera o arrasto de elementos e vértices (permissão de edição). */
   readonly editable = input(true);
   /** Ferramenta ativa, define o cursor e o arrasto dos marcadores. */
@@ -117,6 +129,8 @@ export class GeoMapComponent implements OnDestroy {
 
   /** Caixas, clientes e OLTs afetados por uma manutenção: marcadores só de leitura. */
   readonly impactMarkers = input<readonly ImpactMarker[]>([]);
+  /** Onde um item do histórico ficava: círculos cinza tracejados. */
+  readonly historyMarkers = input<readonly HistoryMarker[]>([]);
   /** Cabo destacado. */
   readonly selectedPathId = input<string | null>(null);
   /** O que cobre o mapa (barra superior, ferramentas, ficha): o balão é centralizado no resto. */
@@ -170,13 +184,17 @@ export class GeoMapComponent implements OnDestroy {
   private readonly markers = new Map<string, L.Marker>();
   /** Último elemento desenhado em cada marcador (evita redesenhar o que não mudou). */
   private readonly markerElements = new Map<string, MapElement>();
-  /** Seleção já aplicada aos ícones. */
-  private appliedSelection: string | null = null;
-  /** Destaque já aplicado aos ícones. */
-  private appliedHighlight: ReadonlySet<string> = new Set();
-  /** Grupos agrupadores: infraestrutura (OLT/caixas) e clientes. */
-  private infraCluster: L.MarkerClusterGroup | null = null;
-  private customerCluster: L.MarkerClusterGroup | null = null;
+  /** Estado desenhado em cada marcador (seleção, destaque, contagem): só troca o ícone quando muda. */
+  private readonly markerStates = new Map<string, string>();
+  /** Itens que cada marcador representa, para aproximar ao tocar no "+N". */
+  private readonly absorbed = new Map<string, readonly MapElement[]>();
+  private markerLayer: L.LayerGroup | null = null;
+  /** Grupos do último zoom: arrastar o mapa não os recalcula. */
+  private groupCache: { elements: readonly MapElement[]; zoom: number; groups: ElementGroups; leaders: ReadonlyMap<string, GeoPoint> } | null = null;
+  /** Última CTO selecionada: é para ela que os clientes voltam quando a seleção muda. */
+  private lastAnchor: GeoPoint | null = null;
+  /** Arrastando um marcador: redesenhar no meio o tiraria da mão de quem arrasta. */
+  private draggingMarker = false;
   /** Renderizador canvas compartilhado pelas linhas dos cabos. */
   private readonly cableRenderer = L.canvas({ tolerance: 6 });
   private readonly pathLines = new Map<string, L.Polyline>();
@@ -189,22 +207,20 @@ export class GeoMapComponent implements OnDestroy {
   private lastPaths: readonly GeoPath[] = [];
   private breakLayer: L.LayerGroup | null = null;
   private impactLayer: L.LayerGroup | null = null;
+  private historyLayer: L.LayerGroup | null = null;
   private readonly vertexMarkers: L.Marker[] = [];
 
   constructor() {
     afterNextRender(() => this.createMap());
 
     effect(() => {
-      const elements = this.elements();
+      this.elements();
+      this.selectedElementKey();
+      this.highlightedKeys();
+      this.relatedKeys();
+      this.relatedAnchor();
       if (this.map) {
-        untracked(() => this.syncMarkers(elements));
-      }
-    });
-
-    effect(() => {
-      const selectedKey = this.selectedElementKey();
-      if (this.map) {
-        untracked(() => this.syncSelection(selectedKey));
+        untracked(() => this.refreshMarkers());
       }
     });
 
@@ -215,13 +231,6 @@ export class GeoMapComponent implements OnDestroy {
       const traceFocus = this.traceFocus();
       if (this.map) {
         this.applyFocus(!!key || !!pathId || traceFocus);
-      }
-    });
-
-    effect(() => {
-      const highlighted = this.highlightedKeys();
-      if (this.map) {
-        untracked(() => this.syncHighlight(highlighted));
       }
     });
 
@@ -250,6 +259,13 @@ export class GeoMapComponent implements OnDestroy {
       if (this.map) {
         this.syncPaths(paths, selectedPathId, !!selectedPathId || !!elementKey || traceFocus);
         this.syncVertexHandles(paths, selectedPathId, tool);
+      }
+    });
+
+    effect(() => {
+      const history = this.historyMarkers();
+      if (this.map) {
+        this.syncHistoryMarkers(history);
       }
     });
 
@@ -305,8 +321,10 @@ export class GeoMapComponent implements OnDestroy {
     this.viewport.register(null);
     this.markers.clear();
     this.markerElements.clear();
-    this.infraCluster = null;
-    this.customerCluster = null;
+    this.markerStates.clear();
+    this.absorbed.clear();
+    this.markerLayer = null;
+    this.groupCache = null;
     this.pathLines.clear();
     this.pathHalos.clear();
     this.stopsLayer = null;
@@ -384,7 +402,7 @@ export class GeoMapComponent implements OnDestroy {
     // Cabos limpos (RI-49): contorno claro abaixo das linhas (overlayPane = 400) e paradas acima delas.
     // Os dois painéis só desenham: o canvas de cada um cobre o mapa inteiro e, com clique, o das paradas
     // (acima das linhas) roubaria o clique dos cabos.
-    for (const [name, zIndex] of [[HALO_PANE, '395'], [STOPS_PANE, '405']]) {
+    for (const [name, zIndex] of [[HALO_PANE, '395'], [STOPS_PANE, '405'], [HISTORY_PANE, '610']]) {
       const pane = map.createPane(name);
       pane.style.zIndex = zIndex;
       pane.style.pointerEvents = 'none';
@@ -395,14 +413,8 @@ export class GeoMapComponent implements OnDestroy {
     map.on('zoomend', () => this.syncStops());
 
     this.applyBaseLayer(this.baseLayerKey(), this.baseLayerOpacity());
-    const clusterOptions: L.MarkerClusterGroupOptions = {
-      disableClusteringAtZoom: 17,
-      showCoverageOnHover: false,
-      chunkedLoading: true,
-    };
-    this.infraCluster = createMarkerClusterGroup(clusterOptions).addTo(map);
-    this.customerCluster = createMarkerClusterGroup(clusterOptions).addTo(map);
-    this.syncMarkers(this.elements());
+    this.markerLayer = L.layerGroup().addTo(map);
+    this.refreshMarkers();
     this.applyTool(this.activeTool());
     this.syncPaths(
       this.paths(),
@@ -414,6 +426,8 @@ export class GeoMapComponent implements OnDestroy {
     this.syncBreakMarkers(this.breakMarkers());
     this.impactLayer = L.layerGroup().addTo(map);
     this.syncImpactMarkers(this.impactMarkers());
+    this.historyLayer = L.layerGroup().addTo(map);
+    this.syncHistoryMarkers(this.historyMarkers());
 
     map.on('click', (event: L.LeafletMouseEvent) => this.emitMapClick(event.latlng));
 
@@ -444,6 +458,8 @@ export class GeoMapComponent implements OnDestroy {
     });
 
     map.on('moveend zoomend', () => this.emitView());
+    // Todo zoom termina em `moveend`.
+    map.on('moveend', () => this.refreshMarkers());
     map.on('movestart', () => (this.moving = true));
     map.on('moveend', () => (this.moving = false));
 
@@ -479,6 +495,13 @@ export class GeoMapComponent implements OnDestroy {
       return;
     }
     const center = map.getCenter();
+    const bounds = map.getBounds();
+    this.viewport.rememberArea({
+      south: bounds.getSouth(),
+      west: bounds.getWest(),
+      north: bounds.getNorth(),
+      east: bounds.getEast(),
+    });
     this.viewChanged.emit({ center: { lat: center.lat, lng: center.lng }, zoom: map.getZoom() });
   }
 
@@ -504,56 +527,126 @@ export class GeoMapComponent implements OnDestroy {
 
   // --- Marcadores ----------------------------------------------------------
 
-  private clusterFor(key: string): L.MarkerClusterGroup | null {
-    return key.startsWith('customer:') ? this.customerCluster : this.infraCluster;
-  }
-
-  /** Atualiza os marcadores de forma incremental (por `MapElement.key`). */
-  private syncMarkers(elements: readonly MapElement[]): void {
-    if (!this.map) {
+  /**
+   * Desenha só o que cabe na tela neste zoom (RI-68, `map-groups`), de forma incremental por
+   * `MapElement.key`.
+   */
+  private refreshMarkers(): void {
+    const map = this.map;
+    const layer = this.markerLayer;
+    if (!map || !layer || this.draggingMarker) {
       return;
     }
-
-    const incoming = new Set(elements.map((element) => element.key));
-    for (const [key, marker] of this.markers) {
-      if (!incoming.has(key)) {
-        this.clusterFor(key)?.removeLayer(marker);
-        this.markers.delete(key);
-        this.markerElements.delete(key);
-      }
+    const elements = this.elements();
+    const zoom = map.getZoom();
+    const previousLeaders = this.groupCache?.leaders;
+    if (this.groupCache?.elements !== elements || this.groupCache.zoom !== zoom) {
+      const groups = groupElements(elements, zoom);
+      this.groupCache = { elements, zoom, groups, leaders: leaderPositions(elements, groups) };
     }
+    const { groups, leaders } = this.groupCache;
+    const selectedKey = this.selectedElementKey();
+    const always = new Set([...this.highlightedKeys(), ...this.relatedKeys()]);
+    if (selectedKey) {
+      always.add(selectedKey);
+    }
+    const area = map.getBounds().pad(0.25);
+    const shown = shownElements(elements, groups, {
+      always,
+      bounds: { south: area.getSouth(), west: area.getWest(), north: area.getNorth(), east: area.getEast() },
+    });
 
-    const added = new Map<L.MarkerClusterGroup, L.Marker[]>();
-    for (const element of elements) {
-      const existing = this.markers.get(element.key);
-      const previous = this.markerElements.get(element.key);
-      this.markerElements.set(element.key, element);
-      if (existing) {
-        // Só mexe no marcador quando algo visível mudou: no agrupador, cada
-        // `setLatLng` remove e recoloca o marcador.
-        if (elementChanged(previous, element)) {
-          const position = existing.getLatLng();
-          if (position.lat !== element.position.lat || position.lng !== element.position.lng) {
-            existing.setLatLng([element.position.lat, element.position.lng]);
-          }
-          existing.setIcon(this.iconFor(element));
-          existing.setTooltipContent(elementTooltipHtml(element));
-          this.applyMarkerDraggable(element.key, existing);
+    const incoming = new Set(shown.map((item) => item.element.key));
+    const leaving = [...this.markers].filter(([key]) => !incoming.has(key));
+    const entering = shown.filter((item) => !this.markers.has(item.element.key));
+    const animate = leaving.length + entering.length <= MAX_ANIMATED;
+    for (const [key, marker] of leaving) {
+      const target = leaders.get(key) ?? (key.startsWith('customer:') ? this.lastAnchor : null);
+      this.removeMarker(layer, marker, animate ? target : null);
+      this.markers.delete(key);
+      this.markerElements.delete(key);
+      this.markerStates.delete(key);
+      this.absorbed.delete(key);
+    }
+    const anchor = this.relatedAnchor();
+    this.lastAnchor = anchor;
+
+    for (const { element, absorbed } of shown) {
+      const { key } = element;
+      const previous = this.markerElements.get(key);
+      this.markerElements.set(key, element);
+      this.absorbed.set(key, absorbed);
+      const state = [selectedKey === key, this.highlightedKeys().has(key), this.relatedKeys().has(key), absorbed.length].join();
+      const sameState = this.markerStates.get(key) === state;
+      this.markerStates.set(key, state);
+
+      const existing = this.markers.get(key);
+      if (!existing) {
+        const marker = this.createMarker(element);
+        this.markers.set(key, marker);
+        this.applyMarkerDraggable(key, marker);
+        layer.addLayer(marker);
+        const origin = previousLeaders?.get(key) ?? (element.kind === 'customer' ? anchor : null);
+        if (animate && origin) {
+          this.pinOf(marker)?.animate([{ offset: 0, ...this.gatheredAt(marker, origin) }], GROUP_ANIMATION);
         }
         continue;
       }
-
-      const marker = this.createMarker(element);
-      this.markers.set(element.key, marker);
-      this.applyMarkerDraggable(element.key, marker);
-      const cluster = this.clusterFor(element.key);
-      if (cluster) {
-        added.set(cluster, [...(added.get(cluster) ?? []), marker]);
+      const changed = elementChanged(previous, element);
+      if (changed) {
+        existing.setLatLng([element.position.lat, element.position.lng]);
+      }
+      if (changed || !sameState) {
+        existing.setIcon(this.iconFor(element));
+        existing.setTooltipContent(elementTooltipHtml(element, absorbed.length));
+        existing.setZIndexOffset(selectedKey === key ? 1000 : 0);
+        this.applyMarkerDraggable(key, existing);
       }
     }
-    for (const [cluster, markers] of added) {
-      cluster.addLayers(markers);
+  }
+
+  /** Tira o marcador do mapa; com `target`, ele antes desliza até lá (quem passa a representá-lo). */
+  private removeMarker(layer: L.LayerGroup, marker: L.Marker, target: GeoPoint | null): void {
+    const pin = target ? this.pinOf(marker) : null;
+    if (!target || !pin) {
+      layer.removeLayer(marker);
+      return;
     }
+    marker.closeTooltip();
+    marker.getElement()!.style.pointerEvents = 'none';
+    const animation = pin.animate([{ offset: 1, ...this.gatheredAt(marker, target) }], {
+      ...GROUP_ANIMATION,
+      fill: 'forwards',
+    });
+    animation.onfinish = animation.oncancel = () => {
+      if (this.map) {
+        layer.removeLayer(marker);
+      }
+    };
+  }
+
+  private pinOf(marker: L.Marker): HTMLElement | null {
+    return marker.getElement()?.querySelector<HTMLElement>('.gf-pin') ?? null;
+  }
+
+  /** Marcador recolhido em `point`; com "reduzir movimento", só esmaece no lugar. */
+  private gatheredAt(marker: L.Marker, point: GeoPoint): Keyframe {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return { opacity: 0 };
+    }
+    const offset = this.map!.latLngToLayerPoint([point.lat, point.lng]).subtract(
+      this.map!.latLngToLayerPoint(marker.getLatLng()),
+    );
+    return { opacity: 0, transform: `translate(${offset.x}px, ${offset.y}px) scale(0.5)` };
+  }
+
+  /** Toque no "+N": aproxima até o grupo se separar. */
+  private zoomToGroup(element: MapElement): void {
+    const points = [element, ...(this.absorbed.get(element.key) ?? [])].map(({ position }) => position);
+    this.map?.fitBounds(L.latLngBounds(points.map(({ lat, lng }) => L.latLng(lat, lng))), {
+      padding: [60, 60],
+      maxZoom: DETAIL_ZOOM,
+    });
   }
 
   private createMarker(element: MapElement): L.Marker {
@@ -569,7 +662,7 @@ export class GeoMapComponent implements OnDestroy {
       zIndexOffset: this.selectedElementKey() === element.key ? 1000 : 0,
     });
 
-    marker.bindTooltip(elementTooltipHtml(element), {
+    marker.bindTooltip(elementTooltipHtml(element, this.absorbed.get(element.key)?.length), {
       direction: 'top',
       offset: L.point(0, -8),
       opacity: 0.95,
@@ -577,9 +670,17 @@ export class GeoMapComponent implements OnDestroy {
     });
 
     bindElementMarker(marker, () => this.markerElements.get(element.key) ?? element, {
-      click: (current) => this.elementClick.emit(current),
+      click: (current, event) => {
+        const target = event.originalEvent?.target;
+        if (target instanceof Element && target.closest('.gf-pin__count')) {
+          this.zoomToGroup(current);
+        } else {
+          this.elementClick.emit(current);
+        }
+      },
       dblclick: (current) => this.elementDoubleClick.emit(current),
       dragend: (current, dragged) => {
+        this.draggingMarker = false;
         const position = dragged.getLatLng();
         dragged.setIcon(this.iconFor(current));
         this.elementMoved.emit({
@@ -588,13 +689,14 @@ export class GeoMapComponent implements OnDestroy {
         });
       },
     });
+    marker.on('dragstart', () => (this.draggingMarker = true));
     return marker;
   }
 
   /** Arrasto só na ferramenta "Mover", com permissão de edição e nunca em clientes. */
   private applyMarkerDraggable(key: string, marker: L.Marker): void {
     const allowed = canDragMarker(this.activeTool(), this.editable(), key);
-    // A opção vale quando o agrupador recoloca o marcador; o handler, para o atual.
+    // A opção vale quando o marcador volta ao mapa; o handler, para o atual.
     marker.options.draggable = allowed;
     if (allowed) {
       marker.dragging?.enable();
@@ -609,37 +711,8 @@ export class GeoMapComponent implements OnDestroy {
       element,
       this.selectedElementKey() === element.key,
       this.highlightedKeys().has(element.key),
+      { related: this.relatedKeys().has(element.key), count: this.absorbed.get(element.key)?.length },
     );
-  }
-
-  /** Troca o ícone só dos elementos que entraram ou saíram do destaque. */
-  private syncHighlight(next: ReadonlySet<string>): void {
-    const previous = this.appliedHighlight;
-    this.appliedHighlight = next;
-    for (const key of new Set([...previous, ...next])) {
-      if (previous.has(key) === next.has(key)) continue;
-      const marker = this.markers.get(key);
-      const element = this.markerElements.get(key);
-      if (marker && element) marker.setIcon(this.iconFor(element));
-    }
-  }
-
-  /**
-   * Troca o ícone só do antigo e do novo selecionado. O destaque fica no próprio ícone
-   * (e não numa classe no DOM), para sobreviver quando o agrupador recria o marcador.
-   */
-  private syncSelection(selectedKey: string | null): void {
-    const previousKey = this.appliedSelection;
-    this.appliedSelection = selectedKey;
-    for (const key of new Set([previousKey, selectedKey])) {
-      const marker = key ? this.markers.get(key) : undefined;
-      const element = key ? this.markerElements.get(key) : undefined;
-      if (!marker || !element) {
-        continue;
-      }
-      marker.setIcon(this.iconFor(element));
-      marker.setZIndexOffset(key === selectedKey ? 1000 : 0);
-    }
   }
 
   // --- Balão de informações do elemento selecionado ------------------------
@@ -661,7 +734,7 @@ export class GeoMapComponent implements OnDestroy {
       this.showPopup(
         [element.position.lat, element.position.lng],
         elementPopupHtml(element, null, null, canEditIt ? EDIT_ACTION : null),
-        -34,
+        -40,
       );
       this.centerPopupOnce(element.key);
       return;
@@ -852,7 +925,8 @@ export class GeoMapComponent implements OnDestroy {
     let best: MapElement | null = null;
     let bestDistance = SNAP_DISTANCE_PX;
 
-    for (const element of this.elements()) {
+    // Só o que está desenhado: grudar num item escondido pelo zoom surpreenderia.
+    for (const element of this.markerElements.values()) {
       const target = map.latLngToContainerPoint([element.position.lat, element.position.lng]);
       const distance = point.distanceTo(target);
       if (distance <= bestDistance) {
@@ -960,6 +1034,26 @@ export class GeoMapComponent implements OnDestroy {
     }
   }
 
+  /** Desenha onde um item do histórico ficava: círculo cinza tracejado, sem clique. */
+  private syncHistoryMarkers(markers: readonly HistoryMarker[]): void {
+    if (!this.historyLayer) {
+      return;
+    }
+    this.historyLayer.clearLayers();
+    for (const item of markers) {
+      L.circleMarker([item.point.lat, item.point.lng], {
+        pane: HISTORY_PANE,
+        radius: 14,
+        color: '#757575',
+        weight: 3,
+        dashArray: '6 4',
+        fillColor: '#757575',
+        fillOpacity: 0.25,
+        interactive: false,
+      }).addTo(this.historyLayer);
+    }
+  }
+
   private syncPaths(
     paths: readonly GeoPath[],
     selectedPathId: string | null,
@@ -1005,6 +1099,8 @@ export class GeoMapComponent implements OnDestroy {
 
       const line = L.polyline(latlngs, {
         ...style,
+        // Sobreposto a um cabo (impacto): sem clique próprio, o canvas entrega o clique ao cabo de baixo.
+        interactive: path.interactive ?? true,
         bubblingMouseEvents: false,
         renderer: this.cableRenderer,
       });
@@ -1027,8 +1123,8 @@ export class GeoMapComponent implements OnDestroy {
       this.pathLines.set(path.id, line);
     }
 
-    if (selectedPathId) {
-      this.pathLines.get(selectedPathId)?.bringToFront();
+    for (const id of frontOrder(paths, selectedPathId)) {
+      this.pathLines.get(id)?.bringToFront();
     }
     this.syncStops();
   }

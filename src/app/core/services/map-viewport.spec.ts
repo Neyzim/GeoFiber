@@ -100,4 +100,13 @@ describe('MapViewportService', () => {
       expect(target.center.lng).toBeCloseTo(0.01, 4);
     });
   });
+
+  it('guarda a última área vista, mesmo depois que o mapa sai da tela (relatórios, RI-60)', () => {
+    const { service } = setup();
+    expect(service.lastArea()).toBeNull();
+    service.rememberArea({ south: -6, west: -36, north: -5, east: -35 });
+    service.register(null);
+    expect(service.lastArea()).toEqual({ south: -6, west: -36, north: -5, east: -35 });
+  });
 });
+

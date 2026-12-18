@@ -84,8 +84,14 @@ export class CableApi {
     );
   }
 
-  /** Todas as fibras do cabo, com o tubo e a ligação de cada ponta. */
-  listFibers(cableId: string): Observable<CableFiberResponse[]> {
-    return this.http.get<CableFiberResponse[]>(apiUrl(this.base, 'cables', cableId, 'fibers'));
+  /**
+   * Fibras do cabo, com o tubo e a ligação de cada ponta. Com `boxId`, só os pedaços de fibra cortada
+   * que passam pela caixa.
+   */
+  listFibers(cableId: string, boxId?: string): Observable<CableFiberResponse[]> {
+    const url = apiUrl(this.base, 'cables', cableId, 'fibers');
+    return boxId
+      ? this.http.get<CableFiberResponse[]>(url, { params: { boxId } })
+      : this.http.get<CableFiberResponse[]>(url);
   }
 }

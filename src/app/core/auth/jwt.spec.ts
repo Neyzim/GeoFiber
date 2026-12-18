@@ -32,6 +32,11 @@ describe('readTokenClaims', () => {
     });
   });
 
+  it('aceita o papel de visualizador e ignora papel desconhecido', () => {
+    expect(readTokenClaims(fakeJwt({ sub: 'u1', role: 'VIEWER' })).role).toBe('VIEWER');
+    expect(readTokenClaims(fakeJwt({ sub: 'u1', role: 'OWNER' })).role).toBeNull();
+  });
+
   it('nunca lança com token malformado', () => {
     const empty = { userId: null, role: null, tenantId: null, platformAdmin: false };
     expect(readTokenClaims('abc')).toEqual(empty);

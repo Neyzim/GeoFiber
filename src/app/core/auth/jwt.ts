@@ -10,7 +10,7 @@ export interface TokenClaims {
   platformAdmin: boolean;
 }
 
-const ROLES: readonly UserRole[] = ['ADMIN', 'MEMBER'];
+const ROLES: readonly UserRole[] = ['ADMIN', 'MEMBER', 'VIEWER'];
 const EMPTY: TokenClaims = { userId: null, role: null, tenantId: null, platformAdmin: false };
 
 /**

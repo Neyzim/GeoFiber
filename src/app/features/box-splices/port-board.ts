@@ -41,6 +41,8 @@ export class PortBoardComponent {
   readonly groups = input<readonly PortGroup[]>([]);
   /** Um cliente está sendo arrastado: as livres pulsam. */
   readonly seeking = input(false);
+  /** Sem edição (Visualizador), "+ Splitter" não aparece (RI-53). */
+  readonly canEdit = input(false);
   readonly hoverPortId = input<string | null>(null);
   readonly selectedPortId = input<string | null>(null);
   readonly shakePortId = input<string | null>(null);
@@ -61,7 +63,11 @@ export class PortBoardComponent {
         height,
         blockY,
         inputColor: input?.color ? opticalColor(input.color).hex : null,
-        inputText: input ? `Entrada: ${fiberLabel(input)}` : 'Sem fibra na entrada',
+        inputText: input
+          ? `Entrada: ${fiberLabel(input)}`
+          : group.inputFeed
+            ? `Entrada: ${group.inputFeed}`
+            : 'Sem fibra na entrada',
         fan: group.splitter
           ? fanPaths(BLOCK_RIGHT, blockY, FAN_RIGHT, ys).map((d, index) => ({ d, port: group.ports[index] }))
           : [],

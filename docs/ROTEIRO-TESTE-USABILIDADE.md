@@ -34,6 +34,9 @@ Leia uma de cada vez. Para cada uma, anote: se conseguiu, quanto tempo levou, on
    Observe: se entende tubo e fibra pelas cores; se acha a aba Fibras.
 4. **Fazer uma fusão.** "Na CEO, emende a fibra 1 do cabo que chega com a fibra 1 do cabo novo."
    Observe: se encontra o diagrama de fusões; se os dois toques para emendar parecem naturais.
+   Se der tempo: "Nessa CEO, corte a fibra 2 do cabo que passa, ligue a parte que chega num splitter 1:2
+   e a saída 1 dele num 1:8." Observe: se acha "Cortar aqui"; se arrastar uma saída até a entrada do
+   outro splitter parece natural.
 5. **Ligar a OLT.** "Ligue a porta PON 1 da OLT na fibra que leva o sinal para a rede."
    Observe: se entende "Ligar fibra"; se sabe qual fibra escolher.
 6. **Cadastrar um cliente.** "Cadastre um cliente perto da CTO-02 e ligue ele numa porta livre."
@@ -75,3 +78,12 @@ No celular, repita as tarefas 1, 4 e 7: a gaveta arrastável, os toques e o tama
 
 Junte as anotações numa lista curta: o que **travou** o técnico (corrigir primeiro), o que **atrasou**
 e o que ele **pediu**. Essa lista vira a próxima rodada de ajustes.
+
+Ao conectar um cabo a uma porta da OLT, é um formulario, porque não deixar como a tela de fusão?
+Muitas etapas ao criar subelementos em um elemento (Cria cabo > abre o cabo > edita a lista de elementos que ele atende > cria fusões > ai sim pode-se fazer as fusoes)
+O duplo clique para criar a ultima vertice do cabo não faz sentido no mobile, um botão de concluir seria melhor, no mobile ainda pede para apertar esc para cancelar, um botão seria melhor
+não e possivel criar uma bandeja em uma CTO, o que não faz sentido com os campos que pedem o numero de bandejas, eles estão redundates?
+Criar um cabo somente com inicio e fim tambem não faz sentido, principalmente nos que são planejados.
+porque tem uma lista se so existe excluir nela
+no usuario visulisador, se ele clica em uma CEO/CTO e ela não tem fusões, ele ve uma tela esquisita (vide Tela fusão esquisita no desktop)
+

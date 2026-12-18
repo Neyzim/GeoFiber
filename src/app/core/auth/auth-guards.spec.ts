@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
 import { SessionStatus, AuthSession } from './auth-session';
-import { adminGuard, authGuard, guestGuard, platformGuard, safeReturnUrl, tenantGuard } from './auth-guards';
+import { adminGuard, authGuard, guestGuard, networkEditorGuard, platformGuard, safeReturnUrl, tenantGuard } from './auth-guards';
 
 function run(guard: typeof authGuard, status: SessionStatus, url = '/importar') {
   TestBed.configureTestingModule({
@@ -122,5 +122,17 @@ describe('tenantGuard', () => {
 
   it('sem provedor e sem ser dono da plataforma: deixa o backend responder', async () => {
     expect(await runWith(tenantGuard, session(null, false))).toBe(true);
+  });
+});
+
+describe('networkEditorGuard', () => {
+  const session = (canEdit: boolean) => ({ start: () => Promise.resolve('signedIn'), canEditNetwork: () => canEdit });
+
+  it('deixa passar quem edita a rede', async () => {
+    expect(await runWith(networkEditorGuard, session(true))).toBe(true);
+  });
+
+  it('manda o visualizador para o mapa (RI-53)', async () => {
+    expect(await runWith(networkEditorGuard, session(false))).toBe('/');
   });
 });

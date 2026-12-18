@@ -1,4 +1,12 @@
-import type { TraceBranch, TraceBreakReason, TraceKind, TraceResponse, TraceStatus, TraceStep } from '../api/trace-types';
+import type {
+  TraceBranch,
+  TraceBreak,
+  TraceBreakReason,
+  TraceKind,
+  TraceResponse,
+  TraceStatus,
+  TraceStep,
+} from '../api/trace-types';
 import { opticalColor } from './optical-catalog';
 
 const BREAK_MESSAGES: Record<TraceBreakReason, string> = {
@@ -6,7 +14,7 @@ const BREAK_MESSAGES: Record<TraceBreakReason, string> = {
   NO_SIGNAL: 'Esta porta não recebe sinal.',
   NO_CUSTOMER: 'Esta porta não atende nenhum cliente.',
   LOOP: 'Este caminho volta sobre si mesmo.',
-  DEPTH_LIMIT: 'O caminho é longo demais para mostrar tudo.',
+  DEPTH_LIMIT: 'A rede a partir daqui é grande demais para mostrar tudo de uma vez. Abra uma saída para ver o resto.',
 };
 
 const HEADLINES: Record<TraceStatus, string> = {
@@ -36,23 +44,38 @@ export function branchLine(branch: TraceBranch): string {
     }
     case 'BROKEN':
       return `${output}: interrompida`;
+    case 'CONNECTED':
+      return `${output}: ligada, sem clientes`;
+    case 'TRUNCATED':
+      return `${output}: abra para ver os clientes`;
     default:
       return `${output}: livre`;
   }
 }
 
-/** Resumo do splitter: "8 saídas: 5 com cliente, 3 livres" (com "N interrompidas" quando houver). */
+/**
+ * Resumo do splitter: "8 saídas: 5 com cliente, 3 livres", com "N ligadas sem clientes" e
+ * "N interrompidas" quando houver.
+ */
 export function splitterSummary(branches: readonly TraceBranch[]): string {
   if (branches.length === 0) {
     return 'Nenhuma saída ligada ainda';
   }
   const withCustomer = branches.filter((b) => b.status === 'CUSTOMERS').length;
   const free = branches.filter((b) => b.status === 'FREE').length;
+  const connected = branches.filter((b) => b.status === 'CONNECTED').length;
   const broken = branches.filter((b) => b.status === 'BROKEN').length;
+  const truncated = branches.filter((b) => b.status === 'TRUNCATED').length;
   const total = `${branches.length} ${branches.length === 1 ? 'saída' : 'saídas'}`;
   const parts = [`${withCustomer} com cliente`, `${free} livres`];
+  if (connected > 0) {
+    parts.push(`${connected} ligadas sem clientes`);
+  }
   if (broken > 0) {
     parts.push(`${broken} interrompidas`);
+  }
+  if (truncated > 0) {
+    parts.push(`${truncated} para abrir à parte`);
   }
   return `${total}: ${parts.join(', ')}`;
 }
@@ -93,4 +116,21 @@ export function fiberText(fiber: TraceStep['fiber']): string | undefined {
   const color = opticalColor(fiber.color).label;
   const tube = opticalColor(fiber.tube).label;
   return `Fibra ${fiber.number} (${color}) do tubo ${tube}`;
+}
+
+/**
+ * Tronco do caminho: os passos antes do primeiro ramo de splitter (o primeiro com `outputNumber`).
+ * Os passos vêm em pré-ordem; sem ramo (subida, caminho sem splitter), é o caminho inteiro.
+ */
+export function traceTrunk(steps: readonly TraceStep[]): TraceStep[] {
+  const firstBranch = steps.findIndex((step) => step.outputNumber !== undefined);
+  return firstBranch < 0 ? [...steps] : steps.slice(0, firstBranch);
+}
+
+/**
+ * Quebras do tronco: as de dentro das saídas do splitter (`branchOutput`) já aparecem no resumo de
+ * cada saída. O aviso de limite fica sempre, porque diz que a árvore não veio inteira.
+ */
+export function trunkBreaks(breaks: readonly TraceBreak[]): TraceBreak[] {
+  return breaks.filter((item) => item.branchOutput === undefined || item.reason === 'DEPTH_LIMIT');
 }

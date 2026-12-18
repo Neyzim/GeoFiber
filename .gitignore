@@ -42,4 +42,14 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
-/GeoFiber/exemplos
+/exemplos
+
+# Documentos de trabalho (designs e planos por etapa): só locais
+/docs/superpowers/
+
+# Ferramentas de IA instaladas localmente (skills, agentes, sessões)
+/.agents/
+/.claude/
+/.superpowers/
+/skills-lock.json
+/.impeccable/

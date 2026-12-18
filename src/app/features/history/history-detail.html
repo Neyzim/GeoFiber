@@ -1,0 +1,76 @@
+<aside class="detail" aria-label="Detalhe da alteração">
+  <header class="detail__top">
+    <div class="detail__titles">
+      <h2>{{ when() }}</h2>
+      <p>{{ who() }}</p>
+    </div>
+    <button mat-icon-button type="button" data-action="fechar" aria-label="Fechar o detalhe" (click)="closed.emit()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+
+  <div class="detail__body">
+    @if (hasGeometry()) {
+      <button mat-stroked-button type="button" class="detail__map" data-action="ver-no-mapa" (click)="show()">
+        <mat-icon>map</mat-icon>
+        Ver no mapa
+      </button>
+    }
+    <ul class="detail__tree">
+      <ng-container *ngTemplateOutlet="nodes; context: { $implicit: tree(), parent: null }" />
+    </ul>
+  </div>
+</aside>
+
+<ng-template #nodes let-list let-parent="parent">
+  @for (node of list; track node.item.id ?? $index) {
+    <li class="detail__item" [attr.data-item]="node.item.id">
+      <div class="detail__head">
+        @if (color(node.item); as hex) {
+          <span class="detail__dot" data-color [style.background]="hex"></span>
+        }
+        <span class="detail__action detail__action--{{ node.item.action?.toLowerCase() }}">
+          @if (!parent || parent.item.action !== node.item.action) {
+            {{ action(node.item) }} ·
+          }
+          {{ noun(node.item) }}
+        </span>
+        <strong class="detail__name">{{ node.item.label }}</strong>
+      </div>
+      @if (node.rows.length > 0) {
+        <dl class="detail__fields">
+          @for (row of node.rows; track row.key) {
+            <div class="detail__field" [attr.data-field]="row.key">
+              <dt>{{ row.label }}</dt>
+              <dd>
+                @if (node.item.action === 'UPDATE') {
+                  <span class="detail__before">{{ row.before }}</span> → <span>{{ row.after }}</span>
+                } @else {
+                  {{ node.item.action === 'CREATE' ? row.after : row.before }}
+                }
+              </dd>
+            </div>
+          }
+        </dl>
+      } @else if (node.item.action === 'UPDATE' && !node.item.geometryBefore) {
+        <p class="detail__note">Mudou as ligações.</p>
+      }
+      @if (node.item.action === 'UPDATE' && node.item.geometryBefore) {
+        <p class="detail__note">Mudou de lugar no mapa.</p>
+      }
+      @if (node.children.length > 0) {
+        @if (collapsible(node)) {
+          <button mat-button type="button" class="detail__toggle" data-action="alternar-filhos"
+            [attr.aria-expanded]="open(node)" (click)="toggle(node)">
+            {{ open(node) ? 'Esconder' : 'Mostrar ' + node.children.length + ' itens de dentro' }}
+          </button>
+        }
+        @if (open(node)) {
+          <ul class="detail__tree detail__tree--nested">
+            <ng-container *ngTemplateOutlet="nodes; context: { $implicit: node.children, parent: node }" />
+          </ul>
+        }
+      }
+    </li>
+  }
+</ng-template>

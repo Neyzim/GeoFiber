@@ -4,6 +4,7 @@ import { SHEET_OPEN } from '../../core/network/sheet-drag';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   OnInit,
   computed,
   effect,
@@ -12,9 +13,11 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ComponentType } from '@angular/cdk/portal';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { ChangePasswordDialogComponent } from '../../shared/shell/change-password-dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TraceSheetComponent } from '../trace/trace-sheet';
@@ -25,8 +28,25 @@ import { tracePaths, traceMarkers } from '../../core/network/trace-map';
 import { ImpactSheetComponent } from '../impact/impact-sheet';
 import { ImpactStore } from '../impact/impact-store';
 import { ImpactKind } from '../../core/api/impact-types';
-import { ImpactMarker, impactMarkers, impactTargetPath } from '../../core/network/impact-view';
-import { Observable, map } from 'rxjs';
+import {
+  ImpactMarker,
+  impactFocusPoints,
+  impactMarkers,
+  impactOverlayPaths,
+} from '../../core/network/impact-view';
+import { AuditApi } from '../../core/api/resources/audit-api';
+import { parseApiError } from '../../core/api/api-error';
+import { AuditDetail } from '../../core/api/audit-types';
+import {
+  HistoryMarker,
+  historyBannerText,
+  historyFocusPoints,
+  historyShapes,
+  historyOpenOutcome,
+} from '../../core/network/audit-view';
+import { HistoryBannerComponent } from './history-banner';
+import { Observable, catchError, finalize, map, of } from 'rxjs';
+import { cableDeleteMessage } from './sheet-support';
 import { BoxType, CableRole, InfrastructureStatus } from '../../core/api/api-types';
 import { BASE_LAYERS, DEFAULT_MAP_VIEW } from '../../core/constants/map.constants';
 import {
@@ -58,6 +78,7 @@ import {
   CableEndSuggestion,
   CableFormData,
   CableFormDialogComponent,
+  draftStops,
 } from '../../shared/cable/cable-form-dialog';
 import { EDIT_ACTION, GeoMapComponent } from '../../shared/map/geo-map';
 import { LegendGroup, LegendLeaf, MapLegendComponent } from '../../shared/map/map-legend';
@@ -66,7 +87,8 @@ import { MapStatusBarComponent } from '../../shared/map/map-status-bar';
 import { MapToolbarComponent } from '../../shared/map/map-toolbar';
 import { MapControlsComponent } from '../../shared/map/map-controls';
 import { cableStops } from '../../core/network/cable-stops';
-import { initialLegendOpen, mapInsets } from '../../core/network/map-panels';
+import { contextBoxId, customerKeysOfBox } from '../../core/network/map-groups';
+import { escapeTarget, initialLegendOpen, mapInsets } from '../../core/network/map-panels';
 import { pathClickAction } from './path-click';
 import { MapTypePickerComponent, TypePickerOption } from '../../shared/map/map-type-picker';
 import { popupHtml } from '../../shared/map/pin-marker';
@@ -95,6 +117,7 @@ import { GlobalSearchComponent } from '../../shared/shell/global-search';
 import { SearchHit } from '../../core/network/global-search';
 import { searchPickAction } from './search-pick';
 import { ThemeService } from '../../core/services/theme';
+import { CableApi } from '../../core/api/resources/cable-api';
 import { AuthSession } from '../../core/auth/auth-session';
 import { roleText } from '../../core/auth/roles';
 
@@ -113,6 +136,7 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
   imports: [
     CreateBannerComponent,
     DemoBannerComponent,
+    HistoryBannerComponent,
     BoxSheetComponent,
     CableSheetComponent,
     CustomerSheetComponent,
@@ -136,7 +160,7 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [BoxSheetStore, CableSheetStore, OltSheetStore, TraceStore, ImpactStore],
   host: {
-    '(document:keydown.escape)': 'onEscape()',
+    '(document:keydown.escape)': 'onEscape($event)',
   },
 })
 export class NetworkMapPage implements OnInit {
@@ -187,6 +211,10 @@ export class NetworkMapPage implements OnInit {
   }
 
   /** Troca de provedor pelo menu da conta; com sucesso, o app recarrega do zero. */
+  protected openChangePassword(): void {
+    this.dialog.open(ChangePasswordDialogComponent, { width: '420px', maxWidth: '95vw' });
+  }
+
   protected switchTenant(tenantId: string): void {
     this.session.switchTenant(tenantId).subscribe({
       error: (error: { message: string }) => this.notifications.error(error.message),
@@ -203,15 +231,29 @@ export class NetworkMapPage implements OnInit {
   protected readonly trace = inject(TraceStore);
   protected readonly impact = inject(ImpactStore);
   private readonly route = inject(ActivatedRoute);
-  /** Traçados do rastreio aberto somados aos do mapa. */
+  /** Traçados do rastreio ou do impacto abertos somados aos do mapa (cabos afetados por baixo do alvo). */
   protected readonly mapPaths = computed<readonly GeoPath[]>(() => {
     const response = this.trace.response();
     const impactResponse = this.impact.response();
     const extra: GeoPath[] = response ? [...tracePaths(response)] : [];
-    const target = impactResponse ? impactTargetPath(impactResponse) : null;
-    if (target) extra.push(target);
+    if (impactResponse) extra.push(...impactOverlayPaths(impactResponse));
+    const historyDetail = this.history();
+    if (historyDetail) extra.push(...historyShapes(historyDetail).paths);
     return extra.length > 0 ? [...this.paths(), ...extra] : this.paths();
   });
+  /** Item do histórico que o mapa mostra (onde ficava), ou `null`. */
+  protected readonly history = signal<AuditDetail | null>(null);
+  protected readonly historyMarkerList = computed<readonly HistoryMarker[]>(() => {
+    const detail = this.history();
+    return detail ? historyShapes(detail).markers : [];
+  });
+  protected readonly historyText = computed(() => {
+    const detail = this.history();
+    return detail ? historyBannerText(detail) : '';
+  });
+  private readonly auditApi = inject(AuditApi);
+  private readonly cableApi = inject(CableApi);
+  private readonly destroyRef = inject(DestroyRef);
   protected readonly traceBreaks = computed(() => {
     const response = this.trace.response();
     return response ? traceMarkers(response).markers : [];
@@ -318,6 +360,16 @@ export class NetworkMapPage implements OnInit {
     this.sheet.cableId() ? this.sheet.elementKeys() : new Set(),
   );
 
+  /** Caixa selecionada ou a do cliente selecionado: só os clientes dela aparecem no mapa (RI-68). */
+  protected readonly contextBox = computed(() => {
+    const id = contextBoxId(this.state.selectedElement(), this.repository.customers());
+    return id ? (this.findElement(`box:${id}`) ?? null) : null;
+  });
+  protected readonly relatedKeys = computed<ReadonlySet<string>>(() => {
+    const box = this.contextBox();
+    return new Set(box ? [box.key, ...customerKeysOfBox(this.repository.customers(), box.id)] : []);
+  });
+
   /** OLTs e caixas que podem entrar na lista de um cabo, por nome. */
   protected readonly routeCandidates = computed<readonly RouteItem[]>(() =>
     [
@@ -342,7 +394,9 @@ export class NetworkMapPage implements OnInit {
   protected readonly pickerVisible = signal(true);
   protected readonly showLayerPanel = signal(false);
   /** Legenda aberta. No celular começa fechada (não cobre o mapa); no computador segue a preferência (RI-49). */
-  protected readonly legendOpen = signal(initialLegendOpen(this.preferences.showLegend(), isMobileViewport()));
+  protected readonly legendOpen = signal(
+    initialLegendOpen(this.preferences.showLegend(), isMobileViewport()),
+  );
   protected readonly pointer = signal<GeoPoint | null>(null);
   protected readonly view = signal<MapViewState | null>(null);
 
@@ -529,13 +583,27 @@ export class NetworkMapPage implements OnInit {
       const response = this.impact.response();
       if (!response || !this.viewport.ready) return;
       untracked(() => {
-        const points = [
-          ...(impactTargetPath(response)?.points ?? []),
-          ...impactMarkers(response).map((marker) => marker.point),
-        ];
+        const points = impactFocusPoints(response);
         if (points.length > 0) this.viewport.focusAll(points);
       });
     });
+
+    // Histórico aberto: enquadra onde o item ficava.
+    effect(() => {
+      const detail = this.history();
+      if (!detail || !this.viewport.ready) return;
+      untracked(() => {
+        const points = historyFocusPoints(detail);
+        if (points.length > 0) this.viewport.focusAll(points);
+      });
+    });
+
+    // Endereço direto com ?historico=ID (vem da tela de histórico).
+    const historyId = this.route.snapshot.queryParamMap.get('historico');
+    if (historyId) {
+      if (this.session.isAdmin()) this.openHistory(historyId);
+      else this.clearHistoryParam();
+    }
 
     // Endereço direto com ?trace=KIND:ID (ex.: volta da tela de fusões).
     const fromUrl = parseTraceQuery(this.route.snapshot.queryParamMap.get('trace'));
@@ -544,7 +612,44 @@ export class NetworkMapPage implements OnInit {
     }
   }
 
-  /** Abre o impacto de manutenção de um cabo, caixa ou OLT. Substitui as outras fichas. */
+  /** Busca a entrada do histórico e mostra no mapa onde o item ficava. */
+  private openHistory(id: string): void {
+    this.auditApi
+      .get(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (detail) => {
+          if (historyOpenOutcome(detail) === 'no-position') {
+            this.notifications.warning('Esta alteração não tem posição no mapa.');
+            this.clearHistoryParam();
+            return;
+          }
+          this.closeInspectors();
+          this.history.set(detail);
+        },
+        error: (error: unknown) => {
+          if (parseApiError(error).status === 404) this.notifications.warning('Esta alteração não foi encontrada.');
+          else this.notifications.apiError(error);
+          this.clearHistoryParam();
+        },
+      });
+  }
+
+  /** Fecha a faixa do histórico e tira o parâmetro do endereço. */
+  protected closeHistory(): void {
+    this.history.set(null);
+    this.clearHistoryParam();
+  }
+
+  private clearHistoryParam(): void {
+    void this.router.navigate([], {
+      queryParams: { historico: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /** Abre o impacto de manutenção de um cabo, caixa, OLT ou porta PON. Substitui as outras fichas. */
   protected openImpact(kind: ImpactKind, id: string): void {
     this.state.select(null);
     this.closeTrace();
@@ -611,6 +716,11 @@ export class NetworkMapPage implements OnInit {
     void this.router.navigate(['/caixas', boxId, 'fusoes']);
   }
 
+  /** "Ligar fibras às portas" na ficha da OLT: abre o quadro de ligações (RI-59). */
+  protected openOltLinks(oltId: string): void {
+    void this.router.navigate(['/olts', oltId, 'ligacoes']);
+  }
+
   ngOnInit(): void {
     this.repository.load();
   }
@@ -637,7 +747,7 @@ export class NetworkMapPage implements OnInit {
       this.notifications.info('Escolha o tipo e clique no mapa para criar. ESC encerra.');
     } else if (tool === 'addCable') {
       this.notifications.info(
-        'Clique no mapa para traçar o cabo; clique numa OLT ou caixa para começar ou terminar nela. Duplo clique finaliza; ESC cancela.',
+        'Toque no mapa para traçar o cabo; toque numa OLT ou caixa para começar ou terminar nela. "Concluir" termina; o X cancela.',
       );
     } else if (tool === 'move') {
       this.notifications.info('Arraste uma OLT ou caixa para corrigir a posição. ESC encerra.');
@@ -646,19 +756,29 @@ export class NetworkMapPage implements OnInit {
     }
   }
 
-  /** ESC sai da ferramenta atual (os diálogos tratam o próprio ESC). */
-  onEscape(): void {
-    if (this.dialog.openDialogs.length > 0) {
+  /** ESC encerra a escolha ou a ferramenta atual; sem nenhuma, fecha a legenda ou as camadas. */
+  onEscape(event: Event): void {
+    // Um menu ou uma lista aberta já usou este ESC para se fechar.
+    if (event.defaultPrevented) {
       return;
     }
-    if (this.sheet.picking()) {
+    const target = escapeTarget({
+      dialogOpen: this.dialog.openDialogs.length > 0,
+      picking: this.sheet.picking(),
+      toolActive: this.activeTool() !== 'select',
+      legendOpen: this.legendOpen(),
+      layersOpen: this.showLayerPanel(),
+    });
+    if (target === 'picking') {
       this.sheet.setPicking(false);
-      return;
-    }
-    if (this.activeTool() !== 'select') {
+    } else if (target === 'tool') {
       this.clearDraft();
       this.activeTool.set('select');
       this.notifications.info('Ferramenta encerrada.');
+    } else if (target === 'legend') {
+      this.toggleLegend();
+    } else if (target === 'layers') {
+      this.toggleLayerPanel();
     }
   }
 
@@ -969,7 +1089,7 @@ export class NetworkMapPage implements OnInit {
     this.cableDraftPoints.set([...points, position]);
     this.cableDraftSnaps.update((snaps) => [...snaps, snap]);
     this.notifications.info(
-      `${points.length + 1} vértice(s) no traçado. Duplo clique para finalizar; ESC cancela.`,
+      `${points.length + 1} ponto(s) no traçado. "Concluir" termina; o X cancela.`,
     );
   }
 
@@ -978,8 +1098,8 @@ export class NetworkMapPage implements OnInit {
     this.cableDraftSnaps.set([]);
   }
 
-  /** Conclui o desenho: início = encaixe do 1º vértice; fim = encaixe do último. */
-  private finishCable(): void {
+  /** Conclui o desenho: cada caixa/OLT encaixada vira uma parada do cabo, em ordem (RI-58 e). */
+  protected finishCable(): void {
     if (this.activeTool() !== 'addCable') {
       return;
     }
@@ -988,13 +1108,11 @@ export class NetworkMapPage implements OnInit {
       this.notifications.warning('Clique ao menos em dois pontos para traçar o cabo.');
       return;
     }
-    const snaps = this.cableDraftSnaps();
     this.openCableForm({
       mode: 'create',
       points,
       role: this.activeRole(),
-      start: snaps[0] ?? undefined,
-      end: snaps[snaps.length - 1] ?? undefined,
+      stops: draftStops(this.cableDraftSnaps()),
     });
   }
 
@@ -1077,11 +1195,38 @@ export class NetworkMapPage implements OnInit {
     }
   }
 
+  /** Evita abrir duas confirmações enquanto os tubos do cabo são buscados. */
+  private loadingCableDelete = false;
+
   private removeCable(id: string): void {
     const cable = this.repository.findCable(id);
-    if (this.state.canEdit() && cable?.id) {
-      this.confirmDelete('cabo', cable.name ?? '', this.repository.deleteCable(cable.id));
+    if (this.state.canEdit() && cable?.id && !this.loadingCableDelete) {
+      const cableId = cable.id;
+      const name = cable.name ?? '';
+      this.loadingCableDelete = true;
+      this.cableApi
+        .listTubes(cableId)
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          finalize(() => (this.loadingCableDelete = false)),
+          map((tubes) =>
+            cableDeleteMessage(
+              name,
+              tubes.length,
+              tubes.reduce((sum, tube) => sum + (tube.capacity ?? 0), 0),
+            ),
+          ),
+          catchError(() => of(cableDeleteMessage(name, 0, 0))),
+        )
+        .subscribe((message) =>
+          this.confirmDelete('cabo', name, this.repository.deleteCable(cableId), message),
+        );
     }
+  }
+
+  /** Abre a tela de histórico já filtrada pelo item (só administradores veem o botão). */
+  protected openItemHistory(id: string): void {
+    void this.router.navigate(['/historico'], { queryParams: { item: id } });
   }
 
   /** Caixa e OLT; o cliente é excluído pela própria ficha. */
@@ -1168,11 +1313,15 @@ export class NetworkMapPage implements OnInit {
   }
 
   private openCustomerForm(data: CustomerFormData): void {
-    this.openDialog(CustomerFormDialogComponent, data, '600px', (saved: { name?: string }) =>
+    this.openDialog(CustomerFormDialogComponent, data, '600px', (saved: { id?: string; name?: string }) => {
       this.notifications.success(
         `Cliente "${saved.name ?? ''}" ${data.mode === 'edit' ? 'atualizado' : 'cadastrado'}.`,
-      ),
-    );
+      );
+      // Sem seleção o cliente novo não apareceria no mapa (RI-68).
+      if (data.mode === 'create' && saved.id) {
+        this.state.select({ type: 'element', key: `customer:${saved.id}` });
+      }
+    });
   }
 
   private openCableForm(data: CableFormData): void {
@@ -1206,10 +1355,15 @@ export class NetworkMapPage implements OnInit {
       });
   }
 
-  private confirmDelete(label: string, name: string, request: Observable<void>): void {
+  private confirmDelete(
+    label: string,
+    name: string,
+    request: Observable<void>,
+    message?: string,
+  ): void {
     this.confirm({
       title: `Excluir ${label}`,
-      message: `Tem certeza que deseja excluir "${name}"? A ação não pode ser desfeita.`,
+      message: message ?? `Tem certeza que deseja excluir "${name}"? A ação não pode ser desfeita.`,
       confirmLabel: 'Excluir',
       danger: true,
     }).subscribe((confirmed) => {

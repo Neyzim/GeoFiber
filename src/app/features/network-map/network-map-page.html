@@ -7,10 +7,12 @@
     [otherTenants]="session.otherTenants()"
     [canEdit]="editable()"
     [isAdmin]="session.isAdmin()"
+    [hasNetwork]="session.tenantId() !== null"
     [isPlatformAdmin]="session.isPlatformAdmin()"
     [isDark]="theme.isDark()"
     (switchTenant)="switchTenant($event)"
     (signOut)="session.logout()"
+    (changePassword)="openChangePassword()"
     (toggleTheme)="theme.toggle()"
     (viewHelp)="openViewHelp()"
     (glossary)="openGlossary()"
@@ -32,11 +34,14 @@
       [elements]="elements()"
       [selectedElementKey]="selectedElementKey()"
       [highlightedKeys]="highlightedKeys()"
+      [relatedKeys]="relatedKeys()"
+      [relatedAnchor]="contextBox()?.position ?? null"
       [editable]="editable()"
       [paths]="mapPaths()"
       [breakMarkers]="traceBreaks()"
-      [traceFocus]="!!trace.query() || !!impact.query()"
+      [traceFocus]="!!trace.query() || !!impact.query() || !!history()"
       [impactMarkers]="impactMarkerList()"
+      [historyMarkers]="historyMarkerList()"
       [selectedPathId]="selectedCableId()"
       [popupInsets]="popupInsets()"
       [draftOrigin]="draftOrigin()"
@@ -73,12 +78,18 @@
         [label]="label"
         [color]="previewColor()"
         (reopen)="reopenPicker()"
+        [canFinish]="activeTool() === 'addCable' ? cableDraftPoints().length >= 2 : null"
         (cancel)="setTool('select')"
+        (finish)="finishCable()"
       />
     }
 
     @if (!createLabel()) {
-      <app-demo-banner class="project__demo" />
+      @if (history()) {
+        <app-history-banner class="project__history" [text]="historyText()" (closed)="closeHistory()" />
+      } @else {
+        <app-demo-banner class="project__demo" />
+      }
     }
 
     <div class="project__overlay project__overlay--left">
@@ -102,7 +113,7 @@
           } @else if (activeTool() === 'addCable') {
             <app-map-type-picker
               title="Função do cabo"
-              hint="Clique para traçar; duplo clique termina."
+              hint="Toque para traçar; Concluir termina."
               sample="cable"
               [options]="roleOptions()"
               [activeKey]="activeRole()"
@@ -127,6 +138,8 @@
           (focusItem)="onRouteItemFocus($event)"
           (traceFiber)="openTrace('FIBER', $event)"
           (impact)="openImpact('cables', cable.id)"
+          [canSeeHistory]="session.isAdmin()"
+          (history)="openItemHistory(cable.id)"
         />
       } @else if (selectedBox(); as box) {
         <app-box-sheet
@@ -140,6 +153,8 @@
           (trace)="openTrace('BOX', box.id)"
           (traceSplitter)="openTrace('SPLITTER', $event)"
           (impact)="openImpact('boxes', box.id)"
+          [canSeeHistory]="session.isAdmin()"
+          (history)="openItemHistory(box.id)"
         />
       } @else if (selectedCustomer(); as customer) {
         <app-customer-sheet
@@ -150,17 +165,23 @@
           (reactivate)="reactivateCustomer()"
           (openBox)="openBoxFromSheet($event)"
           (impactBox)="openImpact('boxes', $event)"
+          [canSeeHistory]="session.isAdmin()"
+          (history)="openItemHistory(customer.id)"
         />
       } @else if (selectedOlt(); as olt) {
         <app-olt-sheet
           [olt]="olt"
           (impact)="openImpact('olts', olt.id)"
+          (impactPort)="openImpact('olt-ports', $event)"
           (tracePort)="openTrace('FIBER', $event, 'DOWNSTREAM')"
+          (openLinks)="openOltLinks(olt.id)"
           (remove)="removeSelectedElement()"
           [canEdit]="editable()"
           (closed)="closeSheet()"
           (editData)="editSelectedElement()"
           (openCable)="openCableFromSheet($event)"
+          [canSeeHistory]="session.isAdmin()"
+          (history)="openItemHistory(olt.id)"
         />
       }
       @if (traceSheetOpen()) {

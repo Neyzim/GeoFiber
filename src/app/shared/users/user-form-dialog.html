@@ -33,7 +33,7 @@
       @if (form.controls.password.errors?.['api']; as message) {
         <mat-error>{{ message }}</mat-error>
       } @else {
-        <mat-error>A senha precisa ter pelo menos 10 caracteres.</mat-error>
+        <mat-error>A senha precisa ter pelo menos {{ minPassword }} caracteres.</mat-error>
       }
     </mat-form-field>
 
@@ -41,10 +41,12 @@
       <legend>Papel</legend>
       <mat-radio-group formControlName="role" aria-label="Papel">
         @for (role of roles; track role.value) {
-          <mat-radio-button [value]="role.value">{{ role.label }}</mat-radio-button>
+          <mat-radio-button [value]="role.value" [attr.data-role]="role.value">
+            <span class="user-form__role">{{ role.label }}</span>
+            <span class="user-form__hint">{{ role.hint }}</span>
+          </mat-radio-button>
         }
       </mat-radio-group>
-      <p class="user-form__hint">Administrador também cadastra usuários. Os dois operam a rede.</p>
     </fieldset>
 
     @for (message of extraErrors(); track message) {

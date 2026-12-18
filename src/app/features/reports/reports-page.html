@@ -1,0 +1,60 @@
+<div class="reports">
+  <app-page-header title="Relatórios"
+    description="Planilhas para abrir no Excel ou no Google Planilhas. Cada botão baixa um arquivo .csv." />
+
+  <fieldset class="reports__area">
+    <legend>De onde</legend>
+    <label>
+      <input type="radio" name="area" data-area="toda" [checked]="!useMapArea()" (change)="setArea(false)" />
+      Rede toda
+    </label>
+    <label>
+      <input type="radio" name="area" data-area="mapa" [checked]="useMapArea()" [disabled]="!mapArea()"
+        (change)="setArea(true)" />
+      Só a última área vista no mapa
+    </label>
+    @if (!mapArea()) {
+      <p class="reports__hint">Abra o mapa e deixe na tela a região que quer; depois volte aqui.</p>
+    }
+  </fieldset>
+
+  <section class="reports__list">
+    <article class="reports__card">
+      <h2>Ocupação das portas PON</h2>
+      <p>Cada porta PON das OLTs, com a situação e quantos clientes ela atende. Serve para planejar expansão.</p>
+      <button mat-stroked-button type="button" data-report="portas-pon" [disabled]="!!busy()" (click)="build('portas-pon')">
+        <mat-icon>download</mat-icon>
+        {{ busy() === 'portas-pon' ? 'Preparando...' : 'Baixar planilha' }}
+      </button>
+    </article>
+
+    <article class="reports__card">
+      <h2>Ocupação das CTOs</h2>
+      <p>Cada CTO com portas livres, ocupadas e indisponíveis, e a ocupação em porcentagem.</p>
+      <button mat-stroked-button type="button" data-report="ctos" [disabled]="!!busy()" (click)="build('ctos')">
+        <mat-icon>download</mat-icon>
+        {{ busy() === 'ctos' ? 'Preparando...' : 'Baixar planilha' }}
+      </button>
+    </article>
+
+    <article class="reports__card">
+      <h2>Resumo da rede</h2>
+      <p>Quilômetros de cabo por função e situação, quantidade de caixas, OLTs, clientes e portas.</p>
+      <button mat-stroked-button type="button" data-report="resumo" [disabled]="!!busy() || !networkReady()"
+        (click)="build('resumo')">
+        <mat-icon>download</mat-icon>
+        {{ !networkReady() ? 'Carregando a rede...' : busy() === 'resumo' ? 'Preparando...' : 'Baixar planilha' }}
+      </button>
+    </article>
+  </section>
+
+  <section class="reports__elsewhere">
+    <h2>Outras planilhas</h2>
+    <p><strong>Clientes afetados:</strong> abra a ficha de impacto de um cabo, caixa, OLT ou porta PON e toque em
+      <em>Baixar planilha</em>.</p>
+    @if (session.isAdmin()) {
+      <p><strong>Histórico de alterações:</strong> na tela <a routerLink="/historico">Histórico</a>, escolha os filtros e
+        toque em <em>Baixar planilha</em>.</p>
+    }
+  </section>
+</div>

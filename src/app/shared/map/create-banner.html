@@ -6,6 +6,13 @@
     <span>Criar {{ label() }}</span>
     <mat-icon aria-hidden="true">expand_more</mat-icon>
   </button>
+  @if (canFinish() !== null) {
+    <button mat-flat-button type="button" class="create-banner__finish" data-action="concluir"
+      [disabled]="!canFinish()" (click)="finish.emit()">
+      <mat-icon>check</mat-icon>
+      Concluir
+    </button>
+  }
   <button mat-icon-button type="button" aria-label="Encerrar criação" (click)="cancel.emit()">
     <mat-icon>close</mat-icon>
   </button>

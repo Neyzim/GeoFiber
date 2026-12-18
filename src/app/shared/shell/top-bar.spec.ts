@@ -7,12 +7,13 @@ interface Inputs {
   accountName?: string;
   tenantName?: string;
   otherTenants?: { id: string; name: string }[];
-  canEdit?: boolean;
+  canEdit?: boolean | null;
   isAdmin?: boolean;
   isPlatformAdmin?: boolean;
   isDark?: boolean;
   solid?: boolean;
   mapHelp?: boolean;
+  hasNetwork?: boolean;
 }
 
 function render(inputs: Inputs = {}) {
@@ -23,12 +24,13 @@ function render(inputs: Inputs = {}) {
   ref.setInput('accountName', inputs.accountName ?? '');
   ref.setInput('tenantName', inputs.tenantName ?? '');
   ref.setInput('otherTenants', inputs.otherTenants ?? []);
-  ref.setInput('canEdit', inputs.canEdit ?? true);
+  if (inputs.canEdit !== null) ref.setInput('canEdit', inputs.canEdit ?? true);
   ref.setInput('isAdmin', inputs.isAdmin ?? false);
   ref.setInput('isPlatformAdmin', inputs.isPlatformAdmin ?? false);
   ref.setInput('isDark', inputs.isDark ?? false);
   if (inputs.solid !== undefined) ref.setInput('solid', inputs.solid);
   if (inputs.mapHelp !== undefined) ref.setInput('mapHelp', inputs.mapHelp);
+  if (inputs.hasNetwork !== undefined) ref.setInput('hasNetwork', inputs.hasNetwork);
   fixture.detectChanges();
   const root = fixture.nativeElement as HTMLElement;
   const component = fixture.componentInstance;
@@ -108,6 +110,8 @@ describe('TopBarComponent — barra', { timeout: 20000 }, () => {
     expect(overlay().querySelector('[data-link="modelos"]')).toBeTruthy();
     expect(overlay().querySelector('[data-link="importar"]')).toBeTruthy();
     expect(overlay().querySelector('[data-link="usuarios"]')).toBeNull();
+    expect(overlay().querySelector('[data-link="historico"]')).toBeNull();
+    expect(overlay().querySelector('[data-link="modulos-pon"]')).toBeNull();
     expect(overlay().querySelector('[data-link="plataforma"]')).toBeNull();
   });
 
@@ -116,13 +120,55 @@ describe('TopBarComponent — barra', { timeout: 20000 }, () => {
     open('mais');
     expect(overlay().querySelector('[data-link="usuarios"]')?.getAttribute('href')).toBe('/usuarios');
     expect(overlay().querySelector('[data-link="plataforma"]')?.getAttribute('href')).toBe('/plataforma');
+    expect(overlay().querySelector('[data-link="historico"]')?.getAttribute('href')).toBe('/historico');
+    expect(overlay().querySelector('[data-link="modulos-pon"]')?.getAttribute('href')).toBe('/modulos-pon');
+    expect(overlay().textContent).toContain('Quem mudou o quê na rede');
     expect(overlay().textContent).toContain('Contas, senhas e acesso da equipe');
   });
 
-  it('sem edição não oferece Importar', () => {
+  it('menu da conta tem Trocar senha, que emite', () => {
+    const { component, open, overlay, fixture } = render();
+    const asked = vi.fn();
+    component.changePassword.subscribe(asked);
+    open('conta');
+    overlay().querySelector<HTMLElement>('[data-action="trocar-senha"]')!.click();
+    fixture.detectChanges();
+    expect(asked).toHaveBeenCalled();
+  });
+
+  it('Relatórios aparece para qualquer papel dentro de um provedor', () => {
+    const { open, overlay } = render({ canEdit: false, hasNetwork: true });
+    open('mais');
+    expect(overlay().querySelector('[data-link="relatorios"]')?.getAttribute('href')).toBe('/relatorios');
+    expect(overlay().textContent).toContain('Planilhas de ocupação e resumo da rede');
+  });
+
+  it('fora de um provedor (sem rede) não oferece Relatórios', () => {
+    const { open, overlay } = render({ hasNetwork: false });
+    open('mais');
+    expect(overlay().querySelector('[data-link="relatorios"]')).toBeNull();
+  });
+
+  it('sem canEdit informado, não oferece Importar (padrão seguro, RI-53)', () => {
+    const { open, overlay } = render({ canEdit: null });
+    open('mais');
+    expect(overlay().querySelector('[data-link="importar"]')).toBeNull();
+  });
+
+  it('quem edita vê "Modelos de caixas e cabos" no menu Mais', () => {
+    const { open, overlay } = render({ canEdit: true });
+    open('mais');
+    const link = overlay().querySelector('[data-link="modelos"]')!;
+    expect(link.getAttribute('href')).toBe('/modelos');
+    expect(link.textContent).toContain('Modelos de caixas e cabos');
+    expect(link.textContent).toContain('Atalhos para preencher o cadastro');
+  });
+
+  it('sem edição não oferece Importar nem Modelos de caixas e cabos', () => {
     const { open, overlay } = render({ canEdit: false });
     open('mais');
     expect(overlay().querySelector('[data-link="importar"]')).toBeNull();
+    expect(overlay().querySelector('[data-link="modelos"]')).toBeNull();
   });
 
   it('Ajuda emite O que estou vendo e Glossário', () => {

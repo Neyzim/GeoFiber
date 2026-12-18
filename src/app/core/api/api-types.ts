@@ -13,6 +13,11 @@ export type OltRequest = Schemas['OltRequest'];
 export type OltResponse = Schemas['OltResponse'];
 export type OltPortRequest = Schemas['OltPortRequest'];
 export type OltPortResponse = Schemas['OltPortResponse'];
+export type OltPortModuleRequest = Schemas['OltPortModuleRequest'];
+export type PonModuleRequest = Schemas['PonModuleRequest'];
+export type PonModuleResponse = Schemas['PonModuleResponse'];
+export type PonTechnology = PonModuleRequest['technology'];
+export type PonBudgetClass = PonModuleRequest['budgetClass'];
 
 export type BoxRequest = Schemas['BoxRequest'];
 export type BoxResponse = Schemas['BoxResponse'];
@@ -27,6 +32,8 @@ export type CableAttachmentResponse = Schemas['CableAttachmentResponse'];
 export type FiberRequest = Schemas['FiberRequest'];
 export type FiberResponse = Schemas['FiberResponse'];
 export type FiberStatusRequest = Schemas['FiberStatusRequest'];
+export type FiberCutRequest = Schemas['FiberCutRequest'];
+export type FiberCutResponse = Schemas['FiberCutResponse'];
 
 export type TrayRequest = Schemas['TrayRequest'];
 export type TrayResponse = Schemas['TrayResponse'];
@@ -37,6 +44,7 @@ export type SplitterRequest = Schemas['SplitterRequest'];
 export type SplitterResponse = Schemas['SplitterResponse'];
 export type SplitterPortUpdateRequest = Schemas['SplitterPortUpdateRequest'];
 export type SplitterPortResponse = Schemas['SplitterPortResponse'];
+export type SplitterFeedRequest = Schemas['SplitterFeedRequest'];
 
 export type ServicePortRequest = Schemas['ServicePortRequest'];
 export type ServicePortResponse = Schemas['ServicePortResponse'];
@@ -91,6 +99,8 @@ export type TenantSummary = Schemas['TenantSummary'];
 /** STANDARD = provedor de verdade; SANDBOX = demonstração temporária. */
 export type TenantKind = NonNullable<TenantSummary['kind']>;
 export type SwitchTenantRequest = Schemas['SwitchTenantRequest'];
+/** Trocar a própria senha (`PUT /auth/password`). */
+export type ChangePasswordRequest = Schemas['ChangePasswordRequest'];
 /** Provedor visto pelo dono da plataforma (só contagens). */
 export type TenantAdminResponse = Schemas['TenantAdminResponse'];
 export type CreateTenantRequest = Schemas['CreateTenantRequest'];
@@ -99,3 +109,5 @@ export type PlatformUserResponse = Schemas['PlatformUserResponse'];
 /** Vínculo de uma conta com um provedor: papel e situação nele. */
 export type PlatformMembership = Schemas['Membership'];
 export type UpdateTenantRequest = Schemas['UpdateTenantRequest'];
+/** Ocupação da rede para planilha (`GET /reports/occupancy`): portas PON e CTOs. */
+export type OccupancyReport = Schemas['OccupancyReportResponse'];

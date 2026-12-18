@@ -1,6 +1,6 @@
 /**
  * Tradução dos `detail` devolvidos pelo backend (sempre em inglês) para português.
- * Fonte dos textos: `geofiber-backend/docs/SPECS.md` e `API.md`.
+ * Fonte dos textos: `geofiber-backend/docs/SPECS.md` e `docs/API.md`.
  */
 interface DetailTranslation {
   pattern: RegExp;
@@ -35,6 +35,55 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
     message: (m) => `A fibra está ${FIBER_STATUS_LABELS[m[1]]} e não pode ser ligada.`,
   },
   fixed(/^Fiber is connected$/, 'A fibra está ligada. Desfaça as ligações antes de continuar.'),
+  // Sangria (fibra cortada numa caixa de passagem)
+  fixed(
+    /^Fiber can only be cut at a pass-through box inside its piece$/,
+    'Só dá para cortar a fibra numa caixa por onde ela passa.',
+  ),
+  fixed(/^Fiber is not cut at this box$/, 'Esta fibra não está cortada nesta caixa.'),
+  fixed(/^Cut fiber ends are in use$/, 'Desfaça as emendas das duas partes antes de desfazer o corte.'),
+  fixed(
+    /^Cable has fibers cut at a box that would leave or move$/,
+    'Este cabo tem fibras cortadas numa caixa que sairia ou mudaria de lugar na lista.',
+  ),
+  fixed(/^Fiber is cut; undo the cuts first$/, 'Esta fibra está cortada; desfaça os cortes antes.'),
+  fixed(/^Fiber is BROKEN and cannot be cut$/, 'Fibra rompida não pode ser cortada.'),
+  fixed(/^Fiber is RESERVED and cannot be cut$/, 'Fibra reservada não pode ser cortada.'),
+  fixed(
+    /^(Only an output can feed another splitter|Only an input can be fed)$/,
+    'Ligue a saída de um splitter à entrada de outro.',
+  ),
+  fixed(/^A splitter cannot feed itself$/, 'Um splitter não pode alimentar a si mesmo.'),
+  fixed(/^Splitters must be in the same box$/, 'Os dois splitters precisam estar na mesma caixa.'),
+  fixed(/^Splitter port is not free$/, 'Essa porta do splitter já está em uso.'),
+  fixed(/^This link would make a loop$/, 'Essa ligação faria o sinal voltar para o mesmo splitter.'),
+  // Catálogo de módulos da porta PON (RN-49).
+  fixed(/^A PON module with this name already exists$/, 'Já existe um módulo com esse nome.'),
+  fixed(/^The class does not belong to the technology$/, 'Essa classe não é dessa tecnologia.'),
+  fixed(
+    /^PON module is in use$/,
+    'Esse módulo está em uso em alguma porta PON; troque o módulo dessas portas antes.',
+  ),
+  fixed(/^PON module not found$/, 'Módulo não encontrado. Recarregue a página.'),
+  // Porcentagem das saídas do splitter desbalanceado (RN-48).
+  fixed(
+    /^Unbalanced splitters need the share of each output$/,
+    'Informe a porcentagem de cada saída do splitter desbalanceado.',
+  ),
+  {
+    pattern: /^Output shares must have (\d+) values$/,
+    message: (m) => `Informe uma porcentagem para cada uma das ${m[1]} saídas.`,
+  },
+  fixed(/^Output shares must add up to 100$/, 'As porcentagens das saídas precisam somar 100%.'),
+  fixed(/^Each output share must be between 0 and 100$/, 'Cada porcentagem fica entre 0 e 100.'),
+  fixed(
+    /^Balanced splitters take no output shares$/,
+    'Splitter balanceado não leva porcentagens: todas as saídas recebem o mesmo sinal.',
+  ),
+  fixed(
+    /^Splitter port is linked to another splitter$/,
+    'Essa porta está ligada a outro splitter; desfaça essa ligação antes.',
+  ),
   fixed(
     /^Cable still has fibers connected at a detached element$/,
     'O cabo ainda tem fibras ligadas no elemento que você tentou remover.',
@@ -45,7 +94,11 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
   ),
   fixed(
     /^Connectorized splitter outputs do not take fibers$/,
-    'Este splitter é conectorizado: cada saída já é uma porta de atendimento e não recebe fibra.',
+    'Este splitter tem saídas para clientes: cada saída já é uma porta de atendimento e não recebe fibra.',
+  ),
+  fixed(
+    /^Splitter outputs are in use$/,
+    'Não dá para trocar: alguma saída deste splitter tem fibra ou cliente ligado.',
   ),
   fixed(/^Splitter port already feeds a fiber$/, 'Esta saída do splitter já está ligada a uma fibra.'),
   fixed(
@@ -92,7 +145,11 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
   ),
 
   // Exclusões bloqueadas por dependências
-  fixed(/^Cable still has tubes$/, 'O cabo ainda tem tubos. Exclua os tubos primeiro.'),
+  fixed(
+    /^Cable has connected fibers$/,
+    'O cabo tem fibras ligadas. Desfaça as fusões e ligações antes de excluir.',
+  ),
+  fixed(/^Cable has reserved fibers$/, 'O cabo tem fibras reservadas. Libere-as antes de excluir.'),
   fixed(/^Tube still has fibers$/, 'O tubo ainda tem fibras. Exclua as fibras primeiro.'),
   fixed(/^Tray still has splices$/, 'A bandeja ainda tem fusões.'),
   fixed(/^Splitter still has connections$/, 'O splitter ainda tem ligações (fibra ou cliente).'),

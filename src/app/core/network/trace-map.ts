@@ -1,7 +1,7 @@
 import type { TraceResponse, TraceStep } from '../api/trace-types';
 import type { GeoPath, GeoPoint } from '../models/geo.model';
 import { opticalColor } from './optical-catalog';
-import { breakMessage } from './trace-view';
+import { breakMessage, trunkBreaks } from './trace-view';
 
 /** Traçado na cor da própria fibra; sem fibra informada, cinza neutro. */
 const FALLBACK_COLOR = '#9aa0a6';
@@ -56,7 +56,7 @@ export function traceMarkers(response: TraceResponse): TraceMarkers {
   const markers: TraceMarker[] = [];
   let hidden = 0;
 
-  (response.breaks ?? []).forEach((item, index) => {
+  trunkBreaks(response.breaks ?? []).forEach((item, index) => {
     const own = toPoints(item.at?.coordinates)[0];
     const point = own ?? boxPoint;
     if (!point) {

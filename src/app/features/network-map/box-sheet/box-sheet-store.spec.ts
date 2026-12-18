@@ -4,6 +4,7 @@ import { Subject, of, throwError } from 'rxjs';
 import { BoxOverviewResponse } from '../../../core/api/api-types';
 import { BoxApi } from '../../../core/api/resources/box-api';
 import { CableApi } from '../../../core/api/resources/cable-api';
+import { FiberApi } from '../../../core/api/resources/fiber-api';
 import { ConnectionApi } from '../../../core/api/resources/connection-api';
 import { ServicePortApi } from '../../../core/api/resources/service-port-api';
 import { SpliceApi } from '../../../core/api/resources/splice-api';
@@ -40,8 +41,9 @@ function setup() {
   const trayApi = { create: ok(), delete: ok() };
   const spliceApi = { create: ok(), delete: ok() };
   const connectionApi = { create: ok(), delete: ok() };
-  const splitterApi = { create: ok(), delete: ok(), updatePort: ok() };
+  const splitterApi = { create: ok(), update: ok(), delete: ok(), updatePort: ok(), feed: ok(), unfeed: ok() };
   const servicePortApi = { create: ok(), update: ok(), delete: ok() };
+  const fiberApi = { cut: ok(), uncut: ok() };
   const notifications = {
     apiError: vi.fn((error: unknown) => parseApiError(error)),
     success: vi.fn(),
@@ -59,6 +61,7 @@ function setup() {
       { provide: ConnectionApi, useValue: connectionApi },
       { provide: SplitterApi, useValue: splitterApi },
       { provide: ServicePortApi, useValue: servicePortApi },
+      { provide: FiberApi, useValue: fiberApi },
       { provide: NotificationService, useValue: notifications },
       { provide: NetworkMapRepository, useValue: repository },
     ],
@@ -71,6 +74,7 @@ function setup() {
     spliceApi,
     splitterApi,
     servicePortApi,
+    fiberApi,
     notifications,
     repository,
   };
@@ -81,9 +85,40 @@ describe('BoxSheetStore', () => {
     const { store, cableApi } = setup();
     store.open('b1');
     expect(store.state()).toBe('ready');
-    expect(cableApi.listFibers).toHaveBeenCalledWith('c1');
+    expect(cableApi.listFibers).toHaveBeenCalledWith('c1', 'b1');
     expect(store.fiberIndex().get('f1')?.cableName).toBe('CABO-01');
     expect(store.summary()).toContain('Esta caixa recebe 1 cabo.');
+  });
+
+  it('corta a fibra nesta caixa, avisa pelo done e recarrega', () => {
+    const { store, fiberApi, boxApi } = setup();
+    store.open('b1');
+    const done = vi.fn();
+    store.cutFiber('f1', done);
+    expect(fiberApi.cut).toHaveBeenCalledWith('f1', 'b1');
+    expect(done).toHaveBeenCalledWith(null);
+    expect(boxApi.overview).toHaveBeenCalledTimes(2);
+  });
+
+  it('liga a saída de um splitter à entrada de outro e desfaz', () => {
+    const { store, splitterApi, boxApi } = setup();
+    store.open('b1');
+    const done = vi.fn();
+    store.feedSplitter('sp1', 'o1', 'in2', done);
+    expect(splitterApi.feed).toHaveBeenCalledWith('sp1', 'o1', { inputPortId: 'in2' });
+    expect(done).toHaveBeenCalledWith(null);
+    expect(boxApi.overview).toHaveBeenCalledTimes(2);
+    store.unfeedSplitter('sp1', 'o1', done);
+    expect(splitterApi.unfeed).toHaveBeenCalledWith('sp1', 'o1');
+  });
+
+  it('desfaz o corte da fibra nesta caixa', () => {
+    const { store, fiberApi } = setup();
+    store.open('b1');
+    const done = vi.fn();
+    store.uncutFiber('f1', done);
+    expect(fiberApi.uncut).toHaveBeenCalledWith('f1', 'b1');
+    expect(done).toHaveBeenCalledWith(null);
   });
 
   it('ignores the answer of a box that is no longer open', () => {
@@ -312,6 +347,18 @@ describe('BoxSheetStore', () => {
       expect(notifications.success).not.toHaveBeenCalled();
     });
 
+    it('setSplitterType manda a razão, o balanceado e o tipo novo', () => {
+      const { store, splitterApi, notifications } = setup();
+      store.open('b1');
+      store.setSplitterType({ id: 'sp1', ratio: 'RATIO_1_2', balanced: false }, false);
+      expect(splitterApi.update).toHaveBeenCalledWith('b1', 'sp1', {
+        ratio: 'RATIO_1_2',
+        balanced: false,
+        connectorized: false,
+      });
+      expect(notifications.success).toHaveBeenCalledWith('Agora as saídas vão para fusões.');
+    });
+
     it('addSplitter envia connectorized (o backend já não precisa de createServicePorts)', () => {
       const { store, splitterApi } = setup();
       store.open('b1');
@@ -321,6 +368,42 @@ describe('BoxSheetStore', () => {
         balanced: true,
         connectorized: false,
       });
+    });
+
+    it('addSplitter desbalanceado envia a porcentagem de cada saída', () => {
+      const { store, splitterApi } = setup();
+      store.open('b1');
+      store.addSplitter('RATIO_1_2', false, false, [10, 90]);
+      expect(splitterApi.create).toHaveBeenCalledWith('b1', {
+        ratio: 'RATIO_1_2',
+        balanced: false,
+        connectorized: false,
+        outputShares: [10, 90],
+      });
+    });
+
+    it('setSplitterShares informa a proporção mantendo o tipo', () => {
+      const { store, splitterApi, notifications } = setup();
+      store.open('b1');
+      store.setSplitterShares({ id: 'sp1', ratio: 'RATIO_1_2', connectorized: false }, [20, 80]);
+      expect(splitterApi.update).toHaveBeenCalledWith('b1', 'sp1', {
+        ratio: 'RATIO_1_2',
+        balanced: false,
+        connectorized: false,
+        outputShares: [20, 80],
+      });
+      expect(notifications.success).toHaveBeenCalledWith('Proporção gravada.');
+    });
+
+    it('setSplitterPortLoss grava a perda e mantém a fibra; vazio volta ao padrão', () => {
+      const { store, splitterApi, notifications } = setup();
+      store.open('b1');
+      const port = { id: 'o1', direction: 'OUTPUT' as const, fiberId: 'f9', fiberEnd: 'A' as const, attenuationDb: 10 };
+      store.setSplitterPortLoss('sp1', port, 9.8);
+      expect(splitterApi.updatePort).toHaveBeenCalledWith('sp1', 'o1', { attenuationDb: 9.8, fiberId: 'f9', fiberEnd: 'A' });
+      expect(notifications.success).toHaveBeenCalledWith('Perda da saída gravada.');
+      store.setSplitterPortLoss('sp1', { id: 'o2', direction: 'OUTPUT' }, null);
+      expect(splitterApi.updatePort).toHaveBeenLastCalledWith('sp1', 'o2', {});
     });
   });
 });

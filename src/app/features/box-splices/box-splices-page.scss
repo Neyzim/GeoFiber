@@ -183,3 +183,13 @@
   .page__toast--raised { bottom: 248px; }
 }
 
+
+.page__tray-size {
+  min-height: 28px;
+  padding: 0 4px;
+  border: 1px solid var(--gf-border);
+  border-radius: 6px;
+  background: var(--gf-surface);
+  color: var(--gf-text);
+}
+.page__trays-hint { color: var(--gf-text-2); }

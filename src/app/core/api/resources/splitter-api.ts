@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL, apiUrl } from '../api-config';
 import {
+  SplitterFeedRequest,
   SplitterPortResponse,
   SplitterPortUpdateRequest,
   SplitterRequest,
@@ -45,5 +46,18 @@ export class SplitterApi {
       apiUrl(this.base, 'splitters', splitterId, 'ports', portId),
       body,
     );
+  }
+
+  /** Liga a saída à entrada de outro splitter da mesma caixa (splitter em splitter). */
+  feed(splitterId: string, outputPortId: string, body: SplitterFeedRequest): Observable<SplitterPortResponse> {
+    return this.http.put<SplitterPortResponse>(
+      apiUrl(this.base, 'splitters', splitterId, 'ports', outputPortId, 'feed'),
+      body,
+    );
+  }
+
+  /** Desfaz a ligação da saída com o outro splitter. */
+  unfeed(splitterId: string, outputPortId: string): Observable<void> {
+    return this.http.delete<void>(apiUrl(this.base, 'splitters', splitterId, 'ports', outputPortId, 'feed'));
   }
 }

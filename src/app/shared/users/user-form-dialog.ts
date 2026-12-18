@@ -12,7 +12,8 @@ import { MembersApi } from '../../core/api/resources/members-api';
 import { roleText } from '../../core/auth/roles';
 import { NotificationService } from '../../core/services/notification';
 
-export const MIN_PASSWORD = 10;
+/** Igual ao backend (`UserService.MIN_PASSWORD_LENGTH`). */
+export const MIN_PASSWORD = 8;
 
 /** Cadastro de usuário pelo administrador (nome, e-mail, senha e papel). Fecha com o usuário criado. */
 @Component({
@@ -35,9 +36,10 @@ export class UserFormDialogComponent {
   private readonly users = inject(MembersApi);
   private readonly notifications = inject(NotificationService);
 
-  protected readonly roles: readonly { value: UserRole; label: string }[] = [
-    { value: 'MEMBER', label: roleText('MEMBER') },
-    { value: 'ADMIN', label: roleText('ADMIN') },
+  protected readonly roles: readonly { value: UserRole; label: string; hint: string }[] = [
+    { value: 'MEMBER', label: roleText('MEMBER'), hint: 'Cria e altera a rede.' },
+    { value: 'ADMIN', label: roleText('ADMIN'), hint: 'Cria e altera a rede e cuida da equipe.' },
+    { value: 'VIEWER', label: roleText('VIEWER'), hint: 'Vê a rede, rastreia e consulta impacto; não altera nada.' },
   ];
   protected readonly minPassword = MIN_PASSWORD;
 

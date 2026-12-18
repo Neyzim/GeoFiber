@@ -17,6 +17,9 @@ em qual porta.
 - **Continuar conectado:** você não precisa entrar de novo a cada vez que abre o sistema; a sessão se
   renova sozinha. Ela termina quando você sai, depois de 14 dias sem uso, ou se o administrador
   desativar sua conta ou trocar sua senha.
+- **Trocar sua senha:** no menu da conta (o círculo com a sua inicial, no alto à direita), toque em
+  **Trocar minha senha**, informe a atual e a nova duas vezes. Você continua onde estava; nos outros
+  aparelhos será preciso entrar de novo com a senha nova.
 - **"Sua sessão expirou. Entre novamente.":** entre de novo; o sistema volta para a tela em que você
   estava. O que estava sendo digitado e não foi salvo se perde.
 - **"Não foi possível conectar ao servidor do Geo Fiber.":** o servidor não respondeu. Confira a
@@ -26,7 +29,10 @@ em qual porta.
   trocá-la.
 - **Sair:** no mapa, toque no ícone de pessoa (**Conta**), no pé da barra de ferramentas, e em **Sair**.
   O menu também mostra seu nome, o provedor em que você está e seu papel nele: **Técnico** (opera a
-  rede) ou **Administrador** (opera a rede e cuida das contas).
+  rede), **Administrador** (opera a rede e cuida das contas) ou **Visualizador** (só consulta).
+- **Se você é Visualizador:** você vê o mapa, as fichas, as fusões, o rastreio e o impacto, mas não
+  aparecem os botões de criar, editar, excluir nem de importar, e o menu **Mais** não mostra **Modelos de caixas e cabos**. Se precisar alterar algo, peça a um
+  técnico ou ao administrador.
 - **"Seu usuário não está em nenhum provedor ativo.":** sua conta existe, mas nenhum provedor dá acesso
   a ela agora (o administrador desativou você, ou o provedor foi desativado). Fale com o administrador.
 
@@ -43,7 +49,7 @@ terceirizado) e usa sempre o mesmo e-mail e senha.
 - **Dono da plataforma** (quem mantém o Geo Fiber): no menu **Mais** da barra de cima, **Provedores** lista todos os
   provedores com quantas pessoas e quantos elementos cada um tem — sem ver a rede deles. Em
   **Novo provedor**, informe o nome e o primeiro administrador (nome, e-mail e uma senha inicial com
-  pelo menos 10 caracteres); se o e-mail já tem conta, a pessoa só ganha acesso ao provedor novo e a
+  pelo menos 8 caracteres); se o e-mail já tem conta, a pessoa só ganha acesso ao provedor novo e a
   senha dela não muda. **Renomear** muda o nome. **Desativar** (com confirmação) tira o acesso de toda
   a equipe na hora; a rede fica guardada e volta ao **Reativar**.
 - **Equipe de um provedor** (dono da plataforma): em **Provedores**, toque em **Equipe** na linha do
@@ -81,23 +87,47 @@ equipe **deste provedor**, com o papel e a situação (**Ativa** ou **Desativada
 com "(você)".
 
 - **Alguém entrou na equipe:** toque em **Cadastrar**, informe nome, e-mail, uma senha com pelo menos
-  10 caracteres e o papel. Passe a senha à pessoa por um meio seguro. Se o e-mail já tem conta (a
+  8 caracteres e o papel. Passe a senha à pessoa por um meio seguro. Se o e-mail já tem conta (a
   pessoa trabalha para outro provedor), aparece "Usuário já existia e foi adicionado a este provedor.":
   ela entra com a senha que já usa, e a que você digitou é ignorada. Se aparecer "Este e-mail é de uma
   conta de demonstração. Use outro e-mail.", o e-mail foi usado numa demonstração; cadastre a pessoa com
   outro e-mail.
-- **Mudar o papel:** toque em **Tornar administrador** ou **Tornar técnico** na linha da pessoa. Vale só
-  para este provedor. Você não pode mudar o seu próprio papel.
+- **Os papéis:** a rede é do provedor, não de quem cadastrou cada item.
+  - **Técnico:** cria e altera a rede.
+  - **Administrador:** cria e altera a rede e cuida da equipe.
+  - **Visualizador:** vê a rede, rastreia e consulta impacto; não altera nada. Bom para atendimento,
+    vendas ou quem só precisa consultar.
+- **Mudar o papel:** toque em **Mudar papel** na linha da pessoa e escolha o novo papel. Vale só para
+  este provedor e vale na hora no servidor; a tela dela se ajusta na próxima ação que ela fizer. Você não pode mudar o seu próprio papel.
 - **Um técnico saiu da equipe:** toque em **Desativar** na linha dele e confirme. Ele perde o acesso a
-  este provedor na hora (se trabalha para outro provedor, lá continua normal). O que ele cadastrou continua na rede. Se ele voltar,
+  este provedor na hora (se trabalha para outro provedor, lá continua normal). O que ele cadastrou continua na rede e
+  qualquer técnico ou administrador pode alterar. Se ele voltar,
   toque em **Reativar**. Você não pode desativar a sua própria conta.
 - **Alguém esqueceu a senha:** toque em **Trocar senha** na linha da pessoa, defina uma senha
-  temporária (pelo menos 10 caracteres) e passe para ela. As sessões abertas dela são encerradas e
+  temporária (pelo menos 8 caracteres) e passe para ela. As sessões abertas dela são encerradas e
   ela entra com a senha nova. Se trocar a sua própria senha, o sistema pede para você entrar de novo.
   Se a pessoa também trabalha para outro provedor, só ela pode trocar a própria senha.
-- **"Só o criador pode alterar este elemento.":** cada caixa, cabo, OLT e cliente pertence a quem o
-  cadastrou. Todos veem tudo, mas só o dono altera ou exclui — nem o administrador altera o que é de
-  outra pessoa. O que você digitou continua no formulário; peça a alteração ao dono.
+- **"Seu acesso é só para consultar a rede.":** a pessoa é Visualizador. Se ela precisa alterar a rede,
+  mude o papel dela para Técnico.
+
+## Histórico (administrador)
+
+Mostra quem mudou o quê e quando na rede do provedor. Só o **Administrador** vê; é só consulta (não dá para
+desfazer por aqui).
+
+- **Abrir:** menu **Mais** da barra de cima, **Histórico**. Ou, na ficha de um cabo, caixa ou OLT, menu ⋮
+  **Ver histórico**; na ficha do cliente, o botão de histórico. Assim a lista já mostra só aquele item;
+  toque em **Ver tudo** para voltar à lista completa.
+- **Ler a lista:** os dias vêm em ordem, do mais novo ao mais antigo. Cada linha diz a hora, quem fez (e o papel
+  que a pessoa tem hoje) e o que fez, como "criou a caixa CTO-01". "Sistema" quer dizer que nenhuma pessoa fez
+  (rotina automática). Toque em **Carregar mais** para ver as mais antigas.
+- **Filtrar:** por tipo de item, ação (criou, alterou, excluiu), pessoa, período e pelo nome do item.
+- **Ver o detalhe:** toque numa linha. Numa alteração você vê cada campo com o valor de antes e o de depois; numa
+  criação ou exclusão, os campos do item. Excluir um cabo mostra também os tubos e as fibras que saíram junto
+  (se forem muitos, fica recolhido: toque em "Mostrar … itens de dentro"). **Esc** ou o X fecha.
+- **Ver no mapa:** no detalhe, toque em **Ver no mapa** (só aparece quando o item tinha posição) para ver onde o item ficava, mesmo depois de excluído. Ele
+  aparece em cinza tracejado, sem clique, com a faixa "Onde ficava …" (exclusão) ou "Onde ficava … antes da alteração" (o item foi movido: o tracejado é onde ele estava; o lugar novo é o do próprio item no mapa) ou "Posição de …" (criação e outras alterações); feche pelo X da faixa. Itens sem
+  posição (como uma pessoa da equipe) não têm o botão.
 
 ## Como usar o mapa
 
@@ -105,13 +135,16 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 
 - **Barra de cima:** fica por cima do mapa, um pouco transparente. À esquerda, o nome do provedor em
   que você está. No meio, a **busca**. À direita: **Ajuda** (O que estou vendo?, Glossário), **Mais**
-  (Modelos de rede, Importar KMZ/KML, Usuários e Provedores, conforme o seu papel), o tema claro/escuro
+  (Modelos de caixas e cabos, Importar KMZ/KML, Usuários e Provedores, conforme o seu papel), o tema claro/escuro
   e a sua conta (trocar de provedor, Sair). No celular, Ajuda e tema ficam dentro de **Mais**. No
   computador ela fica só uma linha fina com ícones, para sobrar mapa, e cresce quando você passa o
   mouse por cima (ou aperta **/** para buscar).
 - **Buscar:** digite parte do nome de um cliente, caixa, OLT ou cabo (pode ser sem acento: "joao",
   "cto 12"). Escolha na lista: o mapa vai até o item e abre a ficha. Atalho: tecla **/**.
 
+- **Ícones do mapa:** gabinete com placas = **OLT**; caixa em pé = **CTO**; cilindro em pé com as entradas embaixo =
+  **CEO**; gaveta larga com conectores = **DIO**; casa = **cliente**. A bolinha no canto é a situação. A Legenda
+  mostra os mesmos ícones com o nome.
 - **Ver um item:** clique num marcador ou num cabo. Um balão mostra o nome, o tipo, a situação e
   os detalhes. No cabo, o balão também diz **de onde para onde** ele vai (ex.: "De OLT-CENTRO para
   CEO-01"). Para editar, toque no botão **"Toque aqui para editar"** do balão (ou clique de novo no
@@ -122,22 +155,28 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
   ou no X para parar de criar. Ao entrar na criação, o item que estava selecionado deixa de estar e a
   ficha dele fecha.
 - **Traçar cabo:** escolha "Traçar cabo" e a função (Backbone, Alimentação...). Clique no mapa para
-  marcar o caminho; **clique numa OLT ou caixa** para começar ou terminar nela. Termine com duplo
-  clique. O formulário já vem com "Começa em …" e "Termina em …" marcados; o início e o fim só são
-  gravados com os dois marcados.
+  marcar o caminho; **clique numa OLT ou caixa** para começar ou terminar nela. Termine com
+  **Concluir**, na faixa do topo (no computador, o duplo clique também termina); o X cancela. Toda
+  caixa ou OLT em que você clicou no caminho aparece em "Caixas do cabo", já marcada: a primeira é o
+  início, a última o fim e as do meio são passagens. Desmarque a que não faz parte do cabo; com menos
+  de duas marcadas o cabo fica sem lista. **Montar tubos e fibras agora** já vem marcado: escolha as
+  fibras por tubo e o cabo nasce pronto para emendar.
 - **Mover:** "Mover elemento" deixa arrastar OLTs e caixas; "Mover cabo" deixa arrastar os pontos
   do cabo clicado. A posição é salva ao soltar; se o servidor recusar, o item volta para onde
   estava.
 - **Excluir:** na ficha da caixa, da OLT ou do cabo, toque em **⋮ (Mais ações) → Excluir** (ou use a
   lixeira do item na legenda). O sistema sempre pede confirmação. O servidor pode recusar (ex.:
   caixa que ainda tem cabos) e a mensagem explica o motivo.
+  **Cabo:** ao excluir, saem junto os tubos e as fibras livres; a confirmação diz quantos. Se alguma fibra
+  estiver **ligada** (fusão, conector, porta) ou **reservada**, o sistema não exclui e avisa: desfaça as
+  ligações ou libere a reserva e tente de novo.
 - **Ferramentas e controles:** à esquerda ficam só as ferramentas de edição (selecionar, novo
   elemento, traçar cabo, mover, editar traçado). No canto inferior esquerdo fica a barra de controles:
   **Camadas** (ruas ou satélite), **Legenda**, **Minha localização**, **Enquadrar** (mostra tudo) e
   **+ / −** (zoom). Camadas e legenda abrem acima dessa barra, uma de cada vez; a barra não sai do lugar
   quando uma ficha abre. No celular a legenda começa fechada.
 - **Legenda:** **Filtrar a lista** pelo nome (esconde do mapa o que não combina), filtre pela
-  situação e use o olho para esconder um tipo do mapa.
+  situação e use o olho para esconder um tipo do mapa. **Esc** fecha a Legenda (ou as Camadas).
 - **Telas de apoio** (Modelos, Importar, Usuários, Provedores): têm a mesma barra do mapa, com
   **Voltar ao mapa** ao lado do nome do sistema; conta, tema e Glossário continuam no lugar de sempre.
   Em Pessoas e na equipe de um provedor, **Voltar aos provedores** fica acima do título.
@@ -147,8 +186,11 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
   tracejado diz a situação. De perto, um pontinho branco marca onde o cabo passa por uma caixa.
 - **Barra de baixo:** mostra quantos elementos e cabos estão à vista. **Detalhes técnicos** mostra
   também a posição do cursor, o centro, o zoom e o sistema de coordenadas.
-- **Muitos itens juntos:** com o mapa afastado, marcadores próximos viram um círculo com o número
-  de itens. Aproxime (ou clique no círculo) para vê-los separados.
+- **Mapa afastado:** para não encher a tela, os itens somem por importância: primeiro as CTOs, depois as
+  CEOs e, por último, as OLTs. O **"+12"** num marcador diz quantos itens próximos ele representa;
+  toque no número para aproximar e separar.
+- **Ver os clientes:** toque numa **CTO** para ver os clientes ligados a ela, ou procure o cliente pelo nome.
+  Eles não aparecem só por aproximar o mapa. Cliente sem CTO só aparece pela busca ou pela Legenda.
 - **Modelos:** atalhos que preenchem o formulário (ex.: "CTO 1x8", "Alimentação 12 fibras").
   Editar um modelo não muda o que já está no mapa.
 - **Clientes** aparecem no mapa em verde, por enquanto só para consulta.
@@ -250,20 +292,69 @@ portas ocupadas").
 - **Toque numa fibra emendada** para ver as duas fibras, a perda ("Perda não informada" quando não
   foi medida) e o lugar ("Bandeja 1, posição 2"), com **Desfazer fusão**, **Rastrear sinal** e
   **Concluir**.
-- **Splitter:** um splitter que não é conectorizado aparece no seletor da coluna, com a entrada e as
-  saídas. Arraste uma fibra até ele para ligar. O conectorizado aparece só com a entrada (as saídas
-  estão na aba Portas).
-- **Bandejas:** o rodapé mostra cada bandeja com a ocupação ("Bandeja 1 · 3/12"). Uma bandeja vazia
-  tem **Excluir**. Quando a caixa já tem o máximo de bandejas, o aviso diz e nada é gravado.
+- **Splitter:** um splitter com saídas para fusões aparece no seletor da coluna, com a entrada e as
+  saídas. Arraste uma fibra até ele para ligar. O de saídas para clientes aparece só com a entrada (as
+  saídas estão na aba Portas).
+- **Bandejas:** não é preciso criar bandeja antes de emendar: a primeira fusão cria uma com 12
+  posições, e outra quando a anterior enche. O rodapé mostra cada bandeja com a ocupação
+  ("Bandeja 1 · 3/12"); o número de posições pode ser trocado (12 ou 24), sem ficar abaixo das usadas.
+  **+ Bandeja** cria a próxima antes de emendar. Uma bandeja vazia tem **Excluir**. O rodapé aparece
+  mesmo quando nenhum cabo chega à caixa: se a caixa não deixa ser excluída por causa de uma bandeja,
+  abra **Ver fusões**, aba Fusões, e exclua a bandeja ali. O campo "Quantas
+  bandejas cabem" do cadastro da caixa (CEO ou CTO, opcional) é o limite: chegando nele, o "+ Bandeja"
+  fica desligado e diz "Cabem N bandejas nesta caixa.".
+
+**Sangria (cortar uma fibra na caixa)**
+
+- Num cabo que **passa** pela caixa, as fibras seguem direto. Para usar uma delas aqui (por exemplo,
+  levar o sinal a um splitter e mandar o resto adiante), toque na fibra e escolha **Cortar aqui**.
+- A fibra cortada aparece em duas linhas: **"· chega"** é a parte que vem de antes da caixa e **"· segue"**
+  é a parte que continua até o fim do cabo. Cada uma se emenda como qualquer fibra. As outras fibras do
+  cabo continuam passando direto.
+- Enquanto as duas partes estão livres, tocar numa delas mostra **Desfazer corte**, que junta a fibra de
+  novo.
+- Nas outras caixas do cabo aparece só a parte da fibra que passa por ali. Enquanto houver fibra
+  cortada numa caixa, ela não pode sair da lista de caixas do cabo nem mudar de lugar nela.
+
+**Splitter desbalanceado (porcentagem de cada saída)**
+
+- Um splitter **desbalanceado** divide o sinal em partes diferentes. O 1:2 de derivação é o mais comum:
+  "10/90" quer dizer que a saída 1 leva 10% do sinal (para a caixa) e a saída 2 leva 90% (segue para a
+  próxima caixa).
+- Ao criar ("+ Splitter" na tela de fusões, ou "Novo splitter" na ficha com **Balanceado** desligado),
+  escolha a proporção. No 1:2, há uma lista (a saída 1 é sempre a menor) e "Outra" para digitar. Nas
+  outras divisões, as saídas já vêm com partes iguais: mude só a que for diferente e toque em **Dividir o
+  resto igualmente**. Elas precisam somar 100%.
+- Para **atender clientes**, o comum é todas as portas receberem o mesmo sinal. Se uma parte do sinal segue
+  para outra caixa, use um 1:2 desbalanceado (saídas para fusões) e ligue a saída menor na entrada de um 1:8
+  balanceado (saídas para clientes). A tela lembra disso ao criar.
+- O nome mostra a proporção ("Splitter 1:2 10/90") e cada saída a sua parte ("Saída 1 · 10%").
+- **Perda de cada saída:** a ficha da caixa mostra quanto sinal cada saída perde. Sem valor informado,
+  vale um **padrão** de referência ("Perda 10,5 dB (padrão)"). Se você souber o valor do fabricante,
+  toque em **Perda da saída** e informe; em branco, volta ao padrão.
+- Splitter desbalanceado cadastrado antes disso aparece com "Proporção das saídas não informada": toque em
+  **Informar proporção**.
+
+**Splitter ligado em splitter (derivação)**
+
+- Para documentar uma derivação (por exemplo, um 1:2 desbalanceado cuja saída menor entra num 1:8 na
+  mesma caixa), escolha um splitter numa coluna e o outro na outra coluna.
+- Arraste a **saída** de um até a **entrada** do outro (ou toque numa e depois na outra). Não precisa de
+  cabo entre os dois. Aparece "Saída 1 do Splitter 1:2 ligada à entrada do Splitter 1:8.", com Desfazer.
+- Tocar na saída ou na entrada ligadas mostra a ligação, com **Desfazer ligação**.
+- A saída de um splitter "para clientes" não se liga a outro splitter, e a ligação não pode fazer o
+  sinal voltar ao mesmo splitter.
+- O rastreio e o impacto passam pela ligação: o cliente do 1:8 aparece no caminho da OLT.
 
 **Portas (só na CTO)**
 
-- **Com splitter conectorizado:** o splitter ("1:8") se abre em linhas até as portas P1…P8. Linha
+- **Com splitter de saídas para clientes:** o splitter ("1:8") se abre em linhas até as portas P1…P8. Linha
   cheia é porta ocupada; tracejada, porta livre. Cada porta mostra o cliente e o contrato, ou
   "Livre".
 - **Sem splitter:** cada porta mostra a bolinha da fibra que a alimenta, ou "Sem sinal". O aviso
-  "Esta CTO atende direto pelas fibras do cabo." tem o botão **+ Splitter** (cria um conectorizado:
-  cada saída vira uma porta).
+  "Esta CTO atende direto pelas fibras do cabo." tem o botão **+ Splitter**, que pergunta **para onde vão as
+  saídas**: **Clientes** (cada saída vira uma porta desta CTO) ou **Fusões** (cada saída emenda numa fibra
+  que segue para outra caixa, como no primeiro nível de uma rede em cascata).
 - **Aguardando instalação:** lista os clientes ativos, ainda sem porta, cuja CTO mais próxima é esta
   (até 500 m). Arraste o cliente até uma porta livre, ou toque nele e depois na porta.
 - **Toque numa porta ocupada** para ver o cliente, o endereço, o contrato e a situação, com
@@ -280,8 +371,10 @@ ou como ligar clientes. Ele abre quando você passa o mouse por cima; no celular
 O diagrama ocupa a tela inteira. Quando você escolhe uma fibra, uma emenda ou uma porta, os detalhes
 aparecem à direita (no computador) ou embaixo (no celular).
 
-Na ficha da caixa, ao criar um splitter numa CTO, a opção **Conectorizado (cada saída vira uma
-porta)** já vem ligada. Desligue para um splitter cujas saídas vão ser emendadas em fibras.
+Na ficha da caixa, ao criar um splitter numa CTO, a opção **Saídas para clientes (cada saída vira uma
+porta)** já vem ligada. Desligue para um splitter cujas saídas vão ser emendadas em fibras. Para mudar
+depois, use **Trocar para fusões** ou **Trocar para clientes** no splitter, na ficha da caixa. Só dá
+enquanto nenhuma saída tiver fibra ou cliente ligado.
 
 ### Importar a rede de um KMZ ou KML
 
@@ -318,17 +411,24 @@ Para saber por onde o sinal passa, toque no ícone de rota (**Rastrear**):
 - numa **emenda**, na tela de fusões (toque na fibra emendada e em **Rastrear sinal**): volta ao
   mapa com o caminho dela.
 - numa **porta PON** da OLT, na aba Portas: o ícone de rota mostra o caminho do sinal que sai daquela
-  porta, até os clientes.
+  porta, até os clientes. O ícone de pessoas, ao lado, mostra quem fica sem sinal se aquela porta parar.
 
 A ficha **Por onde passa o sinal** mostra:
 
 - **Até a OLT**: de onde vem o sinal.
 - **Até os clientes**: para onde o sinal vai.
-- **Caminho**: os passos em ordem, com a fibra (cor e tubo) em cada cabo. No mapa, o caminho aparece na **cor da própria fibra** (amarelo, verde, etc.), com contorno escuro, e o resto do mapa fica mais claro.
+- **Caminho**: os passos em ordem, com a fibra (cor e tubo) em cada cabo, até o primeiro splitter. No mapa, o caminho aparece na **cor da própria fibra** (amarelo, verde, etc.), com contorno escuro, e o resto do mapa fica mais claro.
+- **Até os clientes, a rede inteira aparece no mapa**: depois de cada splitter, todos os ramos são
+  desenhados, até as últimas caixas. Cada cabo aparece só no pedaço por onde o sinal passa (se o cabo
+  segue adiante da caixa, o resto dele não fica destacado).
 - **Onde para**: se o caminho para em algum ponto, aparece a frase do motivo. No mapa, esse ponto
   tem um marcador vermelho; toque nele para ver a frase.
-- **Saídas** (só no splitter, até os clientes): quantas saídas têm cliente e quantas estão livres.
-  "Ver clientes desta saída" abre a saída; "Voltar" volta.
+- **Saídas** (até os clientes, quando o caminho chega a um splitter, por exemplo a partir de uma porta
+  da OLT): quantas saídas têm cliente, quantas estão livres e quantas estão **ligadas, sem clientes**
+  (já levam o sinal até outra caixa, mas ninguém foi ligado lá ainda). "Ver esta saída" mostra só
+  aquela saída; "Voltar" volta. Numa rede muito grande, algumas saídas dizem "abra para ver os
+  clientes": o mapa não mostrou tudo de uma vez, então abra a saída para ver o resto. Em **Onde para**
+  aparecem só os problemas antes do primeiro splitter; os de cada saída estão no resumo dela.
 
 **Voltar** aparece sempre que o rastreio veio de outro item: se você abriu uma saída de splitter, volta
 para o rastreio anterior; se não, fecha o rastreio e reabre o cabo, a caixa ou a OLT de onde você saiu.
@@ -339,13 +439,16 @@ também vale.
 ### Ver o impacto de uma manutenção
 
 Antes de mexer num equipamento, toque em **Ver clientes afetados** na ficha do cabo, da caixa ou da
-OLT. A ficha **Impacto de manutenção** mostra:
+OLT. Para uma **porta PON** só, abra a aba **Portas PON** da OLT e toque no ícone de pessoas da porta
+("Ver clientes afetados por esta porta"). A ficha **Impacto de manutenção** mostra:
 
+- o nome do item analisado, abaixo do título;
 - o resumo: "Se este cabo sair, 12 clientes ficam sem sinal, em 3 caixas.";
-- as contagens: clientes, caixas e OLTs que dependem do item;
+- as contagens: clientes, caixas, OLTs e cabos que dependem do item (sem contar o próprio item analisado);
 - a lista de clientes agrupada por caixa. Toque numa caixa para ver onde ela fica no mapa.
 
-No mapa, o cabo aparece em roxo e as caixas, clientes e OLTs afetados aparecem como marcadores. Se
+No mapa, o cabo analisado aparece em roxo grosso e os cabos que levam o sinal até os clientes afetados, em
+roxo mais fino; as caixas, clientes e OLTs afetados aparecem como marcadores. Se
 a lista for longa (mais de 2000 clientes), a ficha avisa, e o total continua o real.
 
 Só o caminho gravado conta: se existir outra ligação que não esteja cadastrada, ela não aparece aqui.
@@ -355,10 +458,9 @@ equipamento.
 1. Digite o nome na **busca** da barra de cima e escolha na lista.
 2. Na ficha da caixa, do cabo ou da OLT, toque em **Ver clientes afetados**. Na ficha de um cliente,
    toque em **Ver clientes afetados nesta caixa** (mostra todos que dependem da mesma caixa).
-3. Para voltar, toque em **Voltar à ficha** ou no X.
+3. Para fechar, toque no X.
 
-Ainda não dá para ver o impacto de **uma porta** da OLT (só da OLT inteira); use **Rastrear** na porta
-para ver o caminho.
+Para uma porta da OLT, use o ícone de pessoas da porta, na aba **Portas PON** da ficha da OLT.
 
 ### Portas PON da OLT
 
@@ -368,8 +470,40 @@ placa mostra quantas portas estão ocupadas, ex.: "6/8 ocupadas").
 
 - **Adicionar portas:** escolha a placa e quantas portas (1, 4, 8 ou 16). A numeração continua de
   onde a placa parou. Enquanto cria, a ficha mostra "Criando porta 3 de 16…".
-- Pelo menu ⋮ de cada porta: **Ligar fibra** (a fibra do cabo que leva o sinal para a rede),
-  **Desligar fibra**, marcar como **reservada** ou **com defeito**, ou **excluir** (só sem fibra).
+- **Ligar fibras às portas:** abre o quadro de ligações, igual ao de fusões. À esquerda ficam as
+  portas PON de uma placa; à direita, as fibras de um cabo que sai da OLT (troque placa, cabo e tubo
+  nos seletores do topo). Arraste a fibra até a porta, ou toque numa e depois na outra. O aviso tem
+  **Desfazer**. Toque numa porta ligada para ver a fibra e **Desligar**.
+- Pelo menu ⋮ de cada porta: **Desligar fibra**, marcar como **reservada** ou **com defeito**, ou
+  **excluir** (só sem fibra).
+- **Módulo da porta:** cada porta mostra o módulo (SFP) que usa, como "Módulo GPON C+", ou "Sem
+  módulo". Passe o dedo ou o mouse sobre ele para ver a potência. Troque pelo menu ⋮ da porta
+  (**Usar módulo …** ou **Tirar o módulo**), na placa inteira (botão do chip ao lado de "Placa 1") ou na OLT
+  inteira (**Módulo em todas as portas**). A fibra ligada não muda.
+
+### Módulos da porta PON
+
+O módulo (SFP) é a peça encaixada em cada porta PON. Ele define com que força a porta manda o sinal
+(**potência de saída**) e até onde a ONU do cliente consegue ouvir (**sensibilidade**). Esses dois números
+vão ser o começo e o limite da conta do sinal que chega ao cliente.
+
+O administrador cuida da lista em **Módulos da porta PON**, no menu **Mais**. Ela já vem com os tipos
+comuns (GPON B+, C+, C++ e XGS-PON N1, N2, E1), com a potência mais baixa de cada tipo, para a conta não
+prometer sinal melhor que o real. Para cadastrar o módulo de um fabricante, use **Cadastrar**: escolha a
+tecnologia e a classe (os números de referência aparecem sozinhos) e troque pelos da folha do fabricante.
+Um módulo usado por alguma porta não pode ser excluído: troque o módulo dessas portas antes.
+
+### Relatórios em planilha
+
+No menu **Mais**, **Relatórios** baixa planilhas para abrir no Excel ou no Google Planilhas:
+
+- **Ocupação das portas PON:** cada porta da OLT e quantos clientes ela atende.
+- **Ocupação das CTOs:** portas livres, ocupadas e indisponíveis de cada CTO.
+- **Resumo da rede:** quilômetros de cabo por função e situação, caixas, OLTs, clientes e portas.
+
+Em **De onde**, escolha a rede toda ou só a área que estava na tela do mapa (abra o mapa, enquadre a
+região e volte). A lista de **clientes afetados** baixa na ficha de impacto e o **histórico**, na tela
+Histórico; os dois também pelo botão **Baixar planilha**.
 
 ### Clientes
 
@@ -417,6 +551,7 @@ O caminho do sinal, em resumo: **OLT → cabos → caixas de emenda → caixa de
 |---|---|
 | **OLT** | Equipamento na central da operadora de onde sai o sinal. É o começo da rede. |
 | **Porta PON** | Cada saída da OLT. Uma porta PON atende muitos clientes, porque o sinal é dividido no caminho. |
+| **Módulo da porta (SFP)** | A peça encaixada na porta PON. Define a força do sinal que sai (potência, em dBm) e até onde a ONU do cliente consegue ouvir (sensibilidade). Classes comuns: GPON B+, C+, C++; XGS-PON N1, N2, E1. |
 | **CEO** (Caixa de Emenda Óptica) | Caixa na rua onde cabos são emendados uns nos outros. |
 | **CTO** (Caixa de Terminação Óptica) | Caixa perto das casas, de onde sai o cabo de cada cliente. |
 | **DIO** (Distribuidor Interno Óptico) | Painel, normalmente na central, onde as fibras são organizadas e ligadas por conectores. |
@@ -447,6 +582,9 @@ O caminho do sinal, em resumo: **OLT → cabos → caixas de emenda → caixa de
 | **Razão do splitter** | Em quantas saídas o sinal é dividido: 1:2, 1:4, 1:8, 1:16, 1:32 ou 1:64. |
 | **Porta de atendimento** | Saída da CTO onde o drop de um cliente é conectado. |
 | **Atenuação (dB)** | Quanto de sinal se perde numa emenda ou conexão. Quanto menor, melhor. |
+| **Sangria** | Cortar só algumas fibras de um cabo que passa por uma caixa, para usar o sinal ali; as outras seguem direto. |
+| **Derivação** | Tirar parte do sinal num ponto da rede e mandar o resto adiante, em geral com um splitter desbalanceado ligado a outro splitter. |
+| **Desbalanceado** | Splitter que divide o sinal em partes diferentes (por exemplo, 70% numa saída e 30% na outra). |
 
 ### Situações (status)
 

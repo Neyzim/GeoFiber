@@ -222,6 +222,8 @@ Mono só aparece onde há medida: coordenadas, dB, números de fibra e porta, oc
   seções (12px + divisória); alvo de toque mínimo de 44px.
 - **Ponto de quebra único:** 900px (`max-width: 899.98px` = celular).
 - Fileiras de ações **quebram linha**; nada rola na horizontal dentro da gaveta.
+- **Marcadores:** silhueta branca do equipamento num círculo de 34px com a cor do tipo e a situação num ponto
+  de 11px (RI-67). Desenho cheio em 24×24, com recortes no lugar de linhas finas.
 - **Foco no mapa:** o elemento selecionado cresce e o resto esmaece (cabo, cliente).
 
 ### Named Rules
@@ -296,7 +298,8 @@ e `--gf-ease-drawer` (cubic-bezier(0.32, 0.72, 0, 1)).
 - **Gaveta do celular:** soltar abaixo de 20% ou um puxão rápido para baixo (> 0,11 px/ms) faz a gaveta
   deslizar para fora (220ms) antes de fechar.
 - **Faixa "Criar …":** desce 8px com opacidade, 180ms. **Barra fina:** altura em 180ms.
-- **Não anima:** busca e atalho "/", marcadores e cabos do mapa, listas de dados (impacto, rastreio).
+- **Marcadores ao agrupar:** deslizam até quem os representa, ou saem dele, 220ms (RI-68).
+- **Não anima:** busca e atalho "/", cabos do mapa, listas de dados (impacto, rastreio).
 - **Reduzir movimento:** só esmaecimento; a gaveta fecha na hora.
 
 ### Ocupação
@@ -327,11 +330,9 @@ e `--gf-ease-drawer` (cubic-bezier(0.32, 0.72, 0, 1)).
 
 ## Referências
 
-- **Esquema Unifilar:** design `docs/superpowers/specs/2026-11-20-redesign-unifilar-app-design.md`
-  (valores oficiais §3; onde este arquivo e o spec divergirem, vale o spec §9) e plano
-  `docs/superpowers/plans/2026-11-20-redesign-unifilar-app.md`.
-- **Interface principal:** `docs/superpowers/specs/2026-12-03-interface-principal-design.md`.
-- **Identidade Petróleo:** `docs/superpowers/specs/2026-12-04-identidade-visual-petroleo-design.md`.
+- **Regras de interface:** `docs/SPECS.md` — Esquema Unifilar (RI-26…RI-31), interface principal
+  (RI-46), identidade Petróleo (RI-47), animações (RI-48), controles do mapa (RI-49).
+- **Decisões de visual tomadas sem o dono:** `docs/DECISOES.md`.
 - **Tokens:** `src/theme/_tokens.scss`; estilos globais em `src/styles.scss`.
 - **Decisões emprestadas de outros mundos:** linha de emissão (estado redundante na forma da linha),
   parede de streaming (foco cresce, resto esmaece), J-card de fita cassete (capacidade nunca

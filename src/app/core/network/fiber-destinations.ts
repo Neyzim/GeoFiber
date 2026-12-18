@@ -13,6 +13,7 @@ import {
 import { FiberIndex, FiberInfo, SPLITTER_RATIOS, outputNumber } from './box-interior';
 import { opticalColor } from './optical-catalog';
 import { attachmentText, usedEnd } from './splice-board';
+import { shareSummary } from './splitter-shares';
 
 export type DestinationKind =
   | 'splice'
@@ -42,6 +43,8 @@ export interface FiberRow {
   fiber: FiberInfo;
   /** Ponta da fibra considerada nesta caixa. */
   end: FiberEnd;
+  /** Papel da fibra nesta caixa (o do cabo, ou chega/sai num pedaço cortado aqui). */
+  role?: AttachmentRole;
   destination: FiberDestination;
 }
 
@@ -79,10 +82,11 @@ export interface SplitterView {
 const NOT_USED: ReadonlySet<DestinationKind> = new Set(['free', 'pass-through', 'broken', 'reserved']);
 const ROLE_ORDER: Record<string, number> = { END: 0, PASS_THROUGH: 1, none: 2, START: 3 };
 
-/** "Splitter 1:16". */
-export function splitterShort(splitter: Pick<SplitterResponse, 'ratio'>): string {
+/** "Splitter 1:16"; desbalanceado: "Splitter 1:2 10/90" ou "Splitter 1:4 desbalanceado" (RI-65). */
+export function splitterShort(splitter: Pick<SplitterResponse, 'ratio'> & Partial<Pick<SplitterResponse, 'balanced' | 'ports'>>): string {
   const ratio = SPLITTER_RATIOS.find((item) => item.ratio === splitter.ratio)?.label ?? '?';
-  return `Splitter ${ratio}`;
+  const summary = shareSummary(splitter);
+  return summary ? `Splitter ${ratio} ${summary}` : `Splitter ${ratio}`;
 }
 
 /** "BACKBONE · Verde 1": cabo, cor do tubo e número da fibra no tubo. */
@@ -187,9 +191,24 @@ function destination(
   return { kind: 'elsewhere', text: 'em outra caixa' };
 }
 
+/**
+ * Papel da fibra nesta caixa. Fibra cortada aqui (sangria): o pedaço que termina na caixa chega
+ * (`END`) e o que começa nela sai (`START`); senão, vale o papel do cabo.
+ */
+export function fiberRoleAt(
+  info: Pick<FiberInfo, 'startBoxId' | 'endBoxId'>,
+  boxId: string,
+  cableRole: AttachmentRole | undefined,
+): AttachmentRole | undefined {
+  if (boxId && info.endBoxId === boxId) return 'END';
+  if (boxId && info.startBoxId === boxId) return 'START';
+  return cableRole;
+}
+
 /** Cabos da caixa (chegam, passam, saem) com tubos e fibras e o destino de cada fibra. */
 export function boxFiberMap(overview: BoxOverviewResponse, index: FiberIndex): CableView[] {
   const context = boxContext(overview);
+  const boxId = overview.box?.id ?? '';
   const cables = [...(overview.cables ?? [])].sort(
     (a, b) => ROLE_ORDER[a.attachmentRole ?? 'none'] - ROLE_ORDER[b.attachmentRole ?? 'none'],
   );
@@ -204,15 +223,16 @@ export function boxFiberMap(overview: BoxOverviewResponse, index: FiberIndex): C
         tube = { number: info.tubeNumber, color: info.tubeColor, used: 0, total: 0, rows: [] };
         tubes.set(info.tubeNumber, tube);
       }
-      const end = rowEnd(info, role, context);
-      const row = { fiber: info, end, destination: destination(info, end, role, index, context) };
+      const fiberRole = fiberRoleAt(info, boxId, role);
+      const end = rowEnd(info, fiberRole, context);
+      const row = { fiber: info, end, role: fiberRole, destination: destination(info, end, fiberRole, index, context) };
       tube.rows.push(row);
       tube.total += 1;
       if (!NOT_USED.has(row.destination.kind)) tube.used += 1;
     }
     const sorted = [...tubes.values()]
       .sort((a, b) => a.number - b.number)
-      .map((tube) => ({ ...tube, rows: tube.rows.sort((a, b) => a.fiber.numberInTube - b.fiber.numberInTube) }));
+      .map((tube) => ({ ...tube, rows: tube.rows.sort(byNumberThenArrival) }));
     return {
       cableId,
       name: cable.name ?? '',
@@ -224,9 +244,30 @@ export function boxFiberMap(overview: BoxOverviewResponse, index: FiberIndex): C
   });
 }
 
-/** Splitters da caixa: entrada e saídas (porta de atendimento com cliente, fibra ou livre). */
+/** Pelo número no tubo; os dois pedaços de uma fibra cortada aqui: primeiro o que chega, depois o que segue. */
+function byNumberThenArrival(a: FiberRow, b: FiberRow): number {
+  const order = (row: FiberRow) => (row.role === 'END' ? 0 : row.role === 'START' ? 2 : 1);
+  return a.fiber.numberInTube - b.fiber.numberInTube || order(a) - order(b);
+}
+
+/** "Splitter 1:2 · saída 2" / "Splitter 1:8 · entrada"; `null` se a porta não é de um desses splitters. */
+export function splitterPortName(splitters: readonly SplitterResponse[], portId: string): string | null {
+  for (const splitter of splitters) {
+    const port = (splitter.ports ?? []).find((item) => item.id === portId);
+    if (!port) continue;
+    const place = port.direction === 'INPUT' ? 'entrada' : `saída ${outputNumber(port)}`;
+    return `${splitterShort(splitter)} · ${place}`;
+  }
+  return null;
+}
+
+/**
+ * Splitters da caixa: entrada e saídas (porta de atendimento com cliente, fibra, outro splitter ou livre).
+ * A ligação entre splitters vem em `linkedPortId` nas duas portas.
+ */
 export function boxSplitters(overview: BoxOverviewResponse, index: FiberIndex): SplitterView[] {
   const context = boxContext(overview);
+  const splitterOf = (portId: string) => context.splitterPorts.get(portId)?.splitter;
   return (overview.splitters ?? []).map((splitter) => {
     const ports = splitter.ports ?? [];
     const input = ports.find((port) => port.direction === 'INPUT');
@@ -242,12 +283,17 @@ export function boxSplitters(overview: BoxOverviewResponse, index: FiberIndex): 
           return customer ? { number, used: true, text, customer } : { number, used: false, text };
         }
         if (port.fiberId) return { number, used: true, text: shortFiber(index.get(port.fiberId)) };
+        if (port.linkedPortId) {
+          const fed = splitterOf(port.linkedPortId);
+          return { number, used: true, text: `→ ${fed ? splitterShort(fed) : 'splitter'}` };
+        }
         return { number, used: false, text: 'livre' };
       });
+    const feeder = input?.linkedPortId ? splitterPortName(overview.splitters ?? [], input.linkedPortId) : null;
     return {
       id: splitter.id ?? '',
       label: splitterShort(splitter),
-      inputText: input?.fiberId ? shortFiber(index.get(input.fiberId)) : 'sem entrada',
+      inputText: input?.fiberId ? shortFiber(index.get(input.fiberId)) : feeder ? `← ${feeder}` : 'sem entrada',
       outputs,
     };
   });

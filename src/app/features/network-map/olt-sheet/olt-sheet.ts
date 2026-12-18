@@ -22,13 +22,13 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { filter } from 'rxjs';
 import { AttachedCableResponse, OltPortResponse, PortStatus } from '../../../core/api/api-types';
 import { fiberLabel, nextNumber } from '../../../core/network/box-interior';
 import { lineStateOf } from '../../../core/network/line-state-style';
 import { MapElement } from '../../../core/network/map-element';
 import { Occupancy, oltPortOccupancy } from '../../../core/network/occupancy';
 import { SlotGroup } from '../../../core/network/olt-ports';
+import { moduleDetail, portModuleText } from '../../../core/network/pon-modules';
 import { oltSides } from '../../../core/network/unifilar';
 import {
   groupDefinition,
@@ -37,11 +37,6 @@ import {
 } from '../../../core/network/network-catalog';
 import { PORT_STATUSES, portStatusDefinition } from '../../../core/network/optical-catalog';
 import { ConfirmDialogComponent, ConfirmDialogData } from '../../../shared/ui/confirm-dialog';
-import {
-  FiberLinkData,
-  FiberLinkDialogComponent,
-  FiberLinkResult,
-} from '../box-sheet/fiber-link-dialog';
 import { OltSheetStore } from './olt-sheet-store';
 
 /** Ficha da OLT selecionada: abas Resumo (cabos que saem) e Portas PON (por placa). */
@@ -70,17 +65,24 @@ export class OltSheetComponent {
   private readonly dialog = inject(MatDialog);
 
   readonly olt = input.required<MapElement>();
-  readonly canEdit = input(true);
+  readonly canEdit = input(false);
+  /** Só administradores veem o histórico de alterações. */
+  readonly canSeeHistory = input(false);
 
   readonly closed = output<void>();
   /** "Mais ações" → "Excluir": a página confirma e exclui. */
   readonly remove = output<void>();
   readonly editData = output<void>();
+  readonly history = output<void>();
   readonly openCable = output<string>();
   /** "Ver impacto": pede a ficha de impacto deste item. */
   readonly impact = output<void>();
+  /** Pede a ficha de impacto de uma porta PON: id da porta. */
+  readonly impactPort = output<string>();
   /** Pede o caminho do sinal de uma porta PON: id da fibra ligada a ela. */
   readonly tracePort = output<string>();
+  /** Abre o quadro de ligações das portas PON (`/olts/:id/ligacoes`, RI-59). */
+  readonly openLinks = output<void>();
 
   protected readonly countOptions = [1, 4, 8, 16];
   protected readonly newCount = signal(16);
@@ -126,30 +128,31 @@ export class OltSheetComponent {
     return `Envia sinal por ${fiberLabel(this.store.fiberIndex().get(port.fiberId))}`;
   }
 
+  protected moduleText(port: OltPortResponse): string {
+    return portModuleText(port);
+  }
+
+  /** Valores do módulo da porta, para a dica ("GPON classe C+ · saída +3 dBm · ONU até -30 dBm"). */
+  protected moduleHint(port: OltPortResponse): string {
+    const module = this.store.modules().find((item) => item.id === port.ponModuleId);
+    return module ? moduleDetail(module) : '';
+  }
+
+  protected setPortModule(port: OltPortResponse, moduleId: string | null): void {
+    this.store.setPortModule(port, moduleId);
+  }
+
+  /** O mesmo módulo na placa `slot` ou, com `null`, em todas as portas. */
+  protected setModuleInBulk(moduleId: string, slot: number | null): void {
+    this.store.setModuleInBulk(moduleId, slot);
+  }
+
   protected portStatus(port: OltPortResponse) {
     return portStatusDefinition(port.status);
   }
 
   protected addPorts(): void {
     this.store.addPorts(this.newSlot(), this.newCount());
-  }
-
-  protected linkFiber(port: OltPortResponse): void {
-    this.dialog
-      .open<FiberLinkDialogComponent, FiberLinkData, FiberLinkResult>(FiberLinkDialogComponent, {
-        data: {
-          title: `Placa ${port.slotNumber} · PON ${port.portNumber}`,
-          intro: 'Escolha a fibra do cabo que leva o sinal desta porta para a rede.',
-          slots: [{ label: 'Fibra', defaultEnd: 'A', current: port.fiberId }],
-          fibers: this.store.fiberIndex(),
-          confirmLabel: 'Ligar',
-        },
-        width: '560px',
-        maxWidth: '94vw',
-      })
-      .afterClosed()
-      .pipe(filter((result): result is FiberLinkResult => !!result))
-      .subscribe(({ choices: [choice] }) => this.store.linkPort(port, choice));
   }
 
   protected unlinkFiber(port: OltPortResponse): void {

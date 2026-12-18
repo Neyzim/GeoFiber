@@ -35,6 +35,24 @@ describe('BoardPanelComponent', { timeout: 20000 }, () => {
     expect(cancels).toBe(1);
   });
 
+  it('fibra que passa direto: "Cortar aqui" avisa; sem a opção, o botão não aparece', () => {
+    render({ kind: 'armed', title: 'Amarelo 2 escolhida', text: '', cut: 'cut' });
+    let cuts = 0;
+    fixture.componentInstance.cutFiber.subscribe(() => cuts++);
+    button('cortar')!.click();
+    expect(cuts).toBe(1);
+    expect(button('desfazer-corte')).toBeNull();
+  });
+
+  it('pedaço cortado: "Desfazer corte" avisa', () => {
+    render({ kind: 'armed', title: 'Verde 1 · chega escolhida', text: '', cut: 'uncut' });
+    let uncuts = 0;
+    fixture.componentInstance.uncutFiber.subscribe(() => uncuts++);
+    button('desfazer-corte')!.click();
+    expect(uncuts).toBe(1);
+    expect(button('cortar')).toBeNull();
+  });
+
   it('detalhe da emenda: fibras, perda, lugar, Desfazer fusão e Concluir', () => {
     render({ kind: 'splice', spliceId: 's1', from: 'CABO-01 Verde 1', to: 'CABO-02 Azul 4', loss: 'Perda não informada', place: 'Bandeja 1, posição 2' });
     expect(text()).toContain('CABO-01 Verde 1');
@@ -49,6 +67,27 @@ describe('BoardPanelComponent', { timeout: 20000 }, () => {
     button('concluir')!.click();
     button('rastrear')!.click();
     expect(events).toEqual(['undo', 'done', 'trace']);
+  });
+
+  it('ligação entre splitters: de onde para onde, Desfazer ligação e Concluir; só leitura sem desfazer', () => {
+    const view: PanelView = {
+      kind: 'feed',
+      from: 'Saída 1 do Splitter 1:2',
+      to: 'Splitter 1:8',
+      splitterId: 'up',
+      outputPortId: 'up-o1',
+    };
+    render(view);
+    expect(text()).toMatch(/Saída 1 do Splitter 1:2\s*→\s*Splitter 1:8/);
+    const events: string[] = [];
+    fixture.componentInstance.undoFeed.subscribe(() => events.push('undo'));
+    fixture.componentInstance.done.subscribe(() => events.push('done'));
+    button('desfazer-ligacao')!.click();
+    button('concluir')!.click();
+    expect(events).toEqual(['undo', 'done']);
+    fixture.componentRef.setInput('canEdit', false);
+    fixture.detectChanges();
+    expect(button('desfazer-ligacao')).toBeNull();
   });
 
   it('porta ocupada: cliente, Liberar e Abrir ficha', () => {

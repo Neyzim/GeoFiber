@@ -33,4 +33,18 @@ describeEndpoints(OltApi, [
     path: '/olts/o1/ports/p1',
   },
   { name: 'listCables', call: (api) => api.listCables('o1'), method: 'GET', path: '/olts/o1/cables' },
+  {
+    name: 'setPortModule',
+    call: (api) => api.setPortModule('o1', 'p1', { ponModuleId: 'm1' }),
+    method: 'PUT',
+    path: '/olts/o1/ports/p1/module',
+    body: { ponModuleId: 'm1' },
+  },
+  {
+    name: 'setModuleInBulk',
+    call: (api) => api.setModuleInBulk('o1', { ponModuleId: 'm1', slotNumber: 2 }),
+    method: 'PUT',
+    path: '/olts/o1/ports/module',
+    body: { ponModuleId: 'm1', slotNumber: 2 },
+  },
 ]);

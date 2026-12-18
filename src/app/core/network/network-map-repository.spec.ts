@@ -85,26 +85,34 @@ describe('NetworkMapRepository', () => {
     expect(repo.boxes().length).toBe(1);
   });
 
-  it('createCable saves START/END', () => {
+  const olt = { kind: 'olt' as const, id: 'o1' };
+  const ceo = { kind: 'box' as const, id: 'b1' };
+  const cto = { kind: 'box' as const, id: 'b2' };
+  const tubes = [{ tubeNumber: 1, capacity: 12, color: 'GREEN' as const }];
+
+  it('createCable saves the stops as START, PASS_THROUGH and END in order', () => {
     let result: CreateCableResult | undefined;
     repo
-      .createCable(cableBody, { start: { kind: 'olt', id: 'o1' }, end: { kind: 'box', id: 'b1' } })
+      .createCable(cableBody, { stops: [olt, ceo, cto] })
       .subscribe((value) => (result = value));
     http.expectOne({ method: 'POST', url: `${API}/cables` }).flush({ id: 'c1', ...cableBody });
     const put = http.expectOne({ method: 'PUT', url: `${API}/cables/c1/attachments` });
     expect(put.request.body).toEqual([
       { role: 'START', oltId: 'o1' },
-      { role: 'END', boxId: 'b1' },
+      { role: 'PASS_THROUGH', boxId: 'b1' },
+      { role: 'END', boxId: 'b2' },
     ]);
     put.flush([]);
-    expect(result?.attachmentsSaved).toBe(true);
+    expect(result).toEqual({
+      cable: { id: 'c1', ...cableBody },
+      attachmentsSaved: true,
+      structureSaved: null,
+    });
   });
 
   it('createCable keeps cable when attachments fail', () => {
     let result: CreateCableResult | undefined;
-    repo
-      .createCable(cableBody, { start: { kind: 'olt', id: 'o1' }, end: { kind: 'box', id: 'b1' } })
-      .subscribe((value) => (result = value));
+    repo.createCable(cableBody, { stops: [olt, ceo] }).subscribe((value) => (result = value));
     http.expectOne({ method: 'POST', url: `${API}/cables` }).flush({ id: 'c1', ...cableBody });
     http
       .expectOne({ method: 'PUT', url: `${API}/cables/c1/attachments` })
@@ -113,13 +121,43 @@ describe('NetworkMapRepository', () => {
     expect(repo.cables().length).toBe(1);
   });
 
-  it('createCable skips attachments with only start', () => {
+  it('createCable skips attachments with fewer than two stops', () => {
+    let result: CreateCableResult | undefined;
+    repo.createCable(cableBody, { stops: [olt] }).subscribe((value) => (result = value));
+    http.expectOne({ method: 'POST', url: `${API}/cables` }).flush({ id: 'c1', ...cableBody });
+    http.expectNone(`${API}/cables/c1/attachments`);
+    expect(result?.attachmentsSaved).toBeNull();
+  });
+
+  it('createCable builds tubes and fibers after the list', () => {
     let result: CreateCableResult | undefined;
     repo
-      .createCable(cableBody, { start: { kind: 'olt', id: 'o1' } })
+      .createCable(cableBody, { stops: [olt, ceo], tubes })
       .subscribe((value) => (result = value));
     http.expectOne({ method: 'POST', url: `${API}/cables` }).flush({ id: 'c1', ...cableBody });
-    expect(result?.attachmentsSaved).toBeNull();
+    http.expectOne({ method: 'PUT', url: `${API}/cables/c1/attachments` }).flush([]);
+    const post = http.expectOne({ method: 'POST', url: `${API}/cables/c1/structure` });
+    expect(post.request.body).toEqual({ tubes });
+    post.flush({});
+    expect(result?.attachmentsSaved).toBe(true);
+    expect(result?.structureSaved).toBe(true);
+  });
+
+  it('createCable still builds the tubes when the list fails, and reports each part', () => {
+    let result: CreateCableResult | undefined;
+    repo
+      .createCable(cableBody, { stops: [olt, ceo], tubes })
+      .subscribe((value) => (result = value));
+    http.expectOne({ method: 'POST', url: `${API}/cables` }).flush({ id: 'c1', ...cableBody });
+    http
+      .expectOne({ method: 'PUT', url: `${API}/cables/c1/attachments` })
+      .flush({ detail: 'x' }, { status: 409, statusText: 'Conflict' });
+    http
+      .expectOne({ method: 'POST', url: `${API}/cables/c1/structure` })
+      .flush({ detail: 'x' }, { status: 400, statusText: 'Bad Request' });
+    expect(result?.attachmentsSaved).toBe(false);
+    expect(result?.structureSaved).toBe(false);
+    expect(repo.cables().length).toBe(1);
   });
 
   it('moveElement rolls back on error', () => {

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { adminGuard, authGuard, guestGuard, platformGuard, tenantGuard } from './core/auth/auth-guards';
+import { adminGuard, authGuard, guestGuard, networkEditorGuard, platformGuard, tenantGuard } from './core/auth/auth-guards';
 
 export const routes: Routes = [
   {
@@ -25,6 +25,12 @@ export const routes: Routes = [
     title: 'Geo Fiber — Fusões',
   },
   {
+    path: 'olts/:oltId/ligacoes',
+    canActivate: [authGuard, tenantGuard],
+    loadComponent: () => import('./features/olt-links/olt-links-page').then((module) => module.OltLinksPage),
+    title: 'Geo Fiber — Ligações da OLT',
+  },
+  {
     // Telas de apoio (RI-50): mesma barra do app, sólida, e a tela numa coluna. Cada filha mantém as
     // próprias guardas; o layout só exige sessão.
     path: '',
@@ -33,12 +39,12 @@ export const routes: Routes = [
     children: [
       {
         path: 'modelos',
-        canActivate: [authGuard],
+        canActivate: [authGuard, networkEditorGuard],
         loadComponent: () =>
           import('./features/network-models/network-models-page').then(
             (module) => module.NetworkModelsPage,
           ),
-        title: 'Geo Fiber — Modelos de rede',
+        title: 'Geo Fiber — Modelos de caixas e cabos',
       },
       {
         path: 'importar',
@@ -55,6 +61,25 @@ export const routes: Routes = [
         canActivate: [authGuard, adminGuard],
         loadComponent: () => import('./features/users/users-page').then((module) => module.UsersPage),
         title: 'Geo Fiber — Usuários',
+      },
+      {
+        path: 'relatorios',
+        canActivate: [authGuard, tenantGuard],
+        loadComponent: () => import('./features/reports/reports-page').then((module) => module.ReportsPage),
+        title: 'Geo Fiber — Relatórios',
+      },
+      {
+        path: 'modulos-pon',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () =>
+          import('./features/pon-modules/pon-modules-page').then((module) => module.PonModulesPage),
+        title: 'Geo Fiber — Módulos da porta PON',
+      },
+      {
+        path: 'historico',
+        canActivate: [authGuard, adminGuard],
+        loadComponent: () => import('./features/history/history-page').then((module) => module.HistoryPage),
+        title: 'Geo Fiber — Histórico',
       },
       {
         path: 'plataforma',

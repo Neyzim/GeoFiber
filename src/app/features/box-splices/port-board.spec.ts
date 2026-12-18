@@ -38,10 +38,11 @@ function directGroup(): PortGroup {
 describe('PortBoardComponent', { timeout: 20000 }, () => {
   let fixture: ComponentFixture<PortBoardComponent>;
 
-  function render(groups: PortGroup[]) {
+  function render(groups: PortGroup[], canEdit = true) {
     TestBed.configureTestingModule({ imports: [PortBoardComponent] });
     fixture = TestBed.createComponent(PortBoardComponent);
     fixture.componentRef.setInput('groups', groups);
+    fixture.componentRef.setInput('canEdit', canEdit);
     fixture.detectChanges();
   }
 
@@ -58,6 +59,13 @@ describe('PortBoardComponent', { timeout: 20000 }, () => {
     expect(el().querySelectorAll('path[data-fan]').length).toBe(8);
     expect(el().textContent).toContain('Splitter 1:8');
     expect(el().textContent).toContain('Sem fibra na entrada');
+  });
+
+  it('entrada alimentada por outro splitter mostra de onde vem o sinal', () => {
+    render([{ ...splitterGroup(), inputFeed: 'Splitter 1:2 · saída 1' }]);
+    const input = el().querySelector('.ports__input');
+    expect(input?.textContent).toContain('Entrada: Splitter 1:2 · saída 1');
+    expect(input?.classList.contains('ports__input--none')).toBe(false);
   });
 
   it('leque da porta ocupada na cor da fibra de entrada; livre tracejado', () => {
@@ -89,6 +97,12 @@ describe('PortBoardComponent', { timeout: 20000 }, () => {
     fixture.componentInstance.addSplitter.subscribe(() => added++);
     el().querySelector<HTMLButtonElement>('[data-action="add-splitter"]')!.click();
     expect(added).toBe(1);
+  });
+
+  it('visualizador vê o aviso, mas não "+ Splitter" (RI-53)', () => {
+    render([directGroup()], false);
+    expect(el().textContent).toContain('Esta CTO atende direto pelas fibras do cabo.');
+    expect(el().querySelector('[data-action="add-splitter"]')).toBeNull();
   });
 
   it('com splitter, sem aviso e sem "+ Splitter"', () => {

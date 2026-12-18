@@ -18,6 +18,11 @@
           <mat-icon>edit</mat-icon>
         </button>
       }
+      @if (canSeeHistory()) {
+        <button mat-icon-button type="button" matTooltip="Ver histórico" aria-label="Ver histórico" (click)="history.emit()">
+          <mat-icon>history</mat-icon>
+        </button>
+      }
       <button mat-icon-button type="button" matTooltip="Fechar ficha" aria-label="Fechar ficha" (click)="closed.emit()">
         <mat-icon>close</mat-icon>
       </button>

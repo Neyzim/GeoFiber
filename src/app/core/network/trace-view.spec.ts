@@ -1,5 +1,15 @@
-import type { TraceBranch, TraceBreakReason, TraceStatus } from '../api/trace-types';
-import { branchLine, breakMessage, fiberText, headline, parseTraceQuery, splitterSummary, stepKindLabel } from './trace-view';
+import type { TraceBranch, TraceBreak, TraceBreakReason, TraceStatus, TraceStep } from '../api/trace-types';
+import {
+  branchLine,
+  breakMessage,
+  fiberText,
+  headline,
+  parseTraceQuery,
+  splitterSummary,
+  stepKindLabel,
+  traceTrunk,
+  trunkBreaks,
+} from './trace-view';
 
 describe('trace-view', () => {
   it('traduz cada motivo de quebra para uma frase pt-BR', () => {
@@ -8,7 +18,10 @@ describe('trace-view', () => {
       ['NO_SIGNAL', 'Esta porta não recebe sinal.'],
       ['NO_CUSTOMER', 'Esta porta não atende nenhum cliente.'],
       ['LOOP', 'Este caminho volta sobre si mesmo.'],
-      ['DEPTH_LIMIT', 'O caminho é longo demais para mostrar tudo.'],
+      [
+        'DEPTH_LIMIT',
+        'A rede a partir daqui é grande demais para mostrar tudo de uma vez. Abra uma saída para ver o resto.',
+      ],
     ];
     for (const [reason, text] of cases) {
       expect(breakMessage(reason)).toBe(text);
@@ -37,6 +50,47 @@ describe('trace-view', () => {
     expect(branchLine(one)).toBe('Saída 2: 1 cliente');
     expect(branchLine(free)).toBe('Saída 2: livre');
     expect(branchLine(broken)).toBe('Saída 5: interrompida');
+    expect(branchLine({ outputNumber: 1, status: 'CONNECTED', customerCount: 0, traceRef: 'r' })).toBe(
+      'Saída 1: ligada, sem clientes',
+    );
+  });
+
+  it('conta as saídas ligadas sem clientes no resumo do splitter', () => {
+    const branches: TraceBranch[] = [
+      { outputNumber: 1, status: 'CUSTOMERS', customerCount: 3 },
+      { outputNumber: 2, status: 'CONNECTED', customerCount: 0 },
+      { outputNumber: 3, status: 'FREE', customerCount: 0 },
+      { outputNumber: 4, status: 'FREE', customerCount: 0 },
+    ];
+
+    expect(splitterSummary(branches)).toBe('4 saídas: 1 com cliente, 2 livres, 1 ligadas sem clientes');
+  });
+
+  it('descreve a saída cortada pelo limite e a conta no resumo', () => {
+    const cut: TraceBranch = { outputNumber: 51, status: 'TRUNCATED', customerCount: 0, traceRef: 'p' };
+    expect(branchLine(cut)).toBe('Saída 51: abra para ver os clientes');
+    expect(splitterSummary([{ outputNumber: 1, status: 'FREE', customerCount: 0 }, cut])).toBe(
+      '2 saídas: 0 com cliente, 1 livres, 1 para abrir à parte',
+    );
+  });
+
+  it('fica só com as quebras do tronco e com o aviso de limite', () => {
+    const breaks: TraceBreak[] = [
+      { reason: 'NO_SIGNAL' },
+      { reason: 'NO_CUSTOMER', branchOutput: 1 },
+      { reason: 'NO_CONNECTION', branchOutput: 2 },
+      { reason: 'DEPTH_LIMIT', branchOutput: 3 },
+    ];
+    expect(trunkBreaks(breaks).map((b) => b.reason)).toEqual(['NO_SIGNAL', 'DEPTH_LIMIT']);
+  });
+
+  it('separa o tronco: os passos antes do primeiro ramo de splitter', () => {
+    const step = (stepId: string, outputNumber?: number): TraceStep => ({ kind: 'CABLE', stepId, outputNumber });
+    const tree = [step('0'), step('1'), step('2', 1), step('3'), step('4', 2)];
+
+    expect(traceTrunk(tree).map((s) => s.stepId)).toEqual(['0', '1']);
+    expect(traceTrunk([step('0'), step('1')]).map((s) => s.stepId)).toEqual(['0', '1']);
+    expect(traceTrunk([step('0', 1), step('1', 2)])).toEqual([]);
   });
 
   it('resume o splitter e trata caso sem saída ligada', () => {

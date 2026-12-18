@@ -102,18 +102,32 @@ describe('UsersPage', { timeout: 20000 }, () => {
     expect(row(fixture, 'u1').textContent).not.toContain('(você)');
   });
 
-  it('técnico ativo pode virar administrador; administrador pode virar técnico; a própria conta não', () => {
-    const { fixture, store } = setup();
+  it('"Mudar papel" só para contas ativas que não são a própria', () => {
+    const { fixture } = setup();
     expect(row(fixture, 'u0').querySelector('[data-action="papel"]')).toBeNull();
     expect(row(fixture, 'u2').querySelector('[data-action="papel"]')).toBeNull();
-    const button = row(fixture, 'u1').querySelector<HTMLElement>('[data-action="papel"]')!;
-    expect(button.textContent).toContain('Tornar administrador');
-    button.click();
-    expect(store.setRole).toHaveBeenCalledWith(maria, 'ADMIN');
+    expect(row(fixture, 'u1').querySelector('[data-action="papel"]')!.textContent).toContain('Mudar papel');
+  });
 
-    store.users.set([admin, { ...maria, role: 'ADMIN' }]);
+  it('"Mudar papel" lista os três papéis com o atual desativado (RI-53)', () => {
+    const { fixture } = setup();
+    row(fixture, 'u1').querySelector<HTMLElement>('[data-action="papel"]')!.click();
     fixture.detectChanges();
-    expect(row(fixture, 'u1').querySelector('[data-action="papel"]')!.textContent).toContain('Tornar técnico');
+    const item = (role: string) =>
+      document.querySelector<HTMLButtonElement>(`.cdk-overlay-container [data-role="${role}"]`)!;
+    expect(item('ADMIN').textContent).toContain('Administrador');
+    expect(item('MEMBER').textContent).toContain('Técnico');
+    expect(item('VIEWER').textContent).toContain('Visualizador');
+    expect(item('MEMBER').disabled).toBe(true);
+    expect(item('VIEWER').disabled).toBe(false);
+  });
+
+  it('escolher Visualizador muda o papel', () => {
+    const { fixture, store } = setup();
+    row(fixture, 'u1').querySelector<HTMLElement>('[data-action="papel"]')!.click();
+    fixture.detectChanges();
+    document.querySelector<HTMLElement>('.cdk-overlay-container [data-role="VIEWER"]')!.click();
+    expect(store.setRole).toHaveBeenCalledWith(maria, 'VIEWER');
   });
 
   it('desativar pede confirmação', () => {

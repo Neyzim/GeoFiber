@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal } from '@angular/core';
 import { CableRole, InfrastructureStatus } from '../api/api-types';
+import { AuthSession } from '../auth/auth-session';
 import { MapCable, MapElement } from './map-element';
 import { NetworkMapRepository } from './network-map-repository';
 import { ElementGroup } from './network-catalog';
@@ -17,8 +18,8 @@ export type LegendGroupKey = ElementGroup | CableRole;
 export class NetworkMapState {
   private readonly repository = inject(NetworkMapRepository);
 
-  /** Ferramentas de edição liberadas. Sempre `true` até existir autenticação. */
-  readonly canEdit = signal(true);
+  /** Ferramentas de edição liberadas: segue o papel (Administrador e Técnico editam; RI-53). */
+  readonly canEdit = inject(AuthSession).canEditNetwork;
 
   private readonly _selection = signal<Selection>(null);
   private readonly _search = signal('');

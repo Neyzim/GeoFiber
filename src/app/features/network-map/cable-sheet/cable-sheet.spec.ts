@@ -38,6 +38,10 @@ function fakeStore() {
           { id: 'f1', numberInTube: 1, absoluteNumber: 1, color: 'GREEN' as const, status: 'OCCUPIED' as const, ends: [] },
           { id: 'f2', numberInTube: 2, absoluteNumber: 2, color: 'YELLOW' as const, status: 'AVAILABLE' as const, ends: [] },
         ],
+        numbers: [
+          { numberInTube: 1, status: 'OCCUPIED' as const },
+          { numberInTube: 2, status: 'AVAILABLE' as const },
+        ],
       },
     ]),
     fiberCount: signal(2),
@@ -72,6 +76,13 @@ describe('CableSheetComponent', { timeout: 20000 }, () => {
     fixture.componentRef.setInput('cable', fakeCable());
     fixture.componentRef.setInput('canEdit', true);
     fixture.detectChanges();
+  });
+
+  it('sem canEdit informado, não oferece edição (padrão seguro, RI-53)', () => {
+    const bare = TestBed.createComponent(CableSheetComponent);
+    bare.componentRef.setInput('cable', fakeCable());
+    bare.detectChanges();
+    expect((bare.nativeElement as HTMLElement).querySelector('button[aria-label="Editar dados"]')).toBeFalsy();
   });
 
   it('shows the Resumo and Fibras tabs', () => {
@@ -141,5 +152,27 @@ describe('CableSheetComponent', { timeout: 20000 }, () => {
     expect(text()).toContain('1/2 em uso');
     const head = (fixture.nativeElement as HTMLElement).querySelector('.sheet__tube-head');
     expect(head?.querySelectorAll('app-fiber-dot').length).toBeGreaterThan(0);
+  });
+
+  it('com canSeeHistory e sem canEdit, o menu oferece só Ver histórico e emite history', async () => {
+    fixture.componentRef.setInput('canEdit', false);
+    fixture.componentRef.setInput('canSeeHistory', true);
+    fixture.detectChanges();
+    const emitted = vi.fn();
+    fixture.componentInstance.history.subscribe(emitted);
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('button[aria-label="Mais ações"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('[data-action="excluir"]')).toBeFalsy();
+    document.querySelector<HTMLElement>('[data-action="historico"]')!.click();
+    expect(emitted).toHaveBeenCalled();
+  });
+
+  it('sem canSeeHistory, não oferece Ver histórico', async () => {
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('button[aria-label="Mais ações"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('[data-action="historico"]')).toBeFalsy();
+    expect(document.querySelector('[data-action="excluir"]')).toBeTruthy();
   });
 });

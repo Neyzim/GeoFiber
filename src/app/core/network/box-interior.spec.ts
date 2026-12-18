@@ -73,6 +73,16 @@ describe('splitters', () => {
     expect(splitterLabel({ ratio: 'RATIO_1_2', balanced: false })).toBe(
       'Splitter 1:2 (desbalanceado)',
     );
+    expect(
+      splitterLabel({
+        ratio: 'RATIO_1_2',
+        balanced: false,
+        ports: [
+          { portNumber: 2, direction: 'OUTPUT', sharePercent: 10 },
+          { portNumber: 3, direction: 'OUTPUT', sharePercent: 90 },
+        ],
+      }),
+    ).toBe('Splitter 1:2 10/90 (desbalanceado)');
     expect(outputNumber({ portNumber: 2 })).toBe(1);
   });
 });
