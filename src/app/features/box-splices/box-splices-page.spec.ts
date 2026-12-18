@@ -472,19 +472,29 @@ describe('BoxSplicesPage', { timeout: 30000 }, () => {
         customers: [],
       },
     });
-    const { fixture, dialog } = render({ store, dialogResult: { ratio: 'RATIO_1_16', connectorized: true } });
+    const { fixture, dialog } = render({ store, dialogResult: { ratio: 'RATIO_1_16', connectorized: true, balanced: true } });
     click(fixture, '[data-action="add-splitter"]');
     expect(dialog.open).toHaveBeenCalled();
-    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_16', true, true);
+    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_16', true, true, undefined);
   });
 
   it('+ Splitter com saídas para fusões', () => {
     const store = fakeBoxStore({
       overview: { ...CTO_OVERVIEW, splitters: [], servicePorts: [{ id: 'p1', portNumber: 1, status: 'FREE', fiberId: 'a1' }], customers: [] },
     });
-    const { fixture } = render({ store, dialogResult: { ratio: 'RATIO_1_8', connectorized: false } });
+    const { fixture } = render({ store, dialogResult: { ratio: 'RATIO_1_8', connectorized: false, balanced: true } });
     click(fixture, '[data-action="add-splitter"]');
-    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, false);
+    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_8', true, false, undefined);
+  });
+
+  it('+ Splitter desbalanceado leva a proporção', () => {
+    const store = fakeBoxStore({
+      overview: { ...CTO_OVERVIEW, splitters: [], servicePorts: [{ id: 'p1', portNumber: 1, status: 'FREE', fiberId: 'a1' }], customers: [] },
+    });
+    const dialogResult = { ratio: 'RATIO_1_2', connectorized: false, balanced: false, outputShares: [10, 90] };
+    const { fixture } = render({ store, dialogResult });
+    click(fixture, '[data-action="add-splitter"]');
+    expect(store.addSplitter).toHaveBeenCalledWith('RATIO_1_2', false, false, [10, 90]);
   });
 
   it('trocar de caixa volta às colunas padrão da caixa nova', () => {

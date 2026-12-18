@@ -310,6 +310,25 @@ portas ocupadas").
 - Nas outras caixas do cabo aparece só a parte da fibra que passa por ali. Enquanto houver fibra
   cortada numa caixa, ela não pode sair da lista de caixas do cabo nem mudar de lugar nela.
 
+**Splitter desbalanceado (porcentagem de cada saída)**
+
+- Um splitter **desbalanceado** divide o sinal em partes diferentes. O 1:2 de derivação é o mais comum:
+  "10/90" quer dizer que a saída 1 leva 10% do sinal (para a caixa) e a saída 2 leva 90% (segue para a
+  próxima caixa).
+- Ao criar ("+ Splitter" na tela de fusões, ou "Novo splitter" na ficha com **Balanceado** desligado),
+  escolha a proporção. No 1:2, há uma lista (a saída 1 é sempre a menor) e "Outra" para digitar. Nas
+  outras divisões, as saídas já vêm com partes iguais: mude só a que for diferente e toque em **Dividir o
+  resto igualmente**. Elas precisam somar 100%.
+- Para **atender clientes**, o comum é todas as portas receberem o mesmo sinal. Se uma parte do sinal segue
+  para outra caixa, use um 1:2 desbalanceado (saídas para fusões) e ligue a saída menor na entrada de um 1:8
+  balanceado (saídas para clientes). A tela lembra disso ao criar.
+- O nome mostra a proporção ("Splitter 1:2 10/90") e cada saída a sua parte ("Saída 1 · 10%").
+- **Perda de cada saída:** a ficha da caixa mostra quanto sinal cada saída perde. Sem valor informado,
+  vale um **padrão** de referência ("Perda 10,5 dB (padrão)"). Se você souber o valor do fabricante,
+  toque em **Perda da saída** e informe; em branco, volta ao padrão.
+- Splitter desbalanceado cadastrado antes disso aparece com "Proporção das saídas não informada": toque em
+  **Informar proporção**.
+
 **Splitter ligado em splitter (derivação)**
 
 - Para documentar uma derivação (por exemplo, um 1:2 desbalanceado cuja saída menor entra num 1:8 na

@@ -143,6 +143,24 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
   desfazer fica no painel que abre ao tocar numa das duas portas. No histórico aparece só "Ligada a
   outro splitter" (Sim/Não) e a perda, sem o id da outra porta.
 
+## Orçamento óptico, etapa 1: splitters (roteiro §1.3, item 13)
+
+- **A perda padrão é calculada no backend** e só mostrada na tela (`defaultAttenuationDb`), como pede o
+  design aprovado: o número tem que ser o mesmo na ficha, no rastreio e nos relatórios. Valores de
+  referência fixos (tabela do balanceado e `10·log10(100/%) + 0,5`); a configuração por provedor vem com a
+  etapa 2.
+- **Desbalanceado novo exige as porcentagens**; os antigos continuam válidos sem elas e a tela pede
+  "Informar proporção". Num desbalanceado, o `PUT` sem porcentagens mantém as atuais, para a troca de tipo
+  (clientes/fusões) não precisar reenviá-las.
+- **Partes iguais são só o ponto de partida** nas divisões acima de 1:2: dá para gravar assim, e a tela
+  avisa que todas as saídas estão iguais. O aviso para clientes (1:2 + balanceado) orienta, sem bloquear.
+- **Nomes com "1:2"**, como o resto da tela, e não "1x2" do design. O balanceado continua sem a palavra
+  "balanceado" no quadro de fusões ("Splitter 1:8") e com ela na ficha, como antes.
+- **A perda da saída é editada só na ficha da caixa**; a tela de fusões mostra a porcentagem de cada saída,
+  mas não a perda. O design pedia as duas; ficou para quando o sinal esperado aparecer na tela de fusões.
+- A opção "entrada = saída de outro splitter" do design já existe pela RI-63 (arrastar na tela de fusões);
+  a ficha da caixa não ganhou uma segunda forma de fazer isso.
+
 ## Desempenho do rastreio e do impacto (roteiro §1.3, item 11)
 
 - Medido no backend com uma rede de 2 OLTs × 16 portas PON, cascata 1:8 + 1:8 e 2.048 clientes: o

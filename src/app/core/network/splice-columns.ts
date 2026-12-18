@@ -9,6 +9,7 @@ import { CableView, FiberRow, boxFiberMap, splitterPortName, splitterShort } fro
 import { opticalColor } from './optical-catalog';
 import { isConnectorized } from './port-board';
 import { defaultSpliceCables, fiberPick } from './splice-board';
+import { outputShareText } from './splitter-shares';
 
 /** Coluna do quadro: tubo de um cabo, splitter ou (na OLT) as portas PON de uma placa. */
 export type ColumnSource =
@@ -89,6 +90,12 @@ export function columnOptions(overview: BoxOverviewResponse, index: FiberIndex):
     return { key: sourceKey(source), label: isConnectorized(splitter) ? `${name} · entrada` : name, source, tubes: [] };
   });
   return [...cables, ...splitterOptions];
+}
+
+/** "Saída 1 · 10%" no desbalanceado (RI-65). */
+function withShare(label: string, port: { sharePercent?: number }): string {
+  const share = outputShareText(port);
+  return share ? `${label} · ${share}` : label;
 }
 
 function two(n: number): string {
@@ -183,7 +190,7 @@ function splitterRows(
     const input = port.direction === 'INPUT';
     const base = {
       key: rowKey(endpoint),
-      label: input ? 'Entrada' : `Saída ${outputNumber(port)}`,
+      label: input ? 'Entrada' : withShare(`Saída ${outputNumber(port)}`, port),
       number: input ? '' : two(outputNumber(port)),
       endpoint,
     };

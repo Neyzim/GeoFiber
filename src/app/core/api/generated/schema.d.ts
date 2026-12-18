@@ -1347,6 +1347,16 @@ export interface components {
              * @description Perda da ligação entre splitters, em dB
              */
             linkAttenuationDb?: number;
+            /**
+             * Format: double
+             * @description Saída do desbalanceado: porcentagem do sinal que sai por ela (RN-48); nula na entrada, no balanceado e no desbalanceado antigo sem porcentagens
+             */
+            sharePercent?: number;
+            /**
+             * Format: double
+             * @description Saída: perda padrão em dB, pela tabela (balanceado) ou pela porcentagem (desbalanceado); nula na entrada e sem porcentagem. A perda gravada (attenuationDb) vence
+             */
+            defaultAttenuationDb?: number;
         };
         SplitterFeedRequest: {
             /**
@@ -1612,6 +1622,14 @@ export interface components {
             createServicePorts?: boolean;
             /** @description Conectorizado: cada saída vira uma porta de atendimento e não recebe fibra (só em CTO). Padrão: true em CTO, false nas demais. No PUT, ausente mantém o tipo; trocar exige saídas sem fibra e sem cliente */
             connectorized?: boolean;
+            /**
+             * @description Desbalanceado (RN-48): porcentagem de cada saída, na ordem 1..N, somando 100. Obrigatório ao criar desbalanceado e ao trocar de balanceado para desbalanceado; no PUT de um desbalanceado, ausente mantém. Balanceado não aceita
+             * @example [
+             *       10,
+             *       90
+             *     ]
+             */
+            outputShares?: number[];
         };
         SplitterResponse: {
             /** Format: uuid */

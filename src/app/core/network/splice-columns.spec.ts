@@ -131,6 +131,21 @@ describe('splice-columns', () => {
     expect(rows[1]).toMatchObject({ state: 'free', key: 's:sp1-o1', number: '01' });
   });
 
+  it('splitter desbalanceado: a porcentagem de cada saída e a proporção no nome', () => {
+    const { overview, index } = build(false);
+    const shares = [10, 20, 30, 40];
+    overview.splitters = (overview.splitters ?? []).map((splitter) => ({
+      ...splitter,
+      balanced: false,
+      ports: (splitter.ports ?? []).map((port) =>
+        port.direction === 'OUTPUT' ? { ...port, sharePercent: shares[(port.portNumber ?? 2) - 2] } : port,
+      ),
+    }));
+    const rows = columnRows(overview, index, { kind: 'splitter', splitterId: 'sp1' }, new Set());
+    expect(rows.map((r) => r.label)).toEqual(['Entrada', 'Saída 1 · 10%', 'Saída 2 · 20%', 'Saída 3 · 30%', 'Saída 4 · 40%']);
+    expect(columnOptions(overview, index).find((o) => o.source.kind === 'splitter')?.label).toBe('Splitter 1:4 desbalanceado');
+  });
+
   it('splitter conectorizado: só a entrada', () => {
     const { overview, index } = build(true);
     const rows = columnRows(overview, index, { kind: 'splitter', splitterId: 'sp1' }, new Set());

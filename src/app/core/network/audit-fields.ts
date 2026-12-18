@@ -66,6 +66,7 @@ const LABELS: Readonly<Record<string, string>> = {
   endBoxId: 'Termina num corte',
   linkedPortId: 'Ligada a outro splitter',
   linkAttenuationDb: 'Perda da ligação',
+  sharePercent: 'Porcentagem da saída',
   color: 'Cor',
   sequenceNumber: 'Ordem',
   ratio: 'Divisão',
@@ -210,6 +211,8 @@ function valueText(kind: AuditKind | undefined, key: string, value: unknown): st
       return text === 'A' || text === 'B' ? text : EMPTY;
     case 'lengthMeters':
       return typeof value === 'number' ? lengthText(value) : text;
+    case 'sharePercent':
+      return typeof value === 'number' ? `${value.toLocaleString('pt-BR')}%` : text;
     case 'attenuationDb':
     case 'linkAttenuationDb':
       return typeof value === 'number' ? `${value.toLocaleString('pt-BR')} dB` : text;

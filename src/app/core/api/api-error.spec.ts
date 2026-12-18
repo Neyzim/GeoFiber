@@ -124,6 +124,11 @@ describe('parseApiError', () => {
     ['Splitters must be in the same box', 'Os dois splitters precisam estar na mesma caixa.'],
     ['Splitter port is not free', 'Essa porta do splitter já está em uso.'],
     ['This link would make a loop', 'Essa ligação faria o sinal voltar para o mesmo splitter.'],
+    ['Unbalanced splitters need the share of each output', 'Informe a porcentagem de cada saída do splitter desbalanceado.'],
+    ['Output shares must have 4 values', 'Informe uma porcentagem para cada uma das 4 saídas.'],
+    ['Output shares must add up to 100', 'As porcentagens das saídas precisam somar 100%.'],
+    ['Each output share must be between 0 and 100', 'Cada porcentagem fica entre 0 e 100.'],
+    ['Balanced splitters take no output shares', 'Splitter balanceado não leva porcentagens: todas as saídas recebem o mesmo sinal.'],
     [
       'Splitter port is linked to another splitter',
       'Essa porta está ligada a outro splitter; desfaça essa ligação antes.',

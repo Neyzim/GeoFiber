@@ -6,6 +6,15 @@
   gap: 4px;
 }
 
+// Desbalanceado sem proporção (RI-65): aviso em tom de alerta, sem caixa colorida.
+.box__row--warn {
+  color: var(--gf-status-alert);
+}
+
+.box__shares {
+  margin-top: 8px;
+}
+
 .box__splice {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

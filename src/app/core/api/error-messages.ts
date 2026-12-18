@@ -57,6 +57,21 @@ const TRANSLATIONS: readonly DetailTranslation[] = [
   fixed(/^Splitters must be in the same box$/, 'Os dois splitters precisam estar na mesma caixa.'),
   fixed(/^Splitter port is not free$/, 'Essa porta do splitter já está em uso.'),
   fixed(/^This link would make a loop$/, 'Essa ligação faria o sinal voltar para o mesmo splitter.'),
+  // Porcentagem das saídas do splitter desbalanceado (RN-48).
+  fixed(
+    /^Unbalanced splitters need the share of each output$/,
+    'Informe a porcentagem de cada saída do splitter desbalanceado.',
+  ),
+  {
+    pattern: /^Output shares must have (\d+) values$/,
+    message: (m) => `Informe uma porcentagem para cada uma das ${m[1]} saídas.`,
+  },
+  fixed(/^Output shares must add up to 100$/, 'As porcentagens das saídas precisam somar 100%.'),
+  fixed(/^Each output share must be between 0 and 100$/, 'Cada porcentagem fica entre 0 e 100.'),
+  fixed(
+    /^Balanced splitters take no output shares$/,
+    'Splitter balanceado não leva porcentagens: todas as saídas recebem o mesmo sinal.',
+  ),
   fixed(
     /^Splitter port is linked to another splitter$/,
     'Essa porta está ligada a outro splitter; desfaça essa ligação antes.',

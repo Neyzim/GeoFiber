@@ -120,6 +120,15 @@ describe('audit-fields', () => {
       ]);
     });
 
+    it('porcentagem da saída do splitter desbalanceado', () => {
+      expect(afterOf('SPLITTER_PORT', 'sharePercent', 10)).toEqual({
+        key: 'sharePercent',
+        label: 'Porcentagem da saída',
+        before: '',
+        after: '10%',
+      });
+    });
+
     it('rótulos por chave e por tipo', () => {
       const label = (kind: AuditKind, key: string) => afterOf(kind, key, 'x')?.label;
       expect(label('BOX', 'type')).toBe('Tipo');

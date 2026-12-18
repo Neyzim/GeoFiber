@@ -102,7 +102,9 @@ Os itens 3 a 8 vieram das anotações do teste ([`ROTEIRO-TESTE-USABILIDADE.md`]
     partes) e saída de um splitter ligada direto na entrada de outro. Sem isso, a derivação com
     desbalanceados não pode ser documentada; vem antes do item 13. Feito: sangria (RI-62) e splitter
     ligado em splitter (RI-63).
-13. **Orçamento óptico, etapa 1: splitters** (desbalanceados e perda por saída). O design já foi aprovado.
+13. **Orçamento óptico, etapa 1: splitters** (desbalanceados e perda por saída). Feito: RI-65 (backend
+    RN-48); a ligação splitter → splitter já tinha vindo com a RI-63. A etapa 2 (sinal esperado) depende
+    do item 14.
 14. **Módulo da porta PON (SFP).** Cada porta da OLT diz qual módulo usa: tecnologia (GPON, XGS-PON) e
    classe (B+, C+, C++). Da classe vêm a potência de saída e a sensibilidade, que são o começo e o limite
    do cálculo de sinal. Cada provedor tem sua lista de modelos, e a porta escolhe um deles.
@@ -691,6 +693,27 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   caixa com bandeja e sem cabo não podia ser excluída (o backend recusa excluir caixa com bandeja) e a
   bandeja não tinha onde ser apagada. Na aba Portas da CTO o rodapé continua escondido; para o
   visualizador, só aparece se houver bandeja.
+- **RI-65 Splitter desbalanceado: porcentagem e perda de cada saída** (roteiro §1.3, item 13; backend
+  RN-48). Criar um splitter desbalanceado pede a porcentagem de cada saída (`outputShares`), no "+ Splitter"
+  da tela de fusões (escolha "Balanceado" / "Desbalanceado") e no "Novo splitter" da ficha da caixa (com
+  "Balanceado" desligado). No 1:2, uma lista com a saída 1 menor (1/99, 2/98, 5/95, 10/90 … 45/55; padrão
+  10/90) ou "Outra" (digita a saída 1, a 2 é o resto); nas outras divisões, uma porcentagem por saída,
+  que já vem em partes iguais (1:8 = 12,5% cada), com o aviso "Todas as saídas estão iguais. Mude a que for
+  diferente."; **Dividir o resto igualmente** mantém as saídas mudadas e reparte o que falta para 100 entre
+  as outras (desligado sem saída mudada ou sem resto). Com as saídas para clientes, fora do 1:2, um aviso
+  sugere o 1:2 desbalanceado (saídas para fusões) ligado num balanceado (saídas para clientes); não impede criar.
+  Enquanto não somam 100 (± 0,5), aparece "As porcentagens somam N%; precisam somar 100%." e o botão de
+  criar fica desligado (`validateShares`, `splitter-shares-field`).
+  - **Nomes:** "Splitter 1:2 10/90" (1:2 com porcentagens) e "Splitter 1:4 desbalanceado" (outras divisões
+    ou sem porcentagens) no quadro de fusões e nas portas; na ficha, "Splitter 1:2 10/90 (desbalanceado)".
+    O balanceado continua "Splitter 1:8". Cada saída: "Saída 1 · 10%" (quadro de fusões e ficha).
+  - **Perda de cada saída**, na ficha da caixa: "Perda 10,5 dB (padrão)" (o padrão vem do backend,
+    `defaultAttenuationDb`) ou "Perda 9,8 dB" (gravada). O botão "Perda da saída" (quem edita) abre um
+    campo com o padrão como dica; em branco volta ao padrão. A fibra ligada à porta não muda.
+  - **Desbalanceado antigo**, sem porcentagens: "Proporção das saídas não informada: a perda de cada saída
+    fica sem padrão." e, para quem edita, **Informar proporção**. Num desbalanceado com porcentagens, o
+    botão "Proporção das saídas" troca a proporção (`PUT` com `outputShares`, mantendo o tipo).
+  - No histórico, "Porcentagem da saída" ("10%"). Os erros do backend têm mensagens próprias.
 
 ---
 

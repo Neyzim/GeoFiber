@@ -369,5 +369,41 @@ describe('BoxSheetStore', () => {
         connectorized: false,
       });
     });
+
+    it('addSplitter desbalanceado envia a porcentagem de cada saída', () => {
+      const { store, splitterApi } = setup();
+      store.open('b1');
+      store.addSplitter('RATIO_1_2', false, false, [10, 90]);
+      expect(splitterApi.create).toHaveBeenCalledWith('b1', {
+        ratio: 'RATIO_1_2',
+        balanced: false,
+        connectorized: false,
+        outputShares: [10, 90],
+      });
+    });
+
+    it('setSplitterShares informa a proporção mantendo o tipo', () => {
+      const { store, splitterApi, notifications } = setup();
+      store.open('b1');
+      store.setSplitterShares({ id: 'sp1', ratio: 'RATIO_1_2', connectorized: false }, [20, 80]);
+      expect(splitterApi.update).toHaveBeenCalledWith('b1', 'sp1', {
+        ratio: 'RATIO_1_2',
+        balanced: false,
+        connectorized: false,
+        outputShares: [20, 80],
+      });
+      expect(notifications.success).toHaveBeenCalledWith('Proporção gravada.');
+    });
+
+    it('setSplitterPortLoss grava a perda e mantém a fibra; vazio volta ao padrão', () => {
+      const { store, splitterApi, notifications } = setup();
+      store.open('b1');
+      const port = { id: 'o1', direction: 'OUTPUT' as const, fiberId: 'f9', fiberEnd: 'A' as const, attenuationDb: 10 };
+      store.setSplitterPortLoss('sp1', port, 9.8);
+      expect(splitterApi.updatePort).toHaveBeenCalledWith('sp1', 'o1', { attenuationDb: 9.8, fiberId: 'f9', fiberEnd: 'A' });
+      expect(notifications.success).toHaveBeenCalledWith('Perda da saída gravada.');
+      store.setSplitterPortLoss('sp1', { id: 'o2', direction: 'OUTPUT' }, null);
+      expect(splitterApi.updatePort).toHaveBeenLastCalledWith('sp1', 'o2', {});
+    });
   });
 });

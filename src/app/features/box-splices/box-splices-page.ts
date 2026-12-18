@@ -634,7 +634,7 @@ export class BoxSplicesPage {
       })
       .afterClosed()
       .subscribe((result) => {
-        if (result?.ratio) this.store.addSplitter(result.ratio, true, result.connectorized);
+        if (result?.ratio) this.store.addSplitter(result.ratio, result.balanced, result.connectorized, result.outputShares);
       });
   }
 
