@@ -292,7 +292,9 @@ portas ocupadas").
 - **Bandejas:** não é preciso criar bandeja antes de emendar: a primeira fusão cria uma com 12
   posições, e outra quando a anterior enche. O rodapé mostra cada bandeja com a ocupação
   ("Bandeja 1 · 3/12"); o número de posições pode ser trocado (12 ou 24), sem ficar abaixo das usadas.
-  **+ Bandeja** cria a próxima antes de emendar. Uma bandeja vazia tem **Excluir**. O campo "Quantas
+  **+ Bandeja** cria a próxima antes de emendar. Uma bandeja vazia tem **Excluir**. O rodapé aparece
+  mesmo quando nenhum cabo chega à caixa: se a caixa não deixa ser excluída por causa de uma bandeja,
+  abra **Ver fusões**, aba Fusões, e exclua a bandeja ali. O campo "Quantas
   bandejas cabem" do cadastro da caixa (CEO ou CTO, opcional) é o limite: chegando nele, o "+ Bandeja"
   fica desligado e diz "Cabem N bandejas nesta caixa.".
 

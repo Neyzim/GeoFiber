@@ -277,7 +277,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   se houver; abre no primeiro cabo que chega. Cada fibra mostra o destino em frase curta, sem código
   do backend. Tocar numa fibra ou splitter abre a gaveta com o desenho só daquela ligação. O rodapé
   lista as bandejas ("Bandeja 1 · 3/12"); Excluir só na vazia. Caixa sem cabos: frase e "Voltar ao
-  mapa". Voltar leva ao mapa com a caixa selecionada na mesma posição/zoom; se a caixa não estava
+  mapa" (com o rodapé das bandejas, RI-64). Voltar leva ao mapa com a caixa selecionada na mesma posição/zoom; se a caixa não estava
   selecionada (link direto), o mapa centraliza nela. Sem `canEdit`: sem Emendar e sem exclusões.
 - **RI-33 Emendar por dois toques.** *(Substituída pela RI-52: o toque na origem e no destino continua, sem a confirmação "Nova emenda".)* "Emendar" na gaveta de uma fibra livre (ou que passa) entra no
   modo escolher: aviso fixo "Escolha a fibra que vai emendar com …" com Cancelar, a lista abre no
@@ -685,6 +685,12 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   "← Splitter 1:2 · saída 1"; na aba Portas da CTO, o 1:8 alimentado mostra "Entrada: Splitter 1:2 ·
   saída 1" em vez de "Sem fibra na entrada". No histórico, "Ligada a outro splitter" (Sim/Não) e "Perda da
   ligação". O rastreio, o impacto e os relatórios seguem a ligação no backend; a tela não muda.
+- **RI-64 Bandejas sem cabo na caixa.** Na aba Fusões da tela de fusões, o rodapé das bandejas (RI-58 c)
+  aparece também quando nenhum cabo chega à caixa ou os cabos ainda não têm fibras, logo abaixo da
+  frase que explica isso: a bandeja vazia tem **Excluir** e quem edita tem **+ Bandeja**. Sem isso, uma
+  caixa com bandeja e sem cabo não podia ser excluída (o backend recusa excluir caixa com bandeja) e a
+  bandeja não tinha onde ser apagada. Na aba Portas da CTO o rodapé continua escondido; para o
+  visualizador, só aparece se houver bandeja.
 
 ---
 

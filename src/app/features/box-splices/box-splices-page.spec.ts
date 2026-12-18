@@ -546,6 +546,24 @@ describe('BoxSplicesPage', { timeout: 30000 }, () => {
     expect(root(fixture).querySelector('[data-action="voltar-ao-mapa"]')).toBeTruthy();
   });
 
+  it('caixa sem cabos: rodapé das bandejas para excluir a vazia', () => {
+    const { fixture, store } = render({ store: fakeBoxStore({ cables: [], fibers: {} }) });
+    expect(text(fixture)).toContain('Bandeja 2');
+    click(fixture, '[data-tray-delete="2"]');
+    expect(store.deleteTray).toHaveBeenCalledWith('t2');
+    expect(root(fixture).querySelector('[data-action="nova-bandeja"]')).toBeTruthy();
+  });
+
+  it('cabos sem fibras: rodapé das bandejas continua', () => {
+    const { fixture } = render({ store: fakeBoxStore({ fibers: {}, splices: [] }) });
+    expect(root(fixture).querySelector('[data-tray-delete="2"]')).toBeTruthy();
+  });
+
+  it('visualizador, caixa sem cabos e sem bandejas: sem rodapé', () => {
+    const { fixture } = render({ canEdit: false, store: fakeBoxStore({ cables: [], fibers: {}, trays: [] }) });
+    expect(root(fixture).querySelector('.page__trays')).toBeNull();
+  });
+
   it('cabos sem fibras: explica e não mostra seletores vazios', () => {
     const { fixture } = render({ store: fakeBoxStore({ fibers: {}, splices: [] }) });
     expect(text(fixture)).toContain('Os cabos desta caixa ainda não têm fibras.');
