@@ -23,3 +23,23 @@ export function mapInsets(options: { mobile: boolean; sheetOpen: boolean; viewpo
     left: 60,
   };
 }
+
+/** O que o Esc fecha no mapa: uma coisa por vez, da mais urgente para a menos (RI-49). */
+export type EscapeTarget = 'picking' | 'tool' | 'legend' | 'layers';
+
+export function escapeTarget(state: {
+  /** Os diálogos tratam o próprio Esc. */
+  dialogOpen: boolean;
+  /** "Escolher no mapa" na ficha do cabo. */
+  picking: boolean;
+  /** Ferramenta diferente de "Selecionar". */
+  toolActive: boolean;
+  legendOpen: boolean;
+  layersOpen: boolean;
+}): EscapeTarget | null {
+  if (state.dialogOpen) return null;
+  if (state.picking) return 'picking';
+  if (state.toolActive) return 'tool';
+  if (state.legendOpen) return 'legend';
+  return state.layersOpen ? 'layers' : null;
+}

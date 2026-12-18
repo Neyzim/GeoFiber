@@ -683,7 +683,7 @@ export class GeoMapComponent implements OnDestroy {
       this.showPopup(
         [element.position.lat, element.position.lng],
         elementPopupHtml(element, null, null, canEditIt ? EDIT_ACTION : null),
-        -34,
+        -40,
       );
       this.centerPopupOnce(element.key);
       return;

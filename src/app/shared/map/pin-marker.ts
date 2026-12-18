@@ -1,4 +1,5 @@
 import * as L from 'leaflet';
+import { ELEMENT_ICONS } from '../../core/network/element-icons';
 import { ElementDetail, MapElement } from '../../core/network/map-element';
 import { groupDefinition, statusDefinition } from '../../core/network/network-catalog';
 
@@ -10,8 +11,8 @@ export function plainPopup(text: string): string {
   return escapeHtml(text);
 }
 
-export const PIN_ICON_SIZE: readonly [number, number] = [34, 38];
-export const PIN_ICON_ANCHOR: readonly [number, number] = [17, 37];
+export const PIN_ICON_SIZE: readonly [number, number] = [38, 44];
+export const PIN_ICON_ANCHOR: readonly [number, number] = [19, 43];
 
 /** Escapa texto antes de injetá-lo no HTML do marcador (Leaflet usa `innerHTML`). */
 export function escapeHtml(value: string): string {
@@ -29,8 +30,8 @@ export function escapeHtml(value: string): string {
 }
 
 /**
- * Cria o ícone (HTML/CSS) de um elemento: código e cor do tipo, ponto com a cor da
- * situação. Desenhado em CSS puro, sem fontes de ícones nem imagens externas.
+ * Cria o ícone (HTML/CSS) de um elemento: silhueta e cor do tipo (RI-67), ponto com a cor da
+ * situação. Desenhado em SVG e CSS, sem fontes de ícones nem imagens externas.
  */
 /** `highlighted`: o elemento faz parte do cabo aberto na ficha (anel em volta). */
 export function createElementIcon(
@@ -53,7 +54,7 @@ export function createElementIcon(
   const html = `
     <span class="${classes}" style="--gf-pin-color:${escapeHtml(group.color)}">
       <span class="gf-pin__tip"></span>
-      <span class="gf-pin__head"><span class="gf-pin__code">${escapeHtml(group.code)}</span></span>
+      <span class="gf-pin__head"><svg class="gf-pin__icon" viewBox="0 0 24 24" role="img" aria-label="${escapeHtml(group.label)}"><path d="${ELEMENT_ICONS[group.group]}"/></svg></span>
       <span class="gf-pin__status" style="background:${escapeHtml(status.color)}"></span>
     </span>`;
 
@@ -62,7 +63,7 @@ export function createElementIcon(
     html,
     iconSize: [PIN_ICON_SIZE[0], PIN_ICON_SIZE[1]],
     iconAnchor: [PIN_ICON_ANCHOR[0], PIN_ICON_ANCHOR[1]],
-    tooltipAnchor: [0, -30],
+    tooltipAnchor: [0, -36],
   });
 }
 

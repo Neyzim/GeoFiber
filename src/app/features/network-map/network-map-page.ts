@@ -87,7 +87,7 @@ import { MapStatusBarComponent } from '../../shared/map/map-status-bar';
 import { MapToolbarComponent } from '../../shared/map/map-toolbar';
 import { MapControlsComponent } from '../../shared/map/map-controls';
 import { cableStops } from '../../core/network/cable-stops';
-import { initialLegendOpen, mapInsets } from '../../core/network/map-panels';
+import { escapeTarget, initialLegendOpen, mapInsets } from '../../core/network/map-panels';
 import { pathClickAction } from './path-click';
 import { MapTypePickerComponent, TypePickerOption } from '../../shared/map/map-type-picker';
 import { popupHtml } from '../../shared/map/pin-marker';
@@ -159,7 +159,7 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [BoxSheetStore, CableSheetStore, OltSheetStore, TraceStore, ImpactStore],
   host: {
-    '(document:keydown.escape)': 'onEscape()',
+    '(document:keydown.escape)': 'onEscape($event)',
   },
 })
 export class NetworkMapPage implements OnInit {
@@ -745,19 +745,29 @@ export class NetworkMapPage implements OnInit {
     }
   }
 
-  /** ESC sai da ferramenta atual (os diálogos tratam o próprio ESC). */
-  onEscape(): void {
-    if (this.dialog.openDialogs.length > 0) {
+  /** ESC encerra a escolha ou a ferramenta atual; sem nenhuma, fecha a legenda ou as camadas. */
+  onEscape(event: Event): void {
+    // Um menu ou uma lista aberta já usou este ESC para se fechar.
+    if (event.defaultPrevented) {
       return;
     }
-    if (this.sheet.picking()) {
+    const target = escapeTarget({
+      dialogOpen: this.dialog.openDialogs.length > 0,
+      picking: this.sheet.picking(),
+      toolActive: this.activeTool() !== 'select',
+      legendOpen: this.legendOpen(),
+      layersOpen: this.showLayerPanel(),
+    });
+    if (target === 'picking') {
       this.sheet.setPicking(false);
-      return;
-    }
-    if (this.activeTool() !== 'select') {
+    } else if (target === 'tool') {
       this.clearDraft();
       this.activeTool.set('select');
       this.notifications.info('Ferramenta encerrada.');
+    } else if (target === 'legend') {
+      this.toggleLegend();
+    } else if (target === 'layers') {
+      this.toggleLayerPanel();
     }
   }
 

@@ -142,6 +142,9 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 - **Buscar:** digite parte do nome de um cliente, caixa, OLT ou cabo (pode ser sem acento: "joao",
   "cto 12"). Escolha na lista: o mapa vai até o item e abre a ficha. Atalho: tecla **/**.
 
+- **Ícones do mapa:** gabinete com placas = **OLT**; caixa em pé = **CTO**; cilindro em pé com as entradas embaixo =
+  **CEO**; gaveta larga com conectores = **DIO**; casa = **cliente**. A bolinha no canto é a situação. A Legenda
+  mostra os mesmos ícones com o nome.
 - **Ver um item:** clique num marcador ou num cabo. Um balão mostra o nome, o tipo, a situação e
   os detalhes. No cabo, o balão também diz **de onde para onde** ele vai (ex.: "De OLT-CENTRO para
   CEO-01"). Para editar, toque no botão **"Toque aqui para editar"** do balão (ou clique de novo no
@@ -173,7 +176,7 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
   **+ / −** (zoom). Camadas e legenda abrem acima dessa barra, uma de cada vez; a barra não sai do lugar
   quando uma ficha abre. No celular a legenda começa fechada.
 - **Legenda:** **Filtrar a lista** pelo nome (esconde do mapa o que não combina), filtre pela
-  situação e use o olho para esconder um tipo do mapa.
+  situação e use o olho para esconder um tipo do mapa. **Esc** fecha a Legenda (ou as Camadas).
 - **Telas de apoio** (Modelos, Importar, Usuários, Provedores): têm a mesma barra do mapa, com
   **Voltar ao mapa** ao lado do nome do sistema; conta, tema e Glossário continuam no lugar de sempre.
   Em Pessoas e na equipe de um provedor, **Voltar aos provedores** fica acima do título.

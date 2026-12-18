@@ -1,5 +1,5 @@
 import { SHEET_OPEN } from './sheet-drag';
-import { initialLegendOpen, mapInsets } from './map-panels';
+import { escapeTarget, initialLegendOpen, mapInsets } from './map-panels';
 
 describe('initialLegendOpen', () => {
   it('no computador segue a preferência salva', () => {
@@ -9,6 +9,24 @@ describe('initialLegendOpen', () => {
 
   it('no celular começa fechada, para não cobrir o mapa', () => {
     expect(initialLegendOpen(true, true)).toBe(false);
+  });
+});
+
+describe('escapeTarget', () => {
+  const idle = { dialogOpen: false, picking: false, toolActive: false, legendOpen: false, layersOpen: false };
+
+  it('fecha a legenda ou as camadas quando não há nada mais urgente', () => {
+    expect(escapeTarget({ ...idle, legendOpen: true })).toBe('legend');
+    expect(escapeTarget({ ...idle, layersOpen: true })).toBe('layers');
+    expect(escapeTarget(idle)).toBeNull();
+  });
+
+  it('um Esc de cada vez: diálogo, "Escolher no mapa", ferramenta e só então a legenda', () => {
+    const all = { dialogOpen: true, picking: true, toolActive: true, legendOpen: true, layersOpen: false };
+    expect(escapeTarget(all)).toBeNull();
+    expect(escapeTarget({ ...all, dialogOpen: false })).toBe('picking');
+    expect(escapeTarget({ ...all, dialogOpen: false, picking: false })).toBe('tool');
+    expect(escapeTarget({ ...idle, legendOpen: true })).toBe('legend');
   });
 });
 

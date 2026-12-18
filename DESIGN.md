@@ -222,6 +222,8 @@ Mono só aparece onde há medida: coordenadas, dB, números de fibra e porta, oc
   seções (12px + divisória); alvo de toque mínimo de 44px.
 - **Ponto de quebra único:** 900px (`max-width: 899.98px` = celular).
 - Fileiras de ações **quebram linha**; nada rola na horizontal dentro da gaveta.
+- **Marcadores:** silhueta branca do equipamento num círculo de 34px com a cor do tipo e a situação num ponto
+  de 11px (RI-67). Desenho cheio em 24×24, com recortes no lugar de linhas finas.
 - **Foco no mapa:** o elemento selecionado cresce e o resto esmaece (cabo, cliente).
 
 ### Named Rules

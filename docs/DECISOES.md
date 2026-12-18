@@ -143,6 +143,17 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
   desfazer fica no painel que abre ao tocar numa das duas portas. No histórico aparece só "Ligada a
   outro splitter" (Sim/Não) e a perda, sem o id da outra porta.
 
+## Ícones do mapa (RI-67)
+
+- **Silhueta no lugar da sigla**, branca sobre a cor do tipo. O marcador cresceu de 34×38 para 38×44 para a
+  silhueta ser lida sem aproximar o mapa.
+- **CTO, CEO e DIO** seguem os modelos enviados pelo dono, simplificados. Uma CTO com todos os dentes parecia um
+  chip e, com as portas à mostra, uma calculadora; ficaram a tampa, a dobradiça, as travas e a saída do cabo.
+- **OLT** (gabinete com placas) e **cliente** (casa) não têm modelo de referência.
+- **Legenda, escolha de tipo e ajuda** usam o mesmo ícone: sem a sigla no marcador, são elas que explicam o mapa.
+- **Esc fecha também as Camadas**, que dividem o lugar com a Legenda. No computador, fechar a Legenda com Esc
+  fica lembrado, como fechar no X.
+
 ## Orçamento óptico, etapa 1: splitters (roteiro §1.3, item 13)
 
 - **A perda padrão é calculada no backend** e só mostrada na tela (`defaultAttenuationDb`), como pede o

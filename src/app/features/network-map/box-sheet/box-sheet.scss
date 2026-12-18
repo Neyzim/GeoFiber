@@ -11,6 +11,27 @@
   color: var(--gf-status-alert);
 }
 
+// Cabeçalho do splitter: nome e ocupação à esquerda, até 4 botões à direita; sem espaço, os botões descem.
+.box__group-head--wrap {
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+
+.box__group-titles {
+  display: flex;
+  flex: 1 1 136px;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.box__group-actions {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+
 .box__shares {
   margin-top: 8px;
 }

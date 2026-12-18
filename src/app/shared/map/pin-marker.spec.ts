@@ -1,3 +1,4 @@
+import { ELEMENT_ICONS } from '../../core/network/element-icons';
 import { MapElement } from '../../core/network/map-element';
 import { createElementIcon, elementPopupHtml, elementTooltipHtml, plainPopup } from './pin-marker';
 
@@ -13,7 +14,16 @@ const cto: MapElement = {
 };
 
 describe('pin-marker', () => {
-  it('draws the group code, group color and status color', () => {
+  it('desenha a silhueta do tipo, com o nome do tipo para o leitor de tela', () => {
+    const box = document.createElement('div');
+    box.innerHTML = String(createElementIcon({ ...cto, group: 'customer' }).options.html);
+    const svg = box.querySelector('svg')!;
+    expect(svg.querySelector('path')!.getAttribute('d')).toBe(ELEMENT_ICONS.customer);
+    expect(svg.getAttribute('aria-label')).toBe('Cliente');
+    expect(box.textContent?.trim()).toBe('');
+  });
+
+  it('draws the group name, group color and status color', () => {
     const html = String(createElementIcon(cto, false).options.html);
     expect(html).toContain('CTO');
     expect(html).toContain('#fb8c00');

@@ -730,6 +730,15 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
     A fibra ligada e a situação da porta não mudam. Se o catálogo não carregar, a ficha abre sem ele.
   - Os números só aparecem: o cálculo do sinal esperado é a etapa 2 do orçamento óptico. No histórico,
     "Módulo da porta" (Sim/Não). Os erros do backend têm mensagens próprias.
+- **RI-67 Ícone de cada tipo no mapa.** O marcador mostra a silhueta branca do equipamento sobre a cor do
+  tipo, no lugar da sigla: OLT (gabinete com placas), CTO (caixa em pé com dobradiça e travas), CEO (cilindro
+  em pé com as entradas de cabo embaixo), DIO (gaveta de rack com a fileira de conectores) e cliente (casa). As cores dos tipos e o
+  ponto da situação não mudam. O mesmo ícone aparece ao lado do nome na Legenda, na escolha de tipo e em "O que
+  estou vendo?"; fichas, formulários e balões continuam com a sigla. O leitor de tela ouve o nome do tipo.
+  - **Esc no mapa** fecha uma coisa por vez: "Escolher no mapa", a ferramenta ativa e, sem nenhuma das duas, a
+    Legenda ou as Camadas (`escapeTarget`). Diálogo, menu ou lista aberta usa o Esc para si.
+  - **Cabeçalho do splitter** na ficha da caixa: nome e ocupação à esquerda, botões à direita; quando não cabem
+    na mesma linha, os botões descem juntos, sem sair do quadro.
 
 ---
 

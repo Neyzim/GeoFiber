@@ -50,6 +50,7 @@ modelos de rede são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.
 | 2026-12-15 | Módulo da porta PON: tela "Módulos da porta PON" (catálogo do provedor) e o módulo de cada porta na ficha da OLT, por porta, placa ou OLT inteira | RI-66 | branch `feature/optical_budget` |
 | 2026-12-15 | Backend: `/pon-modules` com o catálogo inicial, `PUT /olts/{id}/ports/{portId}/module` e o lote `PUT /olts/{id}/ports/module` (RN-49, migração V20) | — | `0db4a29` (`geofiber-backend`) |
 | 2026-12-18 | Splitter desbalanceado acima de 1:2: saídas já em partes iguais, "Dividir o resto igualmente" e aviso sugerindo 1:2 + balanceado quando as saídas vão para clientes | RI-65 | `4f66238` |
+| 2026-12-18 | Ícones do mapa por tipo (OLT, CTO, CEO, DIO, cliente), Esc fecha a Legenda ou as Camadas e botões do splitter alinhados na ficha da caixa | RI-67 | — |
 
 ## Conferência no navegador
 
@@ -66,7 +67,13 @@ splitter ligado em splitter (com Desfazer ligação); exclusão do cabo; bandeja
 Aprovado pelo dono em 2026-12-18: splitter desbalanceado (RI-65, com as partes iguais e o aviso para
 clientes) e módulo da porta PON (RI-66).
 
-Nada pendente de conferência.
+Ainda sem registro de conferência pelo dono:
+
+- Ícones do mapa (RI-67): os cinco tipos em ruas e satélite, claro e escuro, no computador e no celular;
+  selecionado, com destaque do cabo aberto e o balão acima do marcador; Legenda, "Novo elemento" e "O que estou
+  vendo?" com os mesmos ícones. Esc: com uma ferramenta ativa, encerra a ferramenta; de novo, fecha a Legenda;
+  com um menu aberto, fecha só o menu. Ficha da CTO, aba Portas: botões do splitter 1:8 e do 1:2 desbalanceado
+  dentro do quadro, também no celular.
 
 ## Teste com técnico
 
