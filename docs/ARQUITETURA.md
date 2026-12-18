@@ -5,8 +5,8 @@ Como o código está organizado e quais padrões ele segue. O que a interface fa
 
 ## 1. Stack
 
-Angular 22 (standalone, signals, zoneless, OnPush), Angular Material, Leaflet 1.9 +
-leaflet.markercluster (CommonJS liberado no `angular.json`), Vitest via `ng test`, TypeScript 6.
+Angular 22 (standalone, signals, zoneless, OnPush), Angular Material, Leaflet 1.9
+(CommonJS liberado no `angular.json`), Vitest via `ng test`, TypeScript 6.
 Estilo em SCSS puro com os tokens `--gf-*` (sem Tailwind nem outra biblioteca de UI).
 
 ## 2. Onde está cada coisa
@@ -144,6 +144,7 @@ Todos os caminhos são relativos a `/api/v1`.
 | `occupancy.ts` | Contas de ocupação: portas de atendimento, saídas de splitter, portas PON e fibras do tubo. |
 | `splice-board.ts` | Regras da emenda: `usedEnd` (ponta pelo papel do cabo), `fiberPick` (livre ou o motivo), `attachmentText`, `defaultSpliceCables`, `describeTraySummary`. |
 | `element-icons.ts` | Silhueta de cada tipo (RI-67): um `path` 24×24 por `ElementGroup` (`evenodd`), usado pelo marcador (`pin-marker`) e por `app-element-icon` (`shared/map/element-icon.ts`: Legenda, escolha de tipo e "O que estou vendo?"). |
+| `map-groups.ts` | O que aparece em cada zoom (RI-68): `groupElements` (quem representa quem; depende só do zoom), `shownElements` (o que desenhar na área da tela), `leaderPositions` (para onde cada item desliza), `contextBoxId` e `customerKeysOfBox` (de qual caixa mostrar os clientes). O `geo-map` chama a cada `moveend` (`refreshMarkers`) e só troca o ícone do que mudou. |
 | `map-panels.ts` | Painéis do mapa: `initialLegendOpen`, `mapInsets` e `escapeTarget` (o que o Esc fecha, uma coisa por vez). |
 | `splitter-shares.ts` | Splitter desbalanceado (RI-65): `SHARE_PRESETS` do 1:2, `shareSummary` ("10/90" ou "desbalanceado", usado por `splitterShort` e `splitterLabel`), `outputShareText` ("10%"), `missingShares`, `validateShares` (mesma tolerância do backend), `equalShares` (partes iguais), `splitRest` (divide o resto entre as saídas não mudadas) e `lossText` (gravada ou "(padrão)", que vem pronto do backend). |
 | `fiber-destinations.ts` | Diagrama de fusões: `boxFiberMap` (cabos na ordem chega → passa → sai, tubos com ocupação, cada fibra com o destino em frase: "→ CABO · Verde 1", "→ Splitter 1:8", "→ porta 3 · Maria", "livre"…) e `boxSplitters` (entrada e saídas). `fiberRoleAt`: papel da fibra na caixa — pedaço de fibra cortada ali (sangria, RI-62) chega (`endBoxId`) ou sai (`startBoxId`); senão, o do cabo. `splice-columns` marca `passThrough` (pode cortar) e `cut` ("· chega" / "· segue"). `splitterPortName`: "Splitter 1:2 · saída 1"; splitter ligado em splitter (RI-63) vem em `linkedPortId` nas duas portas: a saída fica "→ Splitter 1:8" e a entrada "← Splitter 1:2 · saída 1". |

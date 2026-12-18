@@ -87,6 +87,7 @@ import { MapStatusBarComponent } from '../../shared/map/map-status-bar';
 import { MapToolbarComponent } from '../../shared/map/map-toolbar';
 import { MapControlsComponent } from '../../shared/map/map-controls';
 import { cableStops } from '../../core/network/cable-stops';
+import { contextBoxId, customerKeysOfBox } from '../../core/network/map-groups';
 import { escapeTarget, initialLegendOpen, mapInsets } from '../../core/network/map-panels';
 import { pathClickAction } from './path-click';
 import { MapTypePickerComponent, TypePickerOption } from '../../shared/map/map-type-picker';
@@ -358,6 +359,16 @@ export class NetworkMapPage implements OnInit {
   protected readonly highlightedKeys = computed<ReadonlySet<string>>(() =>
     this.sheet.cableId() ? this.sheet.elementKeys() : new Set(),
   );
+
+  /** Caixa selecionada ou a do cliente selecionado: só os clientes dela aparecem no mapa (RI-68). */
+  protected readonly contextBox = computed(() => {
+    const id = contextBoxId(this.state.selectedElement(), this.repository.customers());
+    return id ? (this.findElement(`box:${id}`) ?? null) : null;
+  });
+  protected readonly relatedKeys = computed<ReadonlySet<string>>(() => {
+    const box = this.contextBox();
+    return new Set(box ? [box.key, ...customerKeysOfBox(this.repository.customers(), box.id)] : []);
+  });
 
   /** OLTs e caixas que podem entrar na lista de um cabo, por nome. */
   protected readonly routeCandidates = computed<readonly RouteItem[]>(() =>
@@ -1302,11 +1313,15 @@ export class NetworkMapPage implements OnInit {
   }
 
   private openCustomerForm(data: CustomerFormData): void {
-    this.openDialog(CustomerFormDialogComponent, data, '600px', (saved: { name?: string }) =>
+    this.openDialog(CustomerFormDialogComponent, data, '600px', (saved: { id?: string; name?: string }) => {
       this.notifications.success(
         `Cliente "${saved.name ?? ''}" ${data.mode === 'edit' ? 'atualizado' : 'cadastrado'}.`,
-      ),
-    );
+      );
+      // Sem seleção o cliente novo não apareceria no mapa (RI-68).
+      if (data.mode === 'create' && saved.id) {
+        this.state.select({ type: 'element', key: `customer:${saved.id}` });
+      }
+    });
   }
 
   private openCableForm(data: CableFormData): void {

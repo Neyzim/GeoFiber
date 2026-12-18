@@ -186,8 +186,11 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
   tracejado diz a situação. De perto, um pontinho branco marca onde o cabo passa por uma caixa.
 - **Barra de baixo:** mostra quantos elementos e cabos estão à vista. **Detalhes técnicos** mostra
   também a posição do cursor, o centro, o zoom e o sistema de coordenadas.
-- **Muitos itens juntos:** com o mapa afastado, marcadores próximos viram um círculo com o número
-  de itens. Aproxime (ou clique no círculo) para vê-los separados.
+- **Mapa afastado:** para não encher a tela, os itens somem por importância: primeiro as CTOs, depois as
+  CEOs e, por último, as OLTs. O **"+12"** num marcador diz quantos itens próximos ele representa;
+  toque no número para aproximar e separar.
+- **Ver os clientes:** toque numa **CTO** para ver os clientes ligados a ela, ou procure o cliente pelo nome.
+  Eles não aparecem só por aproximar o mapa. Cliente sem CTO só aparece pela busca ou pela Legenda.
 - **Modelos:** atalhos que preenchem o formulário (ex.: "CTO 1x8", "Alimentação 12 fibras").
   Editar um modelo não muda o que já está no mapa.
 - **Clientes** aparecem no mapa em verde, por enquanto só para consulta.

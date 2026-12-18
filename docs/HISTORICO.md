@@ -1,7 +1,7 @@
 # Histórico de entregas
 
 Uma linha por entrega. O detalhe de cada regra está em [`SPECS.md`](SPECS.md) (pela RI); o código, no Git.
-Roadmap: escala "A" (canvas + cluster) feita; escala "B" (busca por área + cache) espera o backend;
+Roadmap: escala "A" (canvas + agrupamento) feita; escala "B" (busca por área + cache) espera o backend;
 modelos de caixas e cabos são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.md#13-roteiro).
 
 | Data | Entrega | Regras | Commit |
@@ -51,7 +51,8 @@ modelos de caixas e cabos são atalhos locais. Próximas etapas: [`SPECS.md` §1
 | 2026-12-15 | Backend: `/pon-modules` com o catálogo inicial, `PUT /olts/{id}/ports/{portId}/module` e o lote `PUT /olts/{id}/ports/module` (RN-49, migração V20) | — | `0db4a29` (`geofiber-backend`) |
 | 2026-12-18 | Splitter desbalanceado acima de 1:2: saídas já em partes iguais, "Dividir o resto igualmente" e aviso sugerindo 1:2 + balanceado quando as saídas vão para clientes | RI-65 | `4f66238` |
 | 2026-12-18 | Ícones do mapa por tipo (OLT, CTO, CEO, DIO, cliente), Esc fecha a Legenda ou as Camadas e botões do splitter alinhados na ficha da caixa | RI-67 | `7dd194f` |
-| 2026-12-18 | A tela "Modelos de rede" passa a se chamar "Modelos de caixas e cabos" | — | branch `feature/map_icons` |
+| 2026-12-18 | A tela "Modelos de rede" passa a se chamar "Modelos de caixas e cabos" | — | `520220a` |
+| 2026-12-18 | Ao afastar o mapa, os itens somem por importância (CTO, CEO, OLT), com "+N" em quem fica e animação; clientes só com a CTO selecionada | RI-68 | branch `feature/map_icons` |
 
 ## Conferência no navegador
 
@@ -75,6 +76,10 @@ Ainda sem registro de conferência pelo dono:
   vendo?" com os mesmos ícones. Esc: com uma ferramenta ativa, encerra a ferramenta; de novo, fecha a Legenda;
   com um menu aberto, fecha só o menu. Ficha da CTO, aba Portas: botões do splitter 1:8 e do 1:2 desbalanceado
   dentro do quadro, também no celular.
+- Mapa afastado (RI-68): na rede real, afastar e ver a ordem (CTO, CEO, OLT) e a animação; tocar no "+N" e no
+  marcador; aproximar ao máximo sem ver clientes; selecionar uma CTO e ver só os dela; achar um
+  cliente pela busca; cadastrar um cliente; mover uma caixa; traçar
+  um cabo. No celular, o tamanho do "+N" para o dedo.
 
 ## Teste com técnico
 

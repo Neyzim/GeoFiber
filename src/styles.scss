@@ -421,6 +421,25 @@ html {
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
 }
 
+// Quantos itens próximos o marcador representa (RI-68); tocar aproxima.
+.gf-pin__count {
+  position: absolute;
+  top: -6px;
+  left: 24px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  background: #17212b;
+  color: #fff;
+  font: 700 11px/16px var(--gf-font-ui);
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
 .gf-pin:hover,
 .gf-pin.is-selected {
   transform: translateY(-2px) scale(1.08);
@@ -443,18 +462,12 @@ html {
 // --- Foco: com algo selecionado, os outros marcadores esmaecem --------------
 // A classe vem de `MAP_FOCUS_CLASS` (shared/map/map-focus.ts); os cabos usam `pathOpacity`.
 
-.gf-map--focus .gf-pin:not(.is-selected):not(.is-highlighted),
-.gf-map--focus .marker-cluster {
+.gf-map--focus .gf-pin:not(.is-selected):not(.is-highlighted):not(.is-related) {
   opacity: 0.45;
 }
 
-.marker-cluster {
-  transition: opacity 160ms ease;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .gf-map--focus .gf-pin,
-  .gf-map--focus .marker-cluster {
+  .gf-map--focus .gf-pin {
     transition: none;
   }
 }

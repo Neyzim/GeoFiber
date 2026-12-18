@@ -40,6 +40,24 @@ describe('pin-marker', () => {
     expect(String(createElementIcon(cto, false).options.html)).not.toContain('is-highlighted');
   });
 
+  it('mostra quantos itens próximos o marcador representa', () => {
+    const count = (n: number) => {
+      const box = document.createElement('div');
+      box.innerHTML = String(createElementIcon(cto, false, false, { count: n }).options.html);
+      return box.querySelector('.gf-pin__count')?.textContent ?? null;
+    };
+    expect(count(12)).toBe('+12');
+    expect(count(1500)).toBe('+999');
+    expect(count(0)).toBeNull();
+    expect(elementTooltipHtml(cto, 12)).toContain('e mais 12 por perto');
+    expect(elementTooltipHtml(cto)).not.toContain('por perto');
+  });
+
+  it('cliente da CTO selecionada não esmaece', () => {
+    expect(String(createElementIcon(cto, false, false, { related: true }).options.html)).toContain('is-related');
+    expect(String(createElementIcon(cto).options.html)).not.toContain('is-related');
+  });
+
   it('escapes the name in the tooltip', () => {
     expect(elementTooltipHtml({ ...cto, name: '<b>x</b>' })).toContain('&lt;b&gt;x&lt;/b&gt;');
   });

@@ -206,8 +206,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   formulários. Arrastar só acontece com a ferramenta "Mover elemento" ou "Mover cabo". Clientes
   são sempre só leitura no mapa.
 - **RI-12 Estilo e agrupamento.** Cor e espessura da linha vêm da função do cabo; tracejado e cor
-  de alerta vêm da situação (tabelas da seção 2.2). Marcadores próximos são agrupados até o zoom 16; a partir do
-  zoom 17 aparecem separados (OLT/caixas e clientes em grupos separados); os cabos são desenhados em canvas.
+  de alerta vêm da situação (tabelas da seção 2.2). O que aparece em cada zoom está na RI-68; os cabos são desenhados em canvas.
 - **RI-13 Ficha do cabo.** Abre ao selecionar um cabo e fecha quando a seleção muda. Carrega a
   lista de elementos, os tubos e as fibras juntos; respostas de um cabo que não está mais aberto
   são ignoradas. Falha na carga mostra "Tentar novamente" na própria ficha. O balão do cabo usa a
@@ -481,7 +480,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   (`appSheetDrag`): `dragEnd(fraction, velocity)` fecha também com puxão para baixo acima de
   `SHEET_FLICK` (0,11 px/ms, medido nos últimos 100ms); ao fechar, `translate: 0 100%` em 220ms e só
   então `sheetDismiss`. (d) Com `prefers-reduced-motion`: só opacidade; a gaveta fecha na hora. Não animam:
-  busca, marcadores e cabos, listas de impacto e rastreio. (e) Barra superior fina (computador com mouse,
+  busca, cabos, listas de impacto e rastreio (marcadores: só ao agrupar, RI-68). (e) Barra superior fina (computador com mouse,
   pedido do dono em 2026-12-04): ao crescer de 28px para 64px, logo, ícones e botões mudam de tamanho junto,
   "Ajuda"/"Mais" e o nome do provedor deslizam (`max-width` + opacidade, em vez de `display: none`) e a busca
   desce e aparece; 200ms, atraso de 80ms para crescer e 250ms para encolher, tudo pela tag em `styles.scss`
@@ -739,6 +738,22 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
     Legenda ou as Camadas (`escapeTarget`). Diálogo, menu ou lista aberta usa o Esc para si.
   - **Cabeçalho do splitter** na ficha da caixa: nome e ocupação à esquerda, botões à direita; quando não cabem
     na mesma linha, os botões descem juntos, sem sair do quadro.
+- **RI-68 O que aparece ao afastar o mapa.** Ao afastar, os itens somem nesta ordem: CTO, CEO (e DIO) e, por
+  último, OLT; o cliente só aparece com a CTO dele selecionada (`core/network/map-groups`).
+  - **Caixas e OLTs:** até o zoom 16, cada item é absorvido pelo vizinho mais importante (ou igual) que esteja
+    perto na tela: CTO a até 72px, CEO e DIO a até 48px, OLT a até 32px. Quem fica continua no lugar real e mostra
+    "+12", quantos itens representa; a dica diz "e mais 12 por perto". Tocar no "+12" aproxima até separar; tocar
+    no marcador abre a ficha dele. Um item sem vizinho mais importante por perto continua no mapa. A partir do
+    zoom 17 nada é agrupado.
+  - **Clientes:** nunca aparecem só por aproximar o mapa. Aparecem, em qualquer zoom e sem esmaecer, quando a caixa
+    deles está selecionada; com um cliente selecionado (no mapa, pela busca ou pela Legenda), aparecem ele, a caixa
+    e os outros clientes dela. Cliente sem caixa só aparece selecionado. O cliente recém-cadastrado já fica
+    selecionado. Nunca entram na contagem.
+  - **Animação:** ao agrupar, o marcador desliza até quem passa a representá-lo e some; ao separar, sai dele (220ms).
+    Os clientes saem da CTO e voltam para ela. Com "reduzir movimento", só esmaece; acima de 150 marcadores de uma
+    vez, a troca é direta.
+  - O selecionado e os itens do cabo aberto aparecem sempre. Só é desenhado o que está na tela (com folga).
+    Filtros e tipos escondidos na Legenda continuam valendo. O traçado de cabo só gruda no que está visível.
 
 ---
 
