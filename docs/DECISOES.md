@@ -6,6 +6,8 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
 
 ## Nome e linguagem
 
+- Ícone do site (escolha do dono, 2026-12-18): **pino com divisor**, entre cinco opções, por juntar o mapa e a
+  rede. É o mesmo na barra superior, no lugar do "GF" (pedido do dono).
 - Nome na tela (pedido do dono, 2026-12-04): **"Geo Fiber"**, separado: títulos das abas, barra superior,
   tela de entrada, mensagem de servidor fora do ar e `GUIA.md`. Código, pacotes, repositórios, README e o
   Swagger do backend seguem "GeoFiber".
@@ -22,7 +24,7 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
 - Traços distintos para planejado, reservado, desativado e rompido.
 - Situação numa linha abaixo do nome; "Editar dados" vira botão de ícone no cabeçalho.
 - Etapa 2 (2026-12-04): secundário tonal feito por CSS global sobre `mat-stroked-button` (sem trocar
-  templates); dicas (`body-small`) subiram para 13px; logo da barra em `brand-2`.
+  templates); dicas (`body-small`) subiram para 13px.
 - Etapa 3 (2026-12-04): animações pela tag do componente em `styles.scss` (sem editar templates nem estourar
   o orçamento de 4 kB das fichas); saída das fichas instantânea; legenda também anima ao abrir a página.
 

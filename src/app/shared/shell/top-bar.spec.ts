@@ -42,6 +42,16 @@ function render(inputs: Inputs = {}) {
   return { fixture, root, component, open, overlay };
 }
 
+describe('TopBarComponent — marca', () => {
+  it('mostra o mesmo ícone da aba, sem repetir o nome para leitor de tela', () => {
+    const { root } = render();
+    const logo = root.querySelector('.top-bar__logo');
+    expect(logo?.getAttribute('src')).toBe('favicon.svg');
+    expect(logo?.getAttribute('alt')).toBe('');
+    expect(root.querySelector('.top-bar__brand')?.textContent?.trim()).toBe('Geo Fiber');
+  });
+});
+
 describe('TopBarComponent — conta', { timeout: 20000 }, () => {
   it('mostra o papel e Sair', () => {
     const { open, overlay } = render();

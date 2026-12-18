@@ -149,7 +149,7 @@ fibras ABNT carregam significado e ficam fora da marca.
 - **Petróleo Claro** (#4fa3a8): o mesmo papel no tema escuro, com texto Petróleo Abissal por cima
   (~5:1).
 - **Petróleo Profundo** (#11444a): texto sobre fundos petróleo suaves no claro; fundo do secundário no
-  escuro; logo da barra.
+  escuro.
 - **Névoa Petróleo** (#eaf6f5) com um toque de **Água Rasa** (#a9d6d6): fundo do botão secundário no
   claro (`--gf-accent-soft`). Água Rasa também pinta a seleção de texto e o texto do secundário no
   escuro.
@@ -271,7 +271,9 @@ Firmes e contidos: a ação principal é inequívoca, as outras recuam.
 - **Focus:** contorno no destaque; cursor de texto Petróleo.
 
 ### Navigation
-- **Barra superior:** logo "GF" (Petróleo Profundo), provedor, busca central com atalho "/", Ajuda, Mais
+- **Ícone do site:** pino do mapa com o sinal se dividindo dentro (`public/favicon.svg`, `#1b7f89`). O `favicon.ico`
+  e o `apple-touch-icon.png` são gerados dele: ao mudar o desenho, refazer os três.
+- **Barra superior:** o mesmo pino do ícone do site, provedor, busca central com atalho "/", Ajuda, Mais
   (Modelos, Importar, Usuários, Provedores), tema e conta. No celular, Ajuda e tema entram no "Mais".
 - **Abas da ficha** (Resumo / Fusões / Portas): 12px, peso 500; ativa no destaque com sublinhado de
   2px; inativa em Grafite Claro.

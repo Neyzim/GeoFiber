@@ -52,7 +52,8 @@ modelos de caixas e cabos são atalhos locais. Próximas etapas: [`SPECS.md` §1
 | 2026-12-18 | Splitter desbalanceado acima de 1:2: saídas já em partes iguais, "Dividir o resto igualmente" e aviso sugerindo 1:2 + balanceado quando as saídas vão para clientes | RI-65 | `4f66238` |
 | 2026-12-18 | Ícones do mapa por tipo (OLT, CTO, CEO, DIO, cliente), Esc fecha a Legenda ou as Camadas e botões do splitter alinhados na ficha da caixa | RI-67 | `7dd194f` |
 | 2026-12-18 | A tela "Modelos de rede" passa a se chamar "Modelos de caixas e cabos" | — | `520220a` |
-| 2026-12-18 | Ao afastar o mapa, os itens somem por importância (CTO, CEO, OLT), com "+N" em quem fica e animação; clientes só com a CTO selecionada | RI-68 | branch `feature/map_icons` |
+| 2026-12-18 | Ao afastar o mapa, os itens somem por importância (CTO, CEO, OLT), com "+N" em quem fica e animação; clientes só com a CTO selecionada | RI-68 | `fc893f6` |
+| 2026-12-18 | Ícone do site e logo da barra (pino com divisor); README de portfólio com prints; configuração em `CONFIGURACAO.md` | — | branch `feature/portfolio_readme` |
 
 ## Conferência no navegador
 
@@ -83,5 +84,4 @@ Ainda sem registro de conferência pelo dono:
 
 ## Teste com técnico
 
-Roteiro em [`ROTEIRO-TESTE-USABILIDADE.md`](ROTEIRO-TESTE-USABILIDADE.md). As anotações viram a próxima
-rodada de ajustes.
+As anotações do teste viram a próxima rodada de ajustes.
