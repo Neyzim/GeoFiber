@@ -34,7 +34,7 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
 - **Importar KMZ/KML** em `/importar`: lê o arquivo no navegador, agrupa, reconhece o que já existe,
   mostra a prévia e grava tudo de uma vez (RI-35).
 - **Ajuda para leigos:** "O que estou vendo?", glossário e "?" nos termos técnicos (RI-24, RI-25).
-- **Modelos de rede** em `/modelos`: atalhos de preenchimento de CTO, CEO e cabo, guardados no navegador.
+- **Modelos de caixas e cabos** em `/modelos`: atalhos de preenchimento de CTO, CEO e cabo, guardados no navegador.
 - **Acesso:** login obrigatório, sessão só em memória (RI-38); usuários do provedor (RI-39) e papéis
   Administrador, Técnico e Visualizador (RI-53); vários provedores e área da plataforma (RI-44);
   demonstração sem cadastro (RI-45).
@@ -206,8 +206,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   formulários. Arrastar só acontece com a ferramenta "Mover elemento" ou "Mover cabo". Clientes
   são sempre só leitura no mapa.
 - **RI-12 Estilo e agrupamento.** Cor e espessura da linha vêm da função do cabo; tracejado e cor
-  de alerta vêm da situação (tabelas da seção 2.2). Marcadores próximos são agrupados até o zoom 16; a partir do
-  zoom 17 aparecem separados (OLT/caixas e clientes em grupos separados); os cabos são desenhados em canvas.
+  de alerta vêm da situação (tabelas da seção 2.2). O que aparece em cada zoom está na RI-68; os cabos são desenhados em canvas.
 - **RI-13 Ficha do cabo.** Abre ao selecionar um cabo e fecha quando a seleção muda. Carrega a
   lista de elementos, os tubos e as fibras juntos; respostas de um cabo que não está mais aberto
   são ignoradas. Falha na carga mostra "Tentar novamente" na própria ficha. O balão do cabo usa a
@@ -440,7 +439,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   ferramentas, que se alinham à altura fina. Sem animação com `prefers-reduced-motion`. Fundo `--gf-chrome-bg` com `backdrop-filter: --gf-chrome-blur`; sem suporte ou com
   `prefers-reduced-transparency`, `--gf-chrome-bg-solid`. Busca, menus, fichas e botões são opacos.
   Esquerda: logo e nome do provedor; centro: busca; direita: **Ajuda** (O que estou vendo?, Glossário),
-  **Mais** (Modelos de rede; Importar KMZ/KML com `canEdit`; Usuários para administrador; Provedores para
+  **Mais** (Modelos de caixas e cabos; Importar KMZ/KML com `canEdit`; Usuários para administrador; Provedores para
   o dono da plataforma), tema e conta. No celular, Ajuda e tema ficam dentro de "Mais". Os botões de
   ajuda do canto inferior esquerdo saíram. Faixas, ferramentas e fichas começam em
   `--gf-topbar-height + 12px`.
@@ -481,7 +480,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   (`appSheetDrag`): `dragEnd(fraction, velocity)` fecha também com puxão para baixo acima de
   `SHEET_FLICK` (0,11 px/ms, medido nos últimos 100ms); ao fechar, `translate: 0 100%` em 220ms e só
   então `sheetDismiss`. (d) Com `prefers-reduced-motion`: só opacidade; a gaveta fecha na hora. Não animam:
-  busca, marcadores e cabos, listas de impacto e rastreio. (e) Barra superior fina (computador com mouse,
+  busca, cabos, listas de impacto e rastreio (marcadores: só ao agrupar, RI-68). (e) Barra superior fina (computador com mouse,
   pedido do dono em 2026-12-04): ao crescer de 28px para 64px, logo, ícones e botões mudam de tamanho junto,
   "Ajuda"/"Mais" e o nome do provedor deslizam (`max-width` + opacidade, em vez de `display: none`) e a busca
   desce e aparece; 200ms, atraso de 80ms para crescer e 250ms para encolher, tudo pela tag em `styles.scss`
@@ -557,7 +556,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   consultar a rede.", a mesma frase do `403` do backend. Papel desconhecido no token conta como sem edição.
   Sem edição também somem "+ Splitter" (aba Portas) e o "?" das fusões troca "Arraste…" por "Toque numa emenda/porta
   para ver os detalhes.". O `canEdit` das fichas, da barra superior e do quadro de fusões vale `false` quando não é
-  informado (padrão seguro). "Modelos de rede" também some do menu Mais para o Visualizador, e `/modelos` tem o
+  informado (padrão seguro). "Modelos de caixas e cabos" também some do menu Mais para o Visualizador, e `/modelos` tem o
   `networkEditorGuard` (sem edição, volta ao mapa).
   Cadastrar usuário oferece os três papéis com uma dica cada; na lista, **Mudar papel** abre um menu com os três
   (o atual desativado), fora da própria conta e das desativadas.
@@ -615,7 +614,7 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
   emendar."), com **+ Bandeja** (a próxima, 12 posições, `newTray`; desligado com "Cabem N bandejas
   nesta caixa." no limite) e a troca de posições de cada bandeja (12, 24 ou a atual, `traySizes`;
   opções abaixo das usadas ficam desligadas; `PUT /boxes/{id}/trays/{trayId}`). O campo do cadastro
-  da caixa e dos modelos de rede vira "Quantas bandejas cabem (opcional)", com a dica "As bandejas
+  da caixa e dos modelos de caixas e cabos vira "Quantas bandejas cabem (opcional)", com a dica "As bandejas
   são criadas sozinhas ao emendar; deixe em branco se não souber.", e o modelo de CTO também o tem.
   (d) **Criação de splitter.** O "+ Splitter" da aba Portas pergunta "Para onde vão as saídas?":
   **Clientes** (padrão; `connectorized: true`) ou **Fusões** (`false`). "Conectorizado" sai da tela:
@@ -730,6 +729,31 @@ cabo, caixa) existem só para dar as características usadas no cálculo.
     A fibra ligada e a situação da porta não mudam. Se o catálogo não carregar, a ficha abre sem ele.
   - Os números só aparecem: o cálculo do sinal esperado é a etapa 2 do orçamento óptico. No histórico,
     "Módulo da porta" (Sim/Não). Os erros do backend têm mensagens próprias.
+- **RI-67 Ícone de cada tipo no mapa.** O marcador mostra a silhueta branca do equipamento sobre a cor do
+  tipo, no lugar da sigla: OLT (gabinete com placas), CTO (caixa em pé com dobradiça e travas), CEO (cilindro
+  em pé com as entradas de cabo embaixo), DIO (gaveta de rack com a fileira de conectores) e cliente (casa). As cores dos tipos e o
+  ponto da situação não mudam. O mesmo ícone aparece ao lado do nome na Legenda, na escolha de tipo e em "O que
+  estou vendo?"; fichas, formulários e balões continuam com a sigla. O leitor de tela ouve o nome do tipo.
+  - **Esc no mapa** fecha uma coisa por vez: "Escolher no mapa", a ferramenta ativa e, sem nenhuma das duas, a
+    Legenda ou as Camadas (`escapeTarget`). Diálogo, menu ou lista aberta usa o Esc para si.
+  - **Cabeçalho do splitter** na ficha da caixa: nome e ocupação à esquerda, botões à direita; quando não cabem
+    na mesma linha, os botões descem juntos, sem sair do quadro.
+- **RI-68 O que aparece ao afastar o mapa.** Ao afastar, os itens somem nesta ordem: CTO, CEO (e DIO) e, por
+  último, OLT; o cliente só aparece com a CTO dele selecionada (`core/network/map-groups`).
+  - **Caixas e OLTs:** até o zoom 16, cada item é absorvido pelo vizinho mais importante (ou igual) que esteja
+    perto na tela: CTO a até 72px, CEO e DIO a até 48px, OLT a até 32px. Quem fica continua no lugar real e mostra
+    "+12", quantos itens representa; a dica diz "e mais 12 por perto". Tocar no "+12" aproxima até separar; tocar
+    no marcador abre a ficha dele. Um item sem vizinho mais importante por perto continua no mapa. A partir do
+    zoom 17 nada é agrupado.
+  - **Clientes:** nunca aparecem só por aproximar o mapa. Aparecem, em qualquer zoom e sem esmaecer, quando a caixa
+    deles está selecionada; com um cliente selecionado (no mapa, pela busca ou pela Legenda), aparecem ele, a caixa
+    e os outros clientes dela. Cliente sem caixa só aparece selecionado. O cliente recém-cadastrado já fica
+    selecionado. Nunca entram na contagem.
+  - **Animação:** ao agrupar, o marcador desliza até quem passa a representá-lo e some; ao separar, sai dele (220ms).
+    Os clientes saem da CTO e voltam para ela. Com "reduzir movimento", só esmaece; acima de 150 marcadores de uma
+    vez, a troca é direta.
+  - O selecionado e os itens do cabo aberto aparecem sempre. Só é desenhado o que está na tela (com folga).
+    Filtros e tipos escondidos na Legenda continuam valendo. O traçado de cabo só gruda no que está visível.
 
 ---
 

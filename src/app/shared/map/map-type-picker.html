@@ -30,7 +30,7 @@
         @if (sample() === 'cable') {
           <span class="type-picker__line" [style.border-top-color]="option.color"></span>
         } @else {
-          <span class="type-picker__badge" [style.background]="option.color">{{ option.code }}</span>
+          <span class="type-picker__badge" [style.background]="option.color"><app-element-icon [group]="option.key" /></span>
         }
         <span class="type-picker__label">{{ option.label }}</span>
         <span class="type-picker__count">{{ option.count }}</span>

@@ -52,7 +52,7 @@ describe('SupportShell', { timeout: 20000 }, () => {
     expect(setup(null).root.querySelector('[data-action="mapa"]')).toBeNull();
   });
 
-  it('visualizador não vê "Importar KMZ/KML" nem "Modelos de rede" no menu Mais (RI-53)', () => {
+  it('visualizador não vê "Importar KMZ/KML" nem "Modelos de caixas e cabos" no menu Mais (RI-53)', () => {
     setup('t1', false).root.querySelector<HTMLElement>('[data-action="mais"]')!.click();
     expect(document.querySelector('.cdk-overlay-container [data-link="modelos"]')).toBeNull();
     expect(document.querySelector('.cdk-overlay-container [data-link="importar"]')).toBeNull();

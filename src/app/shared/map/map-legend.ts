@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { InfrastructureStatus } from '../../core/api/api-types';
 import { INFRA_STATUSES } from '../../core/network/network-catalog';
+import { ElementIconComponent } from './element-icon';
 
 /** Item individual da árvore: um elemento (OLT, caixa, cliente) ou um cabo. */
 export interface LegendLeaf {
@@ -52,6 +53,7 @@ export interface LegendSection {
 @Component({
   selector: 'app-map-legend',
   imports: [
+    ElementIconComponent,
     MatButtonModule,
     MatButtonToggleModule,
     MatFormFieldModule,

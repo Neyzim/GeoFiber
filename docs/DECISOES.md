@@ -143,6 +143,28 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
   desfazer fica no painel que abre ao tocar numa das duas portas. No histórico aparece só "Ligada a
   outro splitter" (Sim/Não) e a perda, sem o id da outra porta.
 
+## O que aparece ao afastar o mapa (RI-68)
+
+- **Absorver em vez de só esconder:** um limite fixo de zoom por tipo deixaria vazio o mapa de uma rede só de
+  CTOs. Com a absorção, sempre fica alguém, no lugar real, com a contagem.
+- **DIO no nível da CEO.** O pedido não falava dele; costuma ficar junto da OLT e some nela.
+- **Sem `leaflet.markercluster`:** ele agrupa por distância, sem saber o tipo, e mostra um círculo no meio do
+  caminho. A regra própria é pura e testada; a biblioteca saiu do projeto.
+- **Clientes só pela CTO** (pedido do dono: são os que mais pesam). Com um cliente selecionado, a CTO e os vizinhos
+  continuam à vista, para dar para passar de um a outro.
+- **Cliente novo fica selecionado ao salvar:** sem isso ele não apareceria e pareceria que não gravou.
+
+## Ícones do mapa (RI-67)
+
+- **Silhueta no lugar da sigla**, branca sobre a cor do tipo. O marcador cresceu de 34×38 para 38×44 para a
+  silhueta ser lida sem aproximar o mapa.
+- **CTO, CEO e DIO** seguem os modelos enviados pelo dono, simplificados. Uma CTO com todos os dentes parecia um
+  chip e, com as portas à mostra, uma calculadora; ficaram a tampa, a dobradiça, as travas e a saída do cabo.
+- **OLT** (gabinete com placas) e **cliente** (casa) não têm modelo de referência.
+- **Legenda, escolha de tipo e ajuda** usam o mesmo ícone: sem a sigla no marcador, são elas que explicam o mapa.
+- **Esc fecha também as Camadas**, que dividem o lugar com a Legenda. No computador, fechar a Legenda com Esc
+  fica lembrado, como fechar no X.
+
 ## Orçamento óptico, etapa 1: splitters (roteiro §1.3, item 13)
 
 - **A perda padrão é calculada no backend** e só mostrada na tela (`defaultAttenuationDb`), como pede o
@@ -169,7 +191,7 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
 - **Catálogo por provedor, semeado na primeira leitura** (`GET /pon-modules`), uma vez só: o que o
   administrador excluir não volta. Provedores antigos ganham o catálogo ao abrir a ficha de uma OLT.
 - **Só o administrador mexe no catálogo**, numa tela própria (`/modulos-pon`), como Usuários; o técnico
-  escolhe o módulo das portas. A tela "Modelos de rede" não recebeu o catálogo porque os modelos de lá
+  escolhe o módulo das portas. A tela "Modelos de caixas e cabos" não recebeu o catálogo porque os modelos de lá
   ficam só no navegador e o catálogo fica no servidor.
 - **Endpoints separados para o módulo da porta** (`PUT …/ports/{id}/module` e o lote `PUT …/ports/module`):
   o `PUT` da porta substitui tudo, e quem liga fibra (quadro de ligações) não manda o módulo; assim ligar

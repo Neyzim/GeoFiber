@@ -155,7 +155,16 @@ describe('TopBarComponent — barra', { timeout: 20000 }, () => {
     expect(overlay().querySelector('[data-link="importar"]')).toBeNull();
   });
 
-  it('sem edição não oferece Importar nem Modelos de rede', () => {
+  it('quem edita vê "Modelos de caixas e cabos" no menu Mais', () => {
+    const { open, overlay } = render({ canEdit: true });
+    open('mais');
+    const link = overlay().querySelector('[data-link="modelos"]')!;
+    expect(link.getAttribute('href')).toBe('/modelos');
+    expect(link.textContent).toContain('Modelos de caixas e cabos');
+    expect(link.textContent).toContain('Atalhos para preencher o cadastro');
+  });
+
+  it('sem edição não oferece Importar nem Modelos de caixas e cabos', () => {
     const { open, overlay } = render({ canEdit: false });
     open('mais');
     expect(overlay().querySelector('[data-link="importar"]')).toBeNull();

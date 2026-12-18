@@ -31,7 +31,7 @@ em qual porta.
   O menu também mostra seu nome, o provedor em que você está e seu papel nele: **Técnico** (opera a
   rede), **Administrador** (opera a rede e cuida das contas) ou **Visualizador** (só consulta).
 - **Se você é Visualizador:** você vê o mapa, as fichas, as fusões, o rastreio e o impacto, mas não
-  aparecem os botões de criar, editar, excluir nem de importar, e o menu **Mais** não mostra **Modelos de rede**. Se precisar alterar algo, peça a um
+  aparecem os botões de criar, editar, excluir nem de importar, e o menu **Mais** não mostra **Modelos de caixas e cabos**. Se precisar alterar algo, peça a um
   técnico ou ao administrador.
 - **"Seu usuário não está em nenhum provedor ativo.":** sua conta existe, mas nenhum provedor dá acesso
   a ela agora (o administrador desativou você, ou o provedor foi desativado). Fale com o administrador.
@@ -135,13 +135,16 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 
 - **Barra de cima:** fica por cima do mapa, um pouco transparente. À esquerda, o nome do provedor em
   que você está. No meio, a **busca**. À direita: **Ajuda** (O que estou vendo?, Glossário), **Mais**
-  (Modelos de rede, Importar KMZ/KML, Usuários e Provedores, conforme o seu papel), o tema claro/escuro
+  (Modelos de caixas e cabos, Importar KMZ/KML, Usuários e Provedores, conforme o seu papel), o tema claro/escuro
   e a sua conta (trocar de provedor, Sair). No celular, Ajuda e tema ficam dentro de **Mais**. No
   computador ela fica só uma linha fina com ícones, para sobrar mapa, e cresce quando você passa o
   mouse por cima (ou aperta **/** para buscar).
 - **Buscar:** digite parte do nome de um cliente, caixa, OLT ou cabo (pode ser sem acento: "joao",
   "cto 12"). Escolha na lista: o mapa vai até o item e abre a ficha. Atalho: tecla **/**.
 
+- **Ícones do mapa:** gabinete com placas = **OLT**; caixa em pé = **CTO**; cilindro em pé com as entradas embaixo =
+  **CEO**; gaveta larga com conectores = **DIO**; casa = **cliente**. A bolinha no canto é a situação. A Legenda
+  mostra os mesmos ícones com o nome.
 - **Ver um item:** clique num marcador ou num cabo. Um balão mostra o nome, o tipo, a situação e
   os detalhes. No cabo, o balão também diz **de onde para onde** ele vai (ex.: "De OLT-CENTRO para
   CEO-01"). Para editar, toque no botão **"Toque aqui para editar"** do balão (ou clique de novo no
@@ -173,7 +176,7 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
   **+ / −** (zoom). Camadas e legenda abrem acima dessa barra, uma de cada vez; a barra não sai do lugar
   quando uma ficha abre. No celular a legenda começa fechada.
 - **Legenda:** **Filtrar a lista** pelo nome (esconde do mapa o que não combina), filtre pela
-  situação e use o olho para esconder um tipo do mapa.
+  situação e use o olho para esconder um tipo do mapa. **Esc** fecha a Legenda (ou as Camadas).
 - **Telas de apoio** (Modelos, Importar, Usuários, Provedores): têm a mesma barra do mapa, com
   **Voltar ao mapa** ao lado do nome do sistema; conta, tema e Glossário continuam no lugar de sempre.
   Em Pessoas e na equipe de um provedor, **Voltar aos provedores** fica acima do título.
@@ -183,8 +186,11 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
   tracejado diz a situação. De perto, um pontinho branco marca onde o cabo passa por uma caixa.
 - **Barra de baixo:** mostra quantos elementos e cabos estão à vista. **Detalhes técnicos** mostra
   também a posição do cursor, o centro, o zoom e o sistema de coordenadas.
-- **Muitos itens juntos:** com o mapa afastado, marcadores próximos viram um círculo com o número
-  de itens. Aproxime (ou clique no círculo) para vê-los separados.
+- **Mapa afastado:** para não encher a tela, os itens somem por importância: primeiro as CTOs, depois as
+  CEOs e, por último, as OLTs. O **"+12"** num marcador diz quantos itens próximos ele representa;
+  toque no número para aproximar e separar.
+- **Ver os clientes:** toque numa **CTO** para ver os clientes ligados a ela, ou procure o cliente pelo nome.
+  Eles não aparecem só por aproximar o mapa. Cliente sem CTO só aparece pela busca ou pela Legenda.
 - **Modelos:** atalhos que preenchem o formulário (ex.: "CTO 1x8", "Alimentação 12 fibras").
   Editar um modelo não muda o que já está no mapa.
 - **Clientes** aparecem no mapa em verde, por enquanto só para consulta.

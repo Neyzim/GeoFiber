@@ -31,7 +31,7 @@ export function pathClickIntent(tool: MapTool): 'cable' | 'map' | 'ignore' {
 }
 
 export interface ElementMarkerHandlers {
-  click(element: MapElement): void;
+  click(element: MapElement, event: L.LeafletMouseEvent): void;
   dblclick(element: MapElement): void;
   dragend(element: MapElement, marker: L.Marker): void;
 }
@@ -39,14 +39,14 @@ export interface ElementMarkerHandlers {
 /**
  * Liga os eventos do marcador uma única vez. Os handlers leem o elemento atual por
  * `current()`, então não é preciso religar (o que removeria ouvintes de terceiros,
- * como os do agrupador de marcadores e do tooltip).
+ * como os do tooltip).
  */
 export function bindElementMarker(
   marker: L.Marker,
   current: () => MapElement,
   handlers: ElementMarkerHandlers,
 ): void {
-  marker.on('click', () => handlers.click(current()));
+  marker.on('click', (event) => handlers.click(current(), event));
   marker.on('dblclick', () => handlers.dblclick(current()));
   marker.on('dragend', () => handlers.dragend(current(), marker));
 }

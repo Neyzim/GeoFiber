@@ -87,7 +87,8 @@ import { MapStatusBarComponent } from '../../shared/map/map-status-bar';
 import { MapToolbarComponent } from '../../shared/map/map-toolbar';
 import { MapControlsComponent } from '../../shared/map/map-controls';
 import { cableStops } from '../../core/network/cable-stops';
-import { initialLegendOpen, mapInsets } from '../../core/network/map-panels';
+import { contextBoxId, customerKeysOfBox } from '../../core/network/map-groups';
+import { escapeTarget, initialLegendOpen, mapInsets } from '../../core/network/map-panels';
 import { pathClickAction } from './path-click';
 import { MapTypePickerComponent, TypePickerOption } from '../../shared/map/map-type-picker';
 import { popupHtml } from '../../shared/map/pin-marker';
@@ -159,7 +160,7 @@ const CREATABLE_GROUPS = ELEMENT_GROUPS;
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [BoxSheetStore, CableSheetStore, OltSheetStore, TraceStore, ImpactStore],
   host: {
-    '(document:keydown.escape)': 'onEscape()',
+    '(document:keydown.escape)': 'onEscape($event)',
   },
 })
 export class NetworkMapPage implements OnInit {
@@ -358,6 +359,16 @@ export class NetworkMapPage implements OnInit {
   protected readonly highlightedKeys = computed<ReadonlySet<string>>(() =>
     this.sheet.cableId() ? this.sheet.elementKeys() : new Set(),
   );
+
+  /** Caixa selecionada ou a do cliente selecionado: só os clientes dela aparecem no mapa (RI-68). */
+  protected readonly contextBox = computed(() => {
+    const id = contextBoxId(this.state.selectedElement(), this.repository.customers());
+    return id ? (this.findElement(`box:${id}`) ?? null) : null;
+  });
+  protected readonly relatedKeys = computed<ReadonlySet<string>>(() => {
+    const box = this.contextBox();
+    return new Set(box ? [box.key, ...customerKeysOfBox(this.repository.customers(), box.id)] : []);
+  });
 
   /** OLTs e caixas que podem entrar na lista de um cabo, por nome. */
   protected readonly routeCandidates = computed<readonly RouteItem[]>(() =>
@@ -745,19 +756,29 @@ export class NetworkMapPage implements OnInit {
     }
   }
 
-  /** ESC sai da ferramenta atual (os diálogos tratam o próprio ESC). */
-  onEscape(): void {
-    if (this.dialog.openDialogs.length > 0) {
+  /** ESC encerra a escolha ou a ferramenta atual; sem nenhuma, fecha a legenda ou as camadas. */
+  onEscape(event: Event): void {
+    // Um menu ou uma lista aberta já usou este ESC para se fechar.
+    if (event.defaultPrevented) {
       return;
     }
-    if (this.sheet.picking()) {
+    const target = escapeTarget({
+      dialogOpen: this.dialog.openDialogs.length > 0,
+      picking: this.sheet.picking(),
+      toolActive: this.activeTool() !== 'select',
+      legendOpen: this.legendOpen(),
+      layersOpen: this.showLayerPanel(),
+    });
+    if (target === 'picking') {
       this.sheet.setPicking(false);
-      return;
-    }
-    if (this.activeTool() !== 'select') {
+    } else if (target === 'tool') {
       this.clearDraft();
       this.activeTool.set('select');
       this.notifications.info('Ferramenta encerrada.');
+    } else if (target === 'legend') {
+      this.toggleLegend();
+    } else if (target === 'layers') {
+      this.toggleLayerPanel();
     }
   }
 
@@ -1292,11 +1313,15 @@ export class NetworkMapPage implements OnInit {
   }
 
   private openCustomerForm(data: CustomerFormData): void {
-    this.openDialog(CustomerFormDialogComponent, data, '600px', (saved: { name?: string }) =>
+    this.openDialog(CustomerFormDialogComponent, data, '600px', (saved: { id?: string; name?: string }) => {
       this.notifications.success(
         `Cliente "${saved.name ?? ''}" ${data.mode === 'edit' ? 'atualizado' : 'cadastrado'}.`,
-      ),
-    );
+      );
+      // Sem seleção o cliente novo não apareceria no mapa (RI-68).
+      if (data.mode === 'create' && saved.id) {
+        this.state.select({ type: 'element', key: `customer:${saved.id}` });
+      }
+    });
   }
 
   private openCableForm(data: CableFormData): void {

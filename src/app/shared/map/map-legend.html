@@ -74,9 +74,9 @@
                 [style.border-top-color]="group.color"
               ></span>
             } @else {
-              <span class="map-legend__swatch" [style.background]="group.color">{{
-                group.code
-              }}</span>
+              <span class="map-legend__swatch" [style.background]="group.color"
+                ><app-element-icon [group]="group.key"
+              /></span>
             }
 
             <button type="button" class="map-legend__label-btn" (click)="toggleExpanded(group.key)">

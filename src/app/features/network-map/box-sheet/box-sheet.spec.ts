@@ -301,6 +301,15 @@ describe('BoxSheetComponent', { timeout: 20000 }, () => {
       expect(addSplitter).toHaveBeenCalledWith('RATIO_1_8', false, false, [30, ...Array(7).fill(10)]);
     });
 
+    it('cabeçalho do splitter: nome e ocupação num bloco, botões em outro que pode descer de linha', () => {
+      const fixture = render('CTO', { splitters: unbalanced([10, 90]) });
+      clickTab(fixture, 'portas');
+      const head = el(fixture).querySelector('.box__group-head')!;
+      expect(head.querySelector('.box__group-titles strong')!.textContent).toContain('Splitter 1:2 10/90');
+      expect(head.querySelector('.box__group-titles app-occupancy-badge')).not.toBeNull();
+      expect(head.querySelectorAll('.box__group-actions button')).toHaveLength(4);
+    });
+
     it('na CTO, desbalanceado para clientes mostra a sugestão', () => {
       const fixture = render('CTO');
       clickTab(fixture, 'portas');

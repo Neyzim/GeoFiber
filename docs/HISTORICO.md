@@ -1,8 +1,8 @@
 # Histórico de entregas
 
 Uma linha por entrega. O detalhe de cada regra está em [`SPECS.md`](SPECS.md) (pela RI); o código, no Git.
-Roadmap: escala "A" (canvas + cluster) feita; escala "B" (busca por área + cache) espera o backend;
-modelos de rede são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.md#13-roteiro).
+Roadmap: escala "A" (canvas + agrupamento) feita; escala "B" (busca por área + cache) espera o backend;
+modelos de caixas e cabos são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.md#13-roteiro).
 
 | Data | Entrega | Regras | Commit |
 |---|---|---|---|
@@ -47,9 +47,12 @@ modelos de rede são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.
 | 2026-12-15 | Rodapé das bandejas também na caixa sem cabos ou com cabos sem fibras: a bandeja vazia pode ser excluída e a caixa, depois, também | RI-64 | `b3e96c6` |
 | 2026-12-15 | Orçamento óptico, etapa 1: splitter desbalanceado com a porcentagem de cada saída ("Splitter 1:2 10/90", "Saída 1 · 10%"), perda de cada saída com o padrão e "Informar proporção" nos antigos | RI-65 | `4f66238` |
 | 2026-12-15 | Backend: `outputShares` no splitter, `sharePercent` e `defaultAttenuationDb` nas saídas (RN-48, migração V19) | — | `83fef50` (`geofiber-backend`) |
-| 2026-12-15 | Módulo da porta PON: tela "Módulos da porta PON" (catálogo do provedor) e o módulo de cada porta na ficha da OLT, por porta, placa ou OLT inteira | RI-66 | branch `feature/optical_budget` |
+| 2026-12-15 | Módulo da porta PON: tela "Módulos da porta PON" (catálogo do provedor) e o módulo de cada porta na ficha da OLT, por porta, placa ou OLT inteira | RI-66 | `d4a9009` |
 | 2026-12-15 | Backend: `/pon-modules` com o catálogo inicial, `PUT /olts/{id}/ports/{portId}/module` e o lote `PUT /olts/{id}/ports/module` (RN-49, migração V20) | — | `0db4a29` (`geofiber-backend`) |
 | 2026-12-18 | Splitter desbalanceado acima de 1:2: saídas já em partes iguais, "Dividir o resto igualmente" e aviso sugerindo 1:2 + balanceado quando as saídas vão para clientes | RI-65 | `4f66238` |
+| 2026-12-18 | Ícones do mapa por tipo (OLT, CTO, CEO, DIO, cliente), Esc fecha a Legenda ou as Camadas e botões do splitter alinhados na ficha da caixa | RI-67 | `7dd194f` |
+| 2026-12-18 | A tela "Modelos de rede" passa a se chamar "Modelos de caixas e cabos" | — | `520220a` |
+| 2026-12-18 | Ao afastar o mapa, os itens somem por importância (CTO, CEO, OLT), com "+N" em quem fica e animação; clientes só com a CTO selecionada | RI-68 | branch `feature/map_icons` |
 
 ## Conferência no navegador
 
@@ -66,7 +69,17 @@ splitter ligado em splitter (com Desfazer ligação); exclusão do cabo; bandeja
 Aprovado pelo dono em 2026-12-18: splitter desbalanceado (RI-65, com as partes iguais e o aviso para
 clientes) e módulo da porta PON (RI-66).
 
-Nada pendente de conferência.
+Ainda sem registro de conferência pelo dono:
+
+- Ícones do mapa (RI-67): os cinco tipos em ruas e satélite, claro e escuro, no computador e no celular;
+  selecionado, com destaque do cabo aberto e o balão acima do marcador; Legenda, "Novo elemento" e "O que estou
+  vendo?" com os mesmos ícones. Esc: com uma ferramenta ativa, encerra a ferramenta; de novo, fecha a Legenda;
+  com um menu aberto, fecha só o menu. Ficha da CTO, aba Portas: botões do splitter 1:8 e do 1:2 desbalanceado
+  dentro do quadro, também no celular.
+- Mapa afastado (RI-68): na rede real, afastar e ver a ordem (CTO, CEO, OLT) e a animação; tocar no "+N" e no
+  marcador; aproximar ao máximo sem ver clientes; selecionar uma CTO e ver só os dela; achar um
+  cliente pela busca; cadastrar um cliente; mover uma caixa; traçar
+  um cabo. No celular, o tamanho do "+N" para o dedo.
 
 ## Teste com técnico
 

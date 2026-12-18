@@ -4,6 +4,7 @@ import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/d
 import { MatIconModule } from '@angular/material/icon';
 import { glossaryTerm } from '../../core/network/glossary';
 import { CABLE_ROLES, ELEMENT_GROUPS } from '../../core/network/network-catalog';
+import { ElementIconComponent } from '../map/element-icon';
 import { GlossaryDialogComponent } from './glossary-dialog';
 
 export interface ViewHelpData {
@@ -22,7 +23,7 @@ const GROUP_TERMS: Readonly<Record<string, string>> = {
 /** "O que estou vendo?": o que está na tela, o que cada cor significa e o que dá para fazer. */
 @Component({
   selector: 'app-view-help-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatIconModule],
+  imports: [ElementIconComponent, MatButtonModule, MatDialogModule, MatIconModule],
   template: `
     <h2 mat-dialog-title>O que estou vendo?</h2>
     <mat-dialog-content class="view-help">
@@ -32,7 +33,7 @@ const GROUP_TERMS: Readonly<Record<string, string>> = {
       <ul>
         @for (group of groups; track group.group) {
           <li>
-            <span class="view-help__dot" [style.background]="group.color"></span>
+            <span class="view-help__dot" [style.background]="group.color"><app-element-icon [group]="group.group" /></span>
             <span><strong>{{ group.label }}</strong> — {{ group.meaning }}</span>
           </li>
         }
@@ -76,7 +77,7 @@ const GROUP_TERMS: Readonly<Record<string, string>> = {
     li { display: flex; align-items: center; gap: 8px; font: var(--mat-sys-body-medium); }
     .view-help__tips { padding-left: 20px; list-style: disc; }
     .view-help__tips li { display: list-item; }
-    .view-help__dot { flex: none; width: 14px; height: 14px; border-radius: 50%; }
+    .view-help__dot { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #fff; }
     .view-help__line { flex: none; width: 28px; height: 5px; border-radius: 3px; }
     .view-help__hint { margin: 0; color: var(--mat-sys-on-surface-variant); font: var(--mat-sys-body-small); }
   `,

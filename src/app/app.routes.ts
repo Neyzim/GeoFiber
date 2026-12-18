@@ -44,7 +44,7 @@ export const routes: Routes = [
           import('./features/network-models/network-models-page').then(
             (module) => module.NetworkModelsPage,
           ),
-        title: 'Geo Fiber — Modelos de rede',
+        title: 'Geo Fiber — Modelos de caixas e cabos',
       },
       {
         path: 'importar',
