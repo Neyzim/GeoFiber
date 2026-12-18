@@ -31,7 +31,7 @@ em qual porta.
   O menu também mostra seu nome, o provedor em que você está e seu papel nele: **Técnico** (opera a
   rede), **Administrador** (opera a rede e cuida das contas) ou **Visualizador** (só consulta).
 - **Se você é Visualizador:** você vê o mapa, as fichas, as fusões, o rastreio e o impacto, mas não
-  aparecem os botões de criar, editar, excluir nem de importar, e o menu **Mais** não mostra **Modelos de rede**. Se precisar alterar algo, peça a um
+  aparecem os botões de criar, editar, excluir nem de importar, e o menu **Mais** não mostra **Modelos de caixas e cabos**. Se precisar alterar algo, peça a um
   técnico ou ao administrador.
 - **"Seu usuário não está em nenhum provedor ativo.":** sua conta existe, mas nenhum provedor dá acesso
   a ela agora (o administrador desativou você, ou o provedor foi desativado). Fale com o administrador.
@@ -135,7 +135,7 @@ Tudo o que aparece no mapa vem do servidor e fica salvo nele: recarregar a pági
 
 - **Barra de cima:** fica por cima do mapa, um pouco transparente. À esquerda, o nome do provedor em
   que você está. No meio, a **busca**. À direita: **Ajuda** (O que estou vendo?, Glossário), **Mais**
-  (Modelos de rede, Importar KMZ/KML, Usuários e Provedores, conforme o seu papel), o tema claro/escuro
+  (Modelos de caixas e cabos, Importar KMZ/KML, Usuários e Provedores, conforme o seu papel), o tema claro/escuro
   e a sua conta (trocar de provedor, Sair). No celular, Ajuda e tema ficam dentro de **Mais**. No
   computador ela fica só uma linha fina com ícones, para sobrar mapa, e cresce quando você passa o
   mouse por cima (ou aperta **/** para buscar).

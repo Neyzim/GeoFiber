@@ -2,7 +2,7 @@
 
 Uma linha por entrega. O detalhe de cada regra está em [`SPECS.md`](SPECS.md) (pela RI); o código, no Git.
 Roadmap: escala "A" (canvas + cluster) feita; escala "B" (busca por área + cache) espera o backend;
-modelos de rede são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.md#13-roteiro).
+modelos de caixas e cabos são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.md#13-roteiro).
 
 | Data | Entrega | Regras | Commit |
 |---|---|---|---|
@@ -47,10 +47,11 @@ modelos de rede são atalhos locais. Próximas etapas: [`SPECS.md` §1.3](SPECS.
 | 2026-12-15 | Rodapé das bandejas também na caixa sem cabos ou com cabos sem fibras: a bandeja vazia pode ser excluída e a caixa, depois, também | RI-64 | `b3e96c6` |
 | 2026-12-15 | Orçamento óptico, etapa 1: splitter desbalanceado com a porcentagem de cada saída ("Splitter 1:2 10/90", "Saída 1 · 10%"), perda de cada saída com o padrão e "Informar proporção" nos antigos | RI-65 | `4f66238` |
 | 2026-12-15 | Backend: `outputShares` no splitter, `sharePercent` e `defaultAttenuationDb` nas saídas (RN-48, migração V19) | — | `83fef50` (`geofiber-backend`) |
-| 2026-12-15 | Módulo da porta PON: tela "Módulos da porta PON" (catálogo do provedor) e o módulo de cada porta na ficha da OLT, por porta, placa ou OLT inteira | RI-66 | branch `feature/optical_budget` |
+| 2026-12-15 | Módulo da porta PON: tela "Módulos da porta PON" (catálogo do provedor) e o módulo de cada porta na ficha da OLT, por porta, placa ou OLT inteira | RI-66 | `d4a9009` |
 | 2026-12-15 | Backend: `/pon-modules` com o catálogo inicial, `PUT /olts/{id}/ports/{portId}/module` e o lote `PUT /olts/{id}/ports/module` (RN-49, migração V20) | — | `0db4a29` (`geofiber-backend`) |
 | 2026-12-18 | Splitter desbalanceado acima de 1:2: saídas já em partes iguais, "Dividir o resto igualmente" e aviso sugerindo 1:2 + balanceado quando as saídas vão para clientes | RI-65 | `4f66238` |
-| 2026-12-18 | Ícones do mapa por tipo (OLT, CTO, CEO, DIO, cliente), Esc fecha a Legenda ou as Camadas e botões do splitter alinhados na ficha da caixa | RI-67 | — |
+| 2026-12-18 | Ícones do mapa por tipo (OLT, CTO, CEO, DIO, cliente), Esc fecha a Legenda ou as Camadas e botões do splitter alinhados na ficha da caixa | RI-67 | `7dd194f` |
+| 2026-12-18 | A tela "Modelos de rede" passa a se chamar "Modelos de caixas e cabos" | — | branch `feature/map_icons` |
 
 ## Conferência no navegador
 

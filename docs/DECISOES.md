@@ -180,7 +180,7 @@ não está na regra (RI) correspondente. Revisar se alguma incomodar. As regras 
 - **Catálogo por provedor, semeado na primeira leitura** (`GET /pon-modules`), uma vez só: o que o
   administrador excluir não volta. Provedores antigos ganham o catálogo ao abrir a ficha de uma OLT.
 - **Só o administrador mexe no catálogo**, numa tela própria (`/modulos-pon`), como Usuários; o técnico
-  escolhe o módulo das portas. A tela "Modelos de rede" não recebeu o catálogo porque os modelos de lá
+  escolhe o módulo das portas. A tela "Modelos de caixas e cabos" não recebeu o catálogo porque os modelos de lá
   ficam só no navegador e o catálogo fica no servidor.
 - **Endpoints separados para o módulo da porta** (`PUT …/ports/{id}/module` e o lote `PUT …/ports/module`):
   o `PUT` da porta substitui tudo, e quem liga fibra (quadro de ligações) não manda o módulo; assim ligar
