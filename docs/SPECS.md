@@ -5,7 +5,7 @@ Define **o que** a interface faz e **quais regras** segue. Convenção: **RI** =
 | Assunto | Onde |
 |---|---|
 | Como o código está organizado (módulos, serviços, padrões) | [`ARQUITETURA.md`](ARQUITETURA.md) |
-| Identidade visual (cores, tipografia, componentes) | [`../DESIGN.md`](../DESIGN.md) e [`../PRODUCT.md`](../PRODUCT.md) |
+| Identidade visual (cores, tipografia, componentes) | [`../DESIGN.md`](../DESIGN.md) |
 | Decisões de interface tomadas sem o dono | [`DECISOES.md`](DECISOES.md) |
 | Uso no dia a dia, em linguagem simples | [`GUIA.md`](GUIA.md) |
 | Entregas e datas | [`HISTORICO.md`](HISTORICO.md) |
@@ -60,11 +60,11 @@ existe no backend (RT-14…RT-17) e não bloqueia nenhum item.
 
 1. **Conferência no navegador** dos itens pendentes listados em [`HISTORICO.md`](HISTORICO.md), dos mais
    novos para os mais antigos.
-2. **Teste com técnico**, pelo [`ROTEIRO-TESTE-USABILIDADE.md`](ROTEIRO-TESTE-USABILIDADE.md).
+2. **Teste com técnico.**
 
 **Fase 1: ajustes do primeiro teste e ganhos rápidos**
 
-Os itens 3 a 8 vieram das anotações do teste ([`ROTEIRO-TESTE-USABILIDADE.md`](ROTEIRO-TESTE-USABILIDADE.md)).
+Os itens 3 a 8 vieram das anotações do teste.
 
 3. **Desenhar cabo no celular.** Botões "Concluir" e "Cancelar" na faixa enquanto se traça o cabo (hoje
    é duplo clique para terminar e Esc para cancelar, que não existem no celular).

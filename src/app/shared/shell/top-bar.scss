@@ -121,16 +121,9 @@
 }
 
 .top-bar__logo {
-  display: grid;
   flex: none;
-  place-items: center;
   width: 34px;
   height: 34px;
-  border-radius: var(--gf-radius-panel);
-  background: var(--gf-brand-2);
-  color: var(--gf-brand-7);
-  font: 700 14px var(--gf-font-ui);
-  letter-spacing: 0.5px;
 }
 
 .top-bar__brand-text {
